@@ -12,6 +12,7 @@ import {
 import { Link } from './router';
 import { formatDuration, levelLabel, statusLabel } from './state';
 import { PublicCourse } from './types';
+import { useI18n } from '../i18n';
 
 interface ProgressBarProps {
   value: number;
@@ -101,6 +102,7 @@ interface CourseCardProps {
 }
 
 export const CourseCard: React.FC<CourseCardProps> = ({ course, compact = false }) => {
+  const { t } = useI18n();
   const headingId = `course-title-${course.slug}`;
   return (
     <article
@@ -128,7 +130,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, compact = false 
         </Link>
         <span className="text-slate-300" aria-hidden="true">/</span>
         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
-          Free
+          {t('learning.catalog.free')}
         </span>
       </div>
 
@@ -144,7 +146,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, compact = false 
         <LevelBadge level={course.level} />
         <DurationBadge minutes={course.duration_minutes} />
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
-          View course
+          {t('common.view')}
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </div>
@@ -201,12 +203,15 @@ export const VideoEmbed: React.FC<VideoEmbedProps> = ({ provider, videoId, title
   );
 };
 
-export const LoadingState: React.FC<{ label?: string }> = ({ label = 'Loading learning content' }) => (
-  <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 py-16 text-slate-600" role="status" aria-live="polite">
-    <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" aria-hidden="true" />
-    <span className="text-sm font-medium">{label}…</span>
-  </div>
-);
+export const LoadingState: React.FC<{ label?: string }> = ({ label }) => {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 py-16 text-slate-600" role="status" aria-live="polite">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" aria-hidden="true" />
+      <span className="text-sm font-medium">{label ? `${label}…` : t('common.loading')}</span>
+    </div>
+  );
+};
 
 interface ErrorStateProps {
   title?: string;
@@ -215,26 +220,29 @@ interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = 'We could not load this page',
+  title,
   message,
   onRetry,
-}) => (
-  <div className="lc-card my-8 border-rose-200 bg-rose-50/70 p-6" role="alert">
-    <div className="flex items-start gap-3">
-      <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-800" aria-hidden="true" />
-      <div className="min-w-0">
-        <h2 className="font-bold text-rose-950">{title}</h2>
-        <p className="mt-1 text-sm leading-6 text-rose-900">{message}</p>
-        {onRetry && (
-          <button type="button" onClick={onRetry} className="lc-button lc-button-secondary mt-4">
-            <RotateCw className="h-4 w-4" aria-hidden="true" />
-            Try again
-          </button>
-        )}
+}) => {
+  const { t } = useI18n();
+  return (
+    <div className="lc-card my-8 border-rose-200 bg-rose-50/70 p-6" role="alert">
+      <div className="flex items-start gap-3">
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-800" aria-hidden="true" />
+        <div className="min-w-0">
+          <h2 className="font-bold text-rose-950">{title || t('common.error')}</h2>
+          <p className="mt-1 text-sm leading-6 text-rose-900">{message}</p>
+          {onRetry && (
+            <button type="button" onClick={onRetry} className="lc-button lc-button-secondary mt-4">
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              {t('common.tryAgain')}
+            </button>
+          )}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const EmptyState: React.FC<{
   icon?: ReactNode;
@@ -314,10 +322,11 @@ interface ConfirmButtonProps {
 export const ConfirmButton: React.FC<ConfirmButtonProps> = ({
   onConfirm,
   label,
-  confirmLabel = 'Confirm',
+  confirmLabel,
   className = 'lc-button lc-button-danger',
   disabled = false,
 }) => {
+  const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
     return (
@@ -336,10 +345,10 @@ export const ConfirmButton: React.FC<ConfirmButtonProps> = ({
           onConfirm();
         }}
       >
-        {confirmLabel}
+        {confirmLabel || t('common.confirm')}
       </button>
       <button type="button" className="lc-button lc-button-secondary" onClick={() => setConfirming(false)}>
-        Cancel
+        {t('common.cancel')}
       </button>
     </span>
   );
@@ -383,6 +392,7 @@ export const NoticeBanner: React.FC<{ tone?: NoticeTone; children: ReactNode; on
   children,
   onDismiss,
 }) => {
+  const { t } = useI18n();
   const styles: Record<NoticeTone, string> = {
     info: 'border-sky-200 bg-sky-50 text-sky-950',
     success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
@@ -394,7 +404,7 @@ export const NoticeBanner: React.FC<{ tone?: NoticeTone; children: ReactNode; on
         <div className="leading-6">{children}</div>
         {onDismiss && (
           <button type="button" onClick={onDismiss} className="shrink-0 text-xs font-semibold underline underline-offset-2 opacity-80 hover:opacity-100">
-            Dismiss
+            {t('common.close')}
           </button>
         )}
       </div>

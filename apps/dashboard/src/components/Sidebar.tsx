@@ -17,6 +17,7 @@ import {
   UserCheck,
   Search,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export type NavTab =
   | 'overview'
@@ -132,11 +133,12 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, items = NAV_ITEMS }) => {
+  const { t } = useI18n();
   return (
     <aside className="w-64 bg-slate-900 text-slate-300 min-h-[calc(100vh-4rem)] p-4 flex flex-col justify-between shrink-0">
       <div className="flex flex-col gap-1">
         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 py-2">
-          Management
+          {t('nav.management')}
         </div>
 
         {items.map((item) => {
@@ -153,11 +155,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, items 
             >
               <div className="flex items-center gap-3">
                 <span className={isActive ? 'text-white' : 'text-slate-400'}>{item.icon}</span>
-                <span>{item.label}</span>
+                <span>{t(`nav.${item.id}`)}</span>
               </div>
               {item.badge && (
                 <span className="text-[10px] bg-blue-500/20 text-blue-300 font-semibold px-2 py-0.5 rounded-full border border-blue-500/30">
-                  {item.badge}
+                  {item.id === 'sandbox' ? t('nav.testSdk') : item.badge}
                 </span>
               )}
             </button>
@@ -166,9 +168,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, items 
       </div>
 
       <div className="p-3 bg-slate-800/50 rounded-xl border border-slate-800 text-xs text-slate-400">
-        <div className="font-semibold text-slate-200 mb-1">Centralized Control</div>
+        <div className="font-semibold text-slate-200 mb-1">{t('nav.centralizedControl')}</div>
         <p className="text-[11px] leading-relaxed text-slate-400">
-          Snippet renders centrally scheduled ads. Changes propagate under 60 seconds without site redeployment.
+          {t('nav.centralizedControlBody')}
         </p>
       </div>
     </aside>

@@ -24,6 +24,7 @@ import {
   UserCog,
   Users,
 } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { Breadcrumbs, Container } from '../components';
 import { Link } from '../router';
 import { useSeo } from '../seo';
@@ -101,34 +102,37 @@ const Note: React.FC<{ tone?: 'info' | 'warning'; children: ReactNode }> = ({
 );
 
 const TOC_LINKS = [
-  { id: 'how-it-works', label: 'How it works' },
-  { id: 'roles', label: 'Roles & access' },
+  { id: 'how-it-works', labelKey: 'learning.docs.howItWorks' },
+  { id: 'roles', labelKey: 'learning.docs.roles' },
   { id: 'admin-guide', label: 'Administrator guide' },
   { id: 'publisher-guide', label: 'Publisher guide' },
-  { id: 'learning', label: 'Learning & authoring' },
+  { id: 'learning', labelKey: 'learning.docs.learningAuthoring' },
   { id: 'sdk', label: 'SDK integration' },
   { id: 'security', label: 'Security & measurement' },
-  { id: 'troubleshooting', label: 'Troubleshooting' },
-  { id: 'operators', label: 'For operators' },
+  { id: 'troubleshooting', labelKey: 'learning.docs.troubleshooting' },
+  { id: 'operators', labelKey: 'learning.docs.operators' },
 ];
 
-const TOC: React.FC = () => (
-  <ol className="mt-3 space-y-1">
-    {TOC_LINKS.map((item, index) => (
-      <li key={item.id}>
-        <a
-          href={`#${item.id}`}
-          className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-900"
-        >
-          <span className="w-4 text-[11px] font-semibold tabular-nums text-slate-400 group-hover:text-teal-700">
-            {index + 1}.
-          </span>
-          {item.label}
-        </a>
-      </li>
-    ))}
-  </ol>
-);
+const TOC: React.FC = () => {
+  const { t } = useI18n();
+  return (
+    <ol className="mt-3 space-y-1">
+      {TOC_LINKS.map((item, index) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-900"
+          >
+            <span className="w-4 text-[11px] font-semibold tabular-nums text-slate-400 group-hover:text-teal-700">
+              {index + 1}.
+            </span>
+            {item.labelKey ? t(item.labelKey) : item.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+};
 
 const AUDIENCES = [
   {
@@ -293,8 +297,9 @@ const FAQ_ITEMS = [
 ];
 
 export const DocsPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Platform documentation',
+    title: t('learning.docs.title'),
     description:
       'Administrator, publisher, learning, SDK integration, security, and operations documentation for the AdControl platform.',
     path: '/docs',
@@ -302,32 +307,30 @@ export const DocsPage: React.FC = () => {
 
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Documentation' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.layout.documentation') }]} />
 
       <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr] lg:items-end">
         <div>
-          <div className="lc-eyebrow">Platform documentation</div>
+          <div className="lc-eyebrow">{t('learning.docs.title')}</div>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-slate-950 sm:text-5xl">
-            The AdControl handbook.
+            {t('learning.docs.subtitle')}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-            Everything needed to run the platform end to end: administrator workflows, publisher
-            onboarding, the learning area, SDK integration, and the boundaries behind honest
-            measurement.
+            {t('learning.docs.description')}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#admin-guide" className="lc-button lc-button-primary px-5 py-3">
-              Start with the admin guide
+              {t('learning.docs.startAdmin')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a href="#sdk" className="lc-button lc-button-secondary px-5 py-3">
-              Install the SDK
+              {t('learning.docs.installSdk')}
             </a>
           </div>
         </div>
 
         <aside className="lc-card p-5">
-          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Quick facts</h2>
+          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{t('learning.docs.quickFacts')}</h2>
           <dl className="mt-3 space-y-3">
             {FACTS.map((fact) => {
               const Icon = fact.icon;
@@ -371,22 +374,22 @@ export const DocsPage: React.FC = () => {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <nav aria-label="On this page" className="sticky top-24">
-            <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">On this page</div>
+          <nav aria-label={t('learning.docs.onThisPage')} className="sticky top-24">
+            <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{t('learning.docs.onThisPage')}</div>
             <TOC />
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-6">
           <details className="lc-card p-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-bold text-slate-900">Jump to a section</summary>
+            <summary className="cursor-pointer text-sm font-bold text-slate-900">{t('learning.docs.jumpSection')}</summary>
             <TOC />
           </details>
 
           <Section
             id="how-it-works"
             eyebrow="Overview"
-            title="How AdControl works"
+            title={t('learning.docs.howItWorks')}
             intro={
               <>
                 AdControl separates how a page looks from what it shows. Publishers keep their own
@@ -428,7 +431,7 @@ export const DocsPage: React.FC = () => {
             <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
               <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                 <CheckCircle2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                The delivery contract
+                {t('learning.docs.deliveryContract')}
               </h3>
               <Bullets>
                 <li>
@@ -436,8 +439,7 @@ export const DocsPage: React.FC = () => {
                   response for up to 30 seconds, so changes go live within roughly one minute.
                 </li>
                 <li>
-                  An impression counts only after at least 50% of the placement has been visible for
-                  one second.
+                  {t('learning.docs.impressionRule')}
                 </li>
                 <li>
                   House and direct clicks use <Code>/click/&lt;signed-token&gt;</Code>; affiliate
@@ -449,8 +451,7 @@ export const DocsPage: React.FC = () => {
                   ad but cannot read or rewrite where it points.
                 </li>
                 <li>
-                  Delivery is fail-open for the host page: if the SDK or API is unavailable, the page
-                  keeps working and containers stay empty or reserve blank space.
+                  {t('learning.docs.failOpen')}
                 </li>
                 <li>
                   Every creative is visibly labeled Ad, Sponsored, Sponsored offer, or Affiliate and
@@ -463,7 +464,7 @@ export const DocsPage: React.FC = () => {
           <Section
             id="roles"
             eyebrow="Access model"
-            title="Roles and access"
+            title={t('learning.docs.roles')}
             intro="Dashboard accounts are invite-only. Public registration at /register always creates a learner; administrators seed the first admin account from the deployment environment only when no administrator exists."
           >
             <RoleTable />
@@ -477,7 +478,7 @@ export const DocsPage: React.FC = () => {
           <Section
             id="admin-guide"
             eyebrow="Administrator guide"
-            title="Running the operations dashboard"
+            title={t('learning.docs.runningDashboard')}
             intro={
               <>
                 Sign in at <a href="/dashboard" className="lc-link">/dashboard</a>. Administrators
@@ -495,7 +496,7 @@ export const DocsPage: React.FC = () => {
                 </p>
               </Area>
 
-              <Area icon={<Globe2 className="h-4 w-4" aria-hidden="true" />} title="Websites">
+              <Area icon={<Globe2 className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.websites')}>
                 <Bullets>
                   <li>
                     <strong>Register a website</strong> with its name, primary domain,
@@ -528,7 +529,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<LayoutGrid className="h-4 w-4" aria-hidden="true" />} title="Placements">
+              <Area icon={<LayoutGrid className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.placements')}>
                 <Bullets>
                   <li>
                     A placement is a stable slot: name, key, format, allowed source types, max items,
@@ -551,11 +552,11 @@ export const DocsPage: React.FC = () => {
                     <strong>blank</strong> reserves the configured width and height. An inactive or
                     unknown placement key never renders and never reserves space.
                   </li>
-                  <li>Use one element per placement key per page.</li>
+                  <li>{t('learning.docs.singleSlot')}</li>
                 </Bullets>
               </Area>
 
-              <Area icon={<Megaphone className="h-4 w-4" aria-hidden="true" />} title="Ads & Campaigns">
+              <Area icon={<Megaphone className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.campaigns')}>
                 <Bullets>
                   <li>
                     Choose a placement and provide a title, body, optional HTTPS image, alt text, CTA
@@ -582,7 +583,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<Ticket className="h-4 w-4" aria-hidden="true" />} title="Affiliate Offers">
+              <Area icon={<Ticket className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.affiliateOffers')}>
                 <Bullets>
                   <li>
                     Paste the Shopee affiliate URL exactly as provided, including tracking and
@@ -612,7 +613,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<Users className="h-4 w-4" aria-hidden="true" />} title="Publishers">
+              <Area icon={<Users className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.publishers')}>
                 <Bullets>
                   <li>
                     Provision a publisher with its name, owner email, temporary password (12–128
@@ -632,7 +633,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<Inbox className="h-4 w-4" aria-hidden="true" />} title="Inquiries">
+              <Area icon={<Inbox className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.inquiries')}>
                 <Bullets>
                   <li>
                     Applications from <Link to="/become-a-publisher" className="lc-link">/become-a-publisher</Link>{' '}
@@ -651,7 +652,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />} title="Analytics">
+              <Area icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.analytics')}>
                 <Bullets>
                   <li>
                     Metrics include impressions, clicks, outbound redirects, affiliate clicks, and
@@ -671,7 +672,7 @@ export const DocsPage: React.FC = () => {
                 </Bullets>
               </Area>
 
-              <Area icon={<History className="h-4 w-4" aria-hidden="true" />} title="Audit Log">
+              <Area icon={<History className="h-4 w-4" aria-hidden="true" />} title={t('learning.docs.audit')}>
                 <p>
                   An administrator-only trail of privileged actions: creates, publishes, pauses,
                   key rotations, password changes, deletes, and archives. Use it to review who
@@ -711,7 +712,7 @@ export const DocsPage: React.FC = () => {
           <Section
             id="publisher-guide"
             eyebrow="Publisher guide"
-            title="Monetizing a publisher-owned site"
+            title={t('learning.docs.monetizing')}
             intro="Publishers are provisioned by an administrator. Once invited, the owner signs in at /dashboard and only ever sees their own tenant."
           >
             <ol className="space-y-4">
@@ -762,7 +763,7 @@ export const DocsPage: React.FC = () => {
           <Section
             id="learning"
             eyebrow="Learning platform"
-            title="Learning and authoring"
+            title={t('learning.docs.learningAuthoring')}
             intro="The public learning app lives at / and serves the same deployment as the operations dashboard at /dashboard. Learning accounts are separate from back-office roles."
           >
             <div className="grid gap-4 md:grid-cols-2">
@@ -841,14 +842,14 @@ export const DocsPage: React.FC = () => {
           <Section
             id="sdk"
             eyebrow="Integration"
-            title="Installing the browser SDK"
+            title={t('learning.docs.installingSdk')}
             intro="A placement needs two things: one script tag and one empty container element per placement key. That is the only change on the host site; everything else is managed centrally."
           >
-            <CodeBlock label="One-time snippet">{`<script async
+            <CodeBlock label={t('learning.docs.oneTimeSnippet')}>{`<script async
         src="https://marketing.nevatal.id/sdk/v1/adcontrol.js"
         data-site-key="site_pub_your_public_key"></script>`}</CodeBlock>
 
-            <CodeBlock label="Placement markup">{`<div data-adcontrol-placement="header-banner"></div>`}</CodeBlock>
+            <CodeBlock label={t('learning.docs.placementMarkup')}>{`<div data-adcontrol-placement="header-banner"></div>`}</CodeBlock>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="min-w-0">
@@ -957,7 +958,7 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
           <Section
             id="security"
             eyebrow="Trust model"
-            title="Security and measurement boundaries"
+            title={t('learning.docs.security')}
             intro="Security is enforced server-side at delivery and click time. The browser is never trusted to choose a destination or prove a conversion."
           >
             <div className="grid gap-4 md:grid-cols-2">
@@ -1010,7 +1011,7 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
           <Section
             id="troubleshooting"
             eyebrow="Support"
-            title="Troubleshooting"
+            title={t('learning.docs.troubleshooting')}
             intro="Fast checks for the issues that come up most often."
           >
             <div className="grid gap-4 md:grid-cols-2">
@@ -1034,15 +1035,15 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
           <Section
             id="operators"
             eyebrow="Self-hosting"
-            title="For operators"
+            title={t('learning.docs.operators')}
             intro="AdControl is deployed as a Compose stack behind nginx with an outbound-only Cloudflare Tunnel. These are the settings most likely to matter after installation."
           >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] uppercase tracking-[0.1em] text-slate-500">
-                    <th scope="col" className="py-2 pr-4 font-semibold">Variable</th>
-                    <th scope="col" className="py-2 font-semibold">Purpose</th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">{t('learning.docs.variable')}</th>
+                    <th scope="col" className="py-2 font-semibold">{t('learning.docs.purpose')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 align-top">
@@ -1078,7 +1079,7 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                   <Server className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                  Health checks
+                  {t('learning.docs.healthChecks')}
                 </h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600">
                   <Code>/healthz</Code> reports liveness and <Code>/readyz</Code> reports readiness.
@@ -1088,7 +1089,7 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                   <CheckCircle2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                  Backups
+                  {t('learning.docs.backups')}
                 </h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600">
                   Use <Code>./scripts/backup.sh</Code> for a verified snapshot and{' '}
@@ -1099,7 +1100,7 @@ AdControl.destroy();  // remove ads and listeners`}</CodeBlock>
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                   <FileText className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                  Deep references
+                  {t('learning.docs.deepReferences')}
                 </h3>
                 <p className="mt-2 text-xs leading-5 text-slate-600">
                   The repository ships fuller references: <Code>docs/architecture.md</Code>,{' '}

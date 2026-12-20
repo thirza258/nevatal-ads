@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { EmailSettings, SmtpEncryption } from '../types';
 import {
   AlertCircle,
@@ -65,6 +66,7 @@ function looksLikeEmail(value: string): boolean {
 }
 
 export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify }) => {
+  const { t, locale } = useI18n();
   const [settings, setSettings] = useState<EmailSettings | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [loading, setLoading] = useState(true);
@@ -184,7 +186,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
       setTestStatus({ type: 'success', message: result.message || `Test email sent to ${testTo.trim()}.` });
       onNotify('success', 'Test email sent.');
     } catch (err: any) {
-      setTestStatus({ type: 'error', message: err.message || 'The test email could not be sent.' });
+      setTestStatus({ type: 'error', message: err.message || t('email.testFailed') });
     } finally {
       setTesting(false);
     }
@@ -194,10 +196,9 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Email Marketing</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('email.title')}</h2>
           <p className="text-sm text-slate-500 mt-1">
-            SMTP transport for outbound campaigns. Credentials are encrypted at rest and never sent
-            back to the browser.
+            {t('email.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -207,7 +208,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
             disabled={loading || saving}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 px-3 py-2 rounded-lg transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
           <button
             type="submit"
@@ -216,7 +217,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
             className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? t('common.saving') : t('common.saveChanges')}
           </button>
         </div>
       </div>
@@ -233,7 +234,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
             {settings.enabled ? 'Sending enabled' : 'Sending disabled'}
           </span>
           <span>
-            Last saved {new Date(settings.updated_at).toLocaleString()}
+            Last saved {new Date(settings.updated_at).toLocaleString(locale)}
             {settings.updated_by ? ` by ${settings.updated_by}` : ''}
           </span>
         </div>
@@ -243,7 +244,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-5">
           <div className="flex items-center gap-2">
             <Server className="w-5 h-5 text-slate-500" />
-            <h3 className="text-base font-semibold text-slate-900">SMTP server</h3>
+            <h3 className="text-base font-semibold text-slate-900">{t('email.smtpServer')}</h3>
           </div>
 
           <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -254,15 +255,14 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
             />
             <span className="text-xs text-slate-600 leading-relaxed">
-              <span className="block text-sm font-semibold text-slate-800">Enable email sending</span>
-              Campaign email is only sent through this server while the switch is on. Test emails
-              still work when it is off.
+              <span className="block text-sm font-semibold text-slate-800">{t('email.enable')}</span>
+              {t('email.enableHint')}
             </span>
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="sm:col-span-2 flex flex-col gap-1 text-xs font-semibold text-slate-700">
-              Host
+              {t('email.host')}
               <input
                 type="text"
                 autoComplete="off"
@@ -273,7 +273,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-              Port
+              {t('email.port')}
               <input
                 type="number"
                 min={1}
@@ -287,21 +287,21 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
           </div>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-            Encryption
+            {t('email.encryption')}
             <select
               value={form.encryption}
               onChange={(event) => updateField('encryption', event.target.value as SmtpEncryption)}
               className={inputClass}
             >
-              <option value="starttls">STARTTLS (usually port 587)</option>
-              <option value="ssl">SSL/TLS (usually port 465)</option>
-              <option value="none">None (not recommended)</option>
+              <option value="starttls">{t('email.starttls')}</option>
+              <option value="ssl">{t('email.ssl')}</option>
+              <option value="none">{t('email.none')}</option>
             </select>
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-              Username
+              {t('email.username')}
               <input
                 type="text"
                 autoComplete="username"
@@ -312,7 +312,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
               />
             </label>
             <div className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-              <label htmlFor="smtp-password">Password</label>
+              <label htmlFor="smtp-password">{t('email.password')}</label>
               <div className="relative">
                 <input
                   id="smtp-password"
@@ -365,43 +365,40 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
                 }}
                 className="inline-flex items-center gap-1 font-semibold text-rose-600 hover:text-rose-700"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Remove password
+                <Trash2 className="w-3.5 h-3.5" /> {t('email.removePassword')}
               </button>
             )}
             {passwordAction === 'clear' && (
               <span className="inline-flex items-center gap-2 text-rose-600">
-                Password will be cleared when you save.
+                {t('email.passwordCleared')}
                 <button
                   type="button"
                   onClick={() => setPasswordAction('keep')}
                   className="font-semibold underline hover:no-underline"
                 >
-                  Undo
+                  {t('email.undo')}
                 </button>
               </span>
             )}
           </div>
 
           <p className="text-[11px] leading-relaxed text-slate-500">
-            Leave the username blank for relays that allow your server IP without authentication.
-            Passwords are encrypted with the deployment <code>SECRET_KEY</code>; rotating that key
-            requires re-entering the password here.
+            {t('email.usernameHint')}
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-5">
           <div className="flex items-center gap-2">
             <Mail className="w-5 h-5 text-slate-500" />
-            <h3 className="text-base font-semibold text-slate-900">Sender identity</h3>
+            <h3 className="text-base font-semibold text-slate-900">{t('email.senderIdentity')}</h3>
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed">
-            This name and address appear in the From header of every marketing email. Use a domain
-            you control and publish SPF/DKIM/DMARC records with your SMTP provider for deliverability.
+            {t('email.senderHint')}
           </p>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-            From name
+            {t('email.fromName')}
             <input
               type="text"
               maxLength={128}
@@ -412,7 +409,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-            From email
+            {t('email.fromEmail')}
             <input
               type="email"
               autoComplete="off"
@@ -423,7 +420,7 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-            Reply-To (optional)
+            {t('email.replyTo')}
             <input
               type="email"
               autoComplete="off"
@@ -439,16 +436,15 @@ export const EmailMarketingView: React.FC<EmailMarketingViewProps> = ({ onNotify
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Send className="w-5 h-5 text-slate-500" />
-          <h3 className="text-base font-semibold text-slate-900">Send a test email</h3>
+          <h3 className="text-base font-semibold text-slate-900">{t('email.sendTest')}</h3>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          Verifies the saved configuration end to end. Test sends are rate limited to five per
-          minute and use TLS certificate verification.
+          {t('email.testHint')}
         </p>
 
         <form onSubmit={handleSendTest} className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <label className="flex flex-1 flex-col gap-1 text-xs font-semibold text-slate-700">
-            Recipient
+            {t('email.recipient')}
             <input
               type="email"
               autoComplete="off"

@@ -24,6 +24,7 @@ import { AuditLogView } from './views/AuditLogView';
 import { SandboxView } from './views/SandboxView';
 import { SettingsView } from './views/SettingsView';
 import { GraduationCap, ShieldCheck } from 'lucide-react';
+import { useI18n } from './i18n';
 
 const VALID_TABS = new Set<NavTab>(NAV_ITEMS.map((item) => item.id));
 
@@ -40,6 +41,7 @@ function replaceTabHash(tab: NavTab) {
 }
 
 const App: React.FC = () => {
+  const { t, tRole } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>(tabFromLocation);
@@ -123,11 +125,11 @@ const App: React.FC = () => {
     const handleUnauthorized = () => {
       setUser(null);
       setAuthReady(true);
-      notify('info', 'Your session expired. Sign in again to continue.');
+      notify('info', t('shell.sessionExpired'));
     };
     window.addEventListener('auth:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
-  }, [notify]);
+  }, [notify, t]);
 
   useEffect(() => {
     const handlePopState = () => setActiveTab(tabFromLocation());
@@ -147,9 +149,9 @@ const App: React.FC = () => {
 
   useEffect(() => {
     document.title = user
-      ? `${NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? 'Dashboard'} — AdControl`
-      : 'Sign in — AdControl';
-  }, [activeTab, user]);
+      ? `${t(`nav.${activeTab}`)} — ${t('shell.brand')}`
+      : `${t('auth.title')}`;
+  }, [activeTab, t, user]);
 
   // The create dialog opens from the initial prop of each view. Drop the flag on
   // the next tick so returning to that tab later does not reopen it.
@@ -175,7 +177,7 @@ const App: React.FC = () => {
     setUser(nextUser);
     setActiveTab('overview');
     replaceTabHash('overview');
-    notify('success', `Signed in as ${nextUser.email}.`);
+    notify('success', t('shell.signedInAs', { email: nextUser.email }));
   };
 
   const handleLogout = async () => {
@@ -188,7 +190,7 @@ const App: React.FC = () => {
     setUser(null);
     setActiveTab('overview');
     replaceTabHash('overview');
-    notify('info', 'Signed out.');
+    notify('info', t('shell.signedOut'));
   };
 
   const handleSessionInvalidated = () => {
@@ -196,7 +198,7 @@ const App: React.FC = () => {
     setUser(null);
     setActiveTab('overview');
     replaceTabHash('overview');
-    notify('info', 'Password changed. Sign in again with the new password.');
+    notify('info', t('shell.passwordChanged'));
   };
 
   if (!authReady) {
@@ -205,7 +207,7 @@ const App: React.FC = () => {
         <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <div className="text-sm font-medium">Verifying administrator session…</div>
+        <div className="text-sm font-medium">{t('shell.verifyingSession')}</div>
         <div className="h-1 w-40 bg-slate-800 rounded-full overflow-hidden">
           <div className="h-full w-1/2 bg-blue-500 rounded-full animate-pulse" />
         </div>
@@ -232,18 +234,17 @@ const App: React.FC = () => {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300">
             <GraduationCap className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight">Your account uses AdControl Learning</h1>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight">{t('shell.learningOnlyTitle')}</h1>
           <p className="mt-3 text-sm leading-6 text-slate-400">
-            {user.email} is a {user.role} account. The operations dashboard is limited to administrators,
-            publishers, and analysts. Your courses, progress, and authoring tools live in the learning area.
+            {t('shell.learningOnlyBody', { email: user.email, role: tRole(user.role) })}
           </p>
           <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <a href="/" className="rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-400">
-              Go to AdControl Learning
+              {t('shell.goToLearning')}
             </a>
             {user.role !== 'learner' && (
               <a href="/author" className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800">
-                Author studio
+                {t('shell.authorStudio')}
               </a>
             )}
             <button
@@ -254,7 +255,7 @@ const App: React.FC = () => {
               }}
               className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800"
             >
-              Sign out
+              {t('shell.signOutButton')}
             </button>
           </div>
         </div>
@@ -342,7 +343,7 @@ const App: React.FC = () => {
 
         <div className="flex-1 min-w-0 flex flex-col">
           <nav
-            aria-label="Primary"
+            aria-label={t('shell.primaryNav')}
             className="lg:hidden sticky top-16 z-20 bg-slate-900 border-b border-slate-800 overflow-x-auto"
           >
             <div className="flex gap-1 px-2 py-2 min-w-max">
@@ -358,7 +359,7 @@ const App: React.FC = () => {
                     }`}
                   >
                     {item.icon}
-                    {item.label}
+                    {t(`nav.${item.id}`)}
                   </button>
                 );
               })}
@@ -366,14 +367,14 @@ const App: React.FC = () => {
           </nav>
 
           <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-            <ErrorBoundary key={activeTab} fallbackTitle={`Error loading ${activeTab}`}>
+            <ErrorBoundary key={activeTab} fallbackTitle={`${t('common.error')} (${t(`nav.${activeTab}`)})`}>
               {currentView}
             </ErrorBoundary>
           </main>
 
           <footer className="px-4 sm:px-6 py-4 border-t border-slate-200 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-1">
-            <span>AdControl — self-hosted centralized ad delivery</span>
-            <span>Changes propagate to connected sites in under 60 seconds.</span>
+            <span>{t('shell.footerDelivery')}</span>
+            <span>{t('shell.footerPropagation')}</span>
           </footer>
         </div>
       </div>

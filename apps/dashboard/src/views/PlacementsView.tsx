@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import { AdSourceType, Site, Placement } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 import {
   Plus,
   Copy,
@@ -31,6 +32,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
   openCreateModalDirectly = false,
   canWrite = true,
 }) => {
+  const { t, tStatus } = useI18n();
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedSiteFilter, setSelectedSiteFilter] = useState<string>('all');
@@ -70,7 +72,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
         setSiteId(sRes[0].id);
       }
     } catch (err: any) {
-      onNotify('error', err.message || 'Failed to load placements');
+      onNotify('error', err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -224,9 +226,9 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Placement Slots</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('placements.title')}</h2>
           <p className="text-sm text-slate-500">
-            Define stable markup tags embedded on your websites where ads are rendered centrally
+            {t('placements.subtitle')}
           </p>
         </div>
 
@@ -235,9 +237,10 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
           <select
             value={selectedSiteFilter}
             onChange={(e) => setSelectedSiteFilter(e.target.value)}
+            aria-label={t('placements.website')}
             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Registered Websites</option>
+            <option value="all">{t('placements.allWebsites')}</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -255,7 +258,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
               className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
-              <span>Create Placement</span>
+              <span>{t('placements.create')}</span>
             </button>
           )}
         </div>
@@ -264,14 +267,14 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
       {/* Placements Grid / Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading placement slots...</div>
+          <div className="p-12 text-center text-slate-500">{t('placements.loading')}</div>
         ) : placements.length === 0 ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
             <LayoutGrid className="w-10 h-10 text-slate-300" />
             <div>
-              <div className="font-semibold text-slate-700">No placements configured</div>
+              <div className="font-semibold text-slate-700">{t('placements.emptyTitle')}</div>
               <div className="text-xs text-slate-400 mt-1">
-                Create a placement like "header-banner" or "article-inline" to start serving ads.
+                {t('placements.emptyBody')}
               </div>
             </div>
             {canWrite && sites.length > 0 && (
@@ -279,7 +282,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
                 onClick={() => setCreateModalOpen(true)}
                 className="mt-2 text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200"
               >
-                Create Placement Now
+                {t('placements.createNow')}
               </button>
             )}
           </div>
@@ -288,12 +291,12 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Placement Name & Key</th>
-                  <th className="px-6 py-3.5">Website</th>
-                  <th className="px-6 py-3.5">Format</th>
-                  <th className="px-6 py-3.5">Embed Markup</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t('placements.nameKey')}</th>
+                  <th className="px-6 py-3.5">{t('placements.website')}</th>
+                  <th className="px-6 py-3.5">{t('placements.format')}</th>
+                  <th className="px-6 py-3.5">{t('placements.embed')}</th>
+                  <th className="px-6 py-3.5">{t('common.status')}</th>
+                  <th className="px-6 py-3.5 text-right">{t('placements.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -341,7 +344,8 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
                         <button
                           onClick={() => copyMarkup(p.placement_key)}
                           className="text-slate-400 hover:text-slate-600 p-1 rounded"
-                          title="Copy HTML container element"
+                          title={t('placements.copyHtml')}
+                          aria-label={t('placements.copyHtml')}
                         >
                           {copiedKey === p.placement_key ? (
                             <Check className="w-4 h-4 text-emerald-600" />
@@ -360,7 +364,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
                             : 'bg-slate-100 text-slate-600'
                         }`}
                       >
-                        {p.status}
+                        {tStatus(p.status)}
                       </span>
                     </td>
 
@@ -370,14 +374,16 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
                           <button
                             onClick={() => openEditModal(p)}
                             className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                            title="Edit Placement"
+                            title={t('placements.edit')}
+                            aria-label={t('placements.edit')}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(p)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                            title="Delete Placement"
+                            title={t('placements.delete')}
+                            aria-label={t('placements.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -396,12 +402,12 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
       <Modal
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        title="Create Placement Slot"
+        title={t('placements.modalTitle')}
       >
         <form onSubmit={handleCreateSubmit} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Website
+              {t('placements.website')}
             </label>
             <select
               value={siteId}
@@ -419,7 +425,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Placement Name
+              {t('placements.formName')}
             </label>
             <input
               type="text"
@@ -433,48 +439,50 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
                   );
                 }
               }}
-              placeholder="e.g. Header Banner"
+              placeholder={t('placements.namePlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Placement Key (Permanent identifier in HTML)
+              {t('placements.formKey')}
             </label>
             <input
               type="text"
               required
               value={placementKey}
               onChange={(e) => setPlacementKey(e.target.value)}
-              placeholder="e.g. header-banner"
+              placeholder={t('placements.keyPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Used as <code className="text-blue-600">data-adcontrol-placement="{placementKey || 'key'}"</code> on your site.
+              {t('placements.usedAs')}{' '}
+              <code className="text-blue-600">data-adcontrol-placement="{placementKey || 'key'}"</code>{' '}
+              {t('placements.onYourSite')}
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Ad Format
+              {t('placements.formFormat')}
             </label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value as PlacementFormat)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="responsive_banner">Responsive Banner (Flexible Image & Link)</option>
-              <option value="native_card">Native Card (Title, Image, Text, CTA)</option>
-              <option value="product_card">Affiliate Product Card (Disclosed)</option>
-              <option value="text_link">Sponsored Text Link</option>
-              <option value="image">Fixed Image Banner</option>
+              <option value="responsive_banner">{t('placements.responsiveBanner')}</option>
+              <option value="native_card">{t('placements.nativeCard')}</option>
+              <option value="product_card">{t('placements.affiliateProduct')}</option>
+              <option value="text_link">{t('placements.textLink')}</option>
+              <option value="image">{t('placements.fixedImage')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed source types
+              {t('placements.allowedSources')}
             </label>
             <div className="flex flex-wrap gap-2">
               {PLACEMENT_SOURCE_OPTIONS.map((source) => (
@@ -496,14 +504,14 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
               ))}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              Affiliate product cards require both the site and placement to allow the affiliate source.
+              {t('placements.affiliateHint')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Max items
+                {t('placements.maxItems')}
               </label>
               <input
                 type="number"
@@ -516,43 +524,43 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Disclosure mode
+                {t('placements.disclosureMode')}
               </label>
               <select
                 value={disclosureMode}
                 onChange={(e) => setDisclosureMode(e.target.value as DisclosureMode)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="inherited">Inherited from site</option>
-                <option value="required">Required</option>
-                <option value="disabled_only_if_not_applicable">Only non-affiliate may omit</option>
+                <option value="inherited">{t('placements.inherited')}</option>
+                <option value="required">{t('placements.required')}</option>
+                <option value="disabled_only_if_not_applicable">{t('placements.onlyNonAffiliate')}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Fallback Behavior (When no active ad is assigned)
+              {t('placements.fallback')}
             </label>
             <select
               value={fallbackBehavior}
               onChange={(e) => setFallbackBehavior(e.target.value as any)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="hide">Hide (Leave container empty without layout shift)</option>
-              <option value="blank">Blank reservation</option>
+              <option value="hide">{t('placements.fallbackHide')}</option>
+              <option value="blank">{t('placements.fallbackBlank')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Notes / Description (Optional)
+              {t('placements.notes')}
             </label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Appears above the fold across all article pages"
+              placeholder={t('placements.notesPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -563,14 +571,14 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
               onClick={() => setCreateModalOpen(false)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm shadow-blue-500/20 disabled:opacity-50"
             >
-              {submitting ? 'Creating...' : 'Create Placement'}
+              {submitting ? t('common.saving') : t('placements.create')}
             </button>
           </div>
         </form>
@@ -580,12 +588,12 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
       <Modal
         isOpen={!!editPlacement}
         onClose={() => setEditPlacement(null)}
-        title={`Edit Placement: ${editPlacement?.name}`}
+        title={`${t('placements.edit')}: ${editPlacement?.name ?? ''}`}
       >
         <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Placement Name
+              {t('placements.formName')}
             </label>
             <input
               type="text"
@@ -598,24 +606,24 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Ad Format
+              {t('placements.formFormat')}
             </label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value as PlacementFormat)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="responsive_banner">Responsive Banner</option>
-              <option value="native_card">Native Card</option>
-              <option value="product_card">Affiliate Product Card</option>
-              <option value="text_link">Sponsored Text Link</option>
-              <option value="image">Fixed Image</option>
+              <option value="responsive_banner">{t('placements.responsiveBanner')}</option>
+              <option value="native_card">{t('placements.nativeCard')}</option>
+              <option value="product_card">{t('placements.affiliateProduct')}</option>
+              <option value="text_link">{t('placements.textLink')}</option>
+              <option value="image">{t('placements.fixedImage')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed source types
+              {t('placements.allowedSources')}
             </label>
             <div className="flex flex-wrap gap-2">
               {PLACEMENT_SOURCE_OPTIONS.map((source) => (
@@ -641,7 +649,7 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Max items
+                {t('placements.maxItems')}
               </label>
               <input
                 type="number"
@@ -654,45 +662,45 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Disclosure mode
+                {t('placements.disclosureMode')}
               </label>
               <select
                 value={disclosureMode}
                 onChange={(e) => setDisclosureMode(e.target.value as DisclosureMode)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="inherited">Inherited from site</option>
-                <option value="required">Required</option>
-                <option value="disabled_only_if_not_applicable">Only non-affiliate may omit</option>
+                <option value="inherited">{t('placements.inherited')}</option>
+                <option value="required">{t('placements.required')}</option>
+                <option value="disabled_only_if_not_applicable">{t('placements.onlyNonAffiliate')}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Fallback Behavior
+              {t('placements.fallback')}
             </label>
             <select
               value={fallbackBehavior}
               onChange={(e) => setFallbackBehavior(e.target.value as any)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="hide">Hide</option>
-              <option value="blank">Blank</option>
+              <option value="hide">{t('placements.fallbackHide')}</option>
+              <option value="blank">{t('placements.fallbackBlank')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Status
+              {t('common.status')}
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as any)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="active">Active</option>
-              <option value="disabled">Disabled</option>
+              <option value="active">{tStatus('active')}</option>
+              <option value="disabled">{tStatus('disabled')}</option>
             </select>
           </div>
 
@@ -702,14 +710,14 @@ export const PlacementsView: React.FC<PlacementsViewProps> = ({
               onClick={() => setEditPlacement(null)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm shadow-blue-500/20 disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : 'Save Changes'}
+              {submitting ? t('common.saving') : t('common.saveChanges')}
             </button>
           </div>
         </form>

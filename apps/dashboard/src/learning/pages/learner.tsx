@@ -53,43 +53,48 @@ import {
   QuizAttempt,
   QuizAttemptResponse,
 } from '../types';
+import { useI18n } from '../../i18n';
 
 export const SignInPanel: React.FC<{ next: string; title?: string; message?: string }> = ({
   next,
   title = 'Sign in to continue',
   message = 'Your learning account keeps your courses, progress, and quiz attempts together.',
-}) => (
-  <Container>
-    <div className="lc-card mx-auto max-w-lg p-8 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
-        <LockKeyhole className="h-6 w-6" aria-hidden="true" />
+}) => {
+  const { t } = useI18n();
+  return (
+    <Container>
+      <div className="lc-card mx-auto max-w-lg p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
+          <LockKeyhole className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-950">{title}</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Link to={loginPath(next)} className="lc-button lc-button-primary">{t('learning.auth.signIn')}</Link>
+          <Link to={`/register?next=${encodeURIComponent(next)}`} className="lc-button lc-button-secondary">
+            {t('learning.layout.createFreeAccount')}
+          </Link>
+        </div>
+        <p className="mt-5 text-xs text-slate-500">
+          <Link to="/courses" className="lc-link">{t('learning.learner.browsePublic')}</Link>
+        </p>
       </div>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-950">{title}</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
-      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <Link to={loginPath(next)} className="lc-button lc-button-primary">Sign in</Link>
-        <Link to={`/register?next=${encodeURIComponent(next)}`} className="lc-button lc-button-secondary">
-          Create free account
-        </Link>
-      </div>
-      <p className="mt-5 text-xs text-slate-500">
-        <Link to="/courses" className="lc-link">Browse the public catalog</Link> without an account.
-      </p>
-    </div>
-  </Container>
-);
+    </Container>
+  );
+};
 
 export const MyLearningPage: React.FC = () => {
+  const { t } = useI18n();
   const { authReady, user } = useAuth();
   useSeo({
-    title: 'My learning',
+    title: t('learning.learner.myLearning'),
     description: 'Your AdControl Learning courses, progress, and account data.',
     path: '/my-learning',
     noindex: true,
   });
 
   if (!authReady) {
-    return <Container><LoadingState label="Restoring your learning account" /></Container>;
+    return <Container><LoadingState label={t('learning.course.restoring')} /></Container>;
   }
   if (!user) {
     return <SignInPanel next="/my-learning" />;
@@ -98,12 +103,11 @@ export const MyLearningPage: React.FC = () => {
     return (
       <Container>
         <div className="lc-card mx-auto max-w-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-950">Learning requires a learning account</h1>
+          <h1 className="text-2xl font-bold text-slate-950">{t('learning.learner.learningAccountRequired')}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            You are signed in with an advertising operations account. Use a learner, instructor, editor,
-            or administrator account to take courses.
+            {t('learning.learner.learningAccountBody')}
           </p>
-          <a href="/dashboard" className="lc-button lc-button-primary mt-6">Open operations dashboard</a>
+          <a href="/dashboard" className="lc-button lc-button-primary mt-6">{t('learning.learner.openOps')}</a>
         </div>
       </Container>
     );
@@ -112,6 +116,7 @@ export const MyLearningPage: React.FC = () => {
 };
 
 const MyLearningContent: React.FC = () => {
+  const { t, tRole } = useI18n();
   const { user, setUser } = useAuth();
   const { navigate } = useRouter();
   const learning = useRemote(() => learningApi.myLearning(), []);
@@ -163,8 +168,8 @@ const MyLearningContent: React.FC = () => {
     <Container>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="lc-eyebrow">Your learning</div>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">My learning</h1>
+          <div className="lc-eyebrow">{t('learning.learner.title')}</div>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t('learning.learner.myLearning')}</h1>
           <p className="mt-2 text-sm text-slate-600">
             {user?.email} · {enrollments.length} {enrollments.length === 1 ? 'course' : 'courses'} ·{' '}
             {overallCompleted} {overallCompleted === 1 ? 'lesson' : 'lessons'} completed
@@ -172,11 +177,11 @@ const MyLearningContent: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/courses" className="lc-button lc-button-secondary">
-            <BookOpen className="h-4 w-4" aria-hidden="true" /> Browse catalog
+            <BookOpen className="h-4 w-4" aria-hidden="true" /> {t('learning.learner.browseCatalog')}
           </Link>
           {canAuthor(user) && (
             <Link to="/author" className="lc-button lc-button-primary">
-              Author studio
+              {t('learning.learner.authorStudio')}
             </Link>
           )}
         </div>
@@ -186,18 +191,18 @@ const MyLearningContent: React.FC = () => {
         {learning.error ? (
           <ErrorState message={formatError(learning.error)} onRetry={learning.reload} />
         ) : learning.loading ? (
-          <LoadingState label="Loading your courses" />
+          <LoadingState label={t('learning.learner.loadingCourses')} />
         ) : enrollments.length === 0 ? (
-          <EmptyState icon={<GraduationCap className="h-6 w-6" aria-hidden="true" />} title="No courses yet">
-            <p>Choose a course from the catalog to begin. Enrollment is free and not automatic.</p>
-            <Link to="/courses" className="lc-button lc-button-primary mt-4">Find your first course</Link>
+          <EmptyState icon={<GraduationCap className="h-6 w-6" aria-hidden="true" />} title={t('learning.learner.noCourses')}>
+            <p>{t('learning.learner.chooseCourse')}</p>
+            <Link to="/courses" className="lc-button lc-button-primary mt-4">{t('learning.learner.findFirst')}</Link>
           </EmptyState>
         ) : (
           <div className="space-y-10">
             <section aria-labelledby="in-progress">
-              <h2 id="in-progress" className="text-xl font-bold tracking-tight text-slate-950">In progress</h2>
+              <h2 id="in-progress" className="text-xl font-bold tracking-tight text-slate-950">{t('learning.learner.inProgress')}</h2>
               {active.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-600">Nothing in progress. Pick a course to keep learning.</p>
+                <p className="mt-2 text-sm text-slate-600">{t('learning.learner.nothingInProgress')}</p>
               ) : (
                 <div className="mt-4 grid gap-5 lg:grid-cols-2">
                   {active.map((enrollment) => (
@@ -209,7 +214,7 @@ const MyLearningContent: React.FC = () => {
 
             {completed.length > 0 && (
               <section aria-labelledby="completed-courses">
-                <h2 id="completed-courses" className="text-xl font-bold tracking-tight text-slate-950">Completed</h2>
+                <h2 id="completed-courses" className="text-xl font-bold tracking-tight text-slate-950">{t('learning.learner.completed')}</h2>
                 <div className="mt-4 grid gap-5 lg:grid-cols-2">
                   {completed.map((enrollment) => (
                     <EnrollmentCard key={enrollment.id} enrollment={enrollment} />
@@ -222,65 +227,63 @@ const MyLearningContent: React.FC = () => {
       </div>
 
       <section className="mt-16" aria-labelledby="account-data">
-        <h2 id="account-data" className="text-xl font-bold tracking-tight text-slate-950">Account and data</h2>
+        <h2 id="account-data" className="text-xl font-bold tracking-tight text-slate-950">{t('learning.learner.accountData')}</h2>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           <div className="lc-card p-6">
-            <h3 className="font-bold text-slate-950">Your account</h3>
+            <h3 className="font-bold text-slate-950">{t('learning.learner.yourAccount')}</h3>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
-                <dt className="text-xs font-medium text-slate-500">Email</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.learner.email')}</dt>
                 <dd className="mt-0.5 break-all font-medium text-slate-900">{user?.email}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Role</dt>
-                <dd className="mt-0.5 font-medium capitalize text-slate-900">{user?.role}</dd>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.learner.role')}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">{user?.role ? tRole(user.role) : ''}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Member since</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.learner.memberSince')}</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">{formatDate(user?.created_at)}</dd>
               </div>
             </dl>
             <button type="button" onClick={handleExport} disabled={exporting} className="lc-button lc-button-secondary mt-5">
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
-              {exporting ? 'Preparing export…' : 'Download my data'}
+              {exporting ? t('common.loading') : t('learning.learner.exportData')}
             </button>
             {exportError && <p className="mt-2 text-xs text-rose-800" role="alert">{exportError}</p>}
             <FieldHint>
-              JSON export of your account, enrollments, completed lesson IDs, and quiz attempts.
+              {t('learning.learner.exportBody')}
             </FieldHint>
           </div>
 
           <div className="lc-card p-6">
-            <h3 className="font-bold text-slate-950">Privacy controls</h3>
+            <h3 className="font-bold text-slate-950">{t('learning.learner.privacyControls')}</h3>
             {user?.role === 'learner' ? (
               <>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Deleting your learning account permanently removes your enrollments, progress, and quiz
-                  attempts. This cannot be undone.
+                  {t('learning.learner.deleteNotice')}
                 </p>
                 {!showDelete ? (
                   <button type="button" onClick={() => setShowDelete(true)} className="lc-button lc-button-danger mt-4">
-                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete my learning account
+                    <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('learning.learner.deleteAccount')}
                   </button>
                 ) : (
                   <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-4">
                     <div className="flex items-start gap-2">
                       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-800" aria-hidden="true" />
                       <p className="text-sm leading-6 text-rose-950">
-                        This deletes the account for <strong>{user?.email}</strong> and all of its learning data.
-                        Download your export first if you want a copy.
+                        {t('learning.learner.deleteConfirm', { email: user?.email ?? '' })}
                       </p>
                     </div>
                     {deleteError && <p className="mt-3 text-xs font-medium text-rose-900" role="alert">{deleteError}</p>}
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <ConfirmButton
-                        label="Delete account"
-                        confirmLabel={deleting ? 'Deleting…' : 'Yes, delete everything'}
+                        label={t('learning.learner.deleteAccountBtn')}
+                        confirmLabel={deleting ? t('common.loading') : t('common.confirm')}
                         disabled={deleting}
                         onConfirm={handleDelete}
                       />
                       <button type="button" className="lc-button lc-button-secondary" onClick={() => setShowDelete(false)}>
-                        Keep my account
+                        {t('learning.learner.keepAccount')}
                       </button>
                     </div>
                   </div>
@@ -288,8 +291,7 @@ const MyLearningContent: React.FC = () => {
               </>
             ) : (
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Staff accounts are managed by an administrator. Ask an administrator to remove the account if
-                it is no longer needed. You can still export your learning data.
+                {t('learning.learner.staffNote')}
               </p>
             )}
           </div>
@@ -300,11 +302,12 @@ const MyLearningContent: React.FC = () => {
 };
 
 const EnrollmentCard: React.FC<{ enrollment: Enrollment }> = ({ enrollment }) => {
+  const { t } = useI18n();
   const course = enrollment.course;
   if (!course) {
     return (
       <div className="lc-card p-6">
-        <p className="text-sm text-slate-600">This course is no longer available.</p>
+        <p className="text-sm text-slate-600">{t('learning.learner.courseUnavailable')}</p>
       </div>
     );
   }
@@ -316,7 +319,11 @@ const EnrollmentCard: React.FC<{ enrollment: Enrollment }> = ({ enrollment }) =>
         <Link to={`/topics/${course.topic_slug}`} className="text-xs font-bold uppercase tracking-[0.14em] text-teal-800 hover:text-teal-950">
           {course.topic_title}
         </Link>
-        {completed ? <StatusBadge status="completed" /> : <StatusBadge status="active" label="In progress" />}
+        {completed ? (
+          <StatusBadge status="completed" label={t('learning.learner.completed')} />
+        ) : (
+          <StatusBadge status="active" label={t('learning.learner.inProgress')} />
+        )}
         {!enrollment.available && (
           <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950">
             Currently unavailable
@@ -331,7 +338,7 @@ const EnrollmentCard: React.FC<{ enrollment: Enrollment }> = ({ enrollment }) =>
       <div className="mt-4">
         <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-slate-500">
           <span>{enrollment.completed_lessons} of {enrollment.total_lessons} lessons</span>
-          <span>{completed ? 'Complete' : `${enrollment.progress_percent}%`}</span>
+          <span>{completed ? t('learning.learner.completed') : `${enrollment.progress_percent}%`}</span>
         </div>
         <ProgressBar value={enrollment.progress_percent} label={`Progress in ${course.title}`} showValue={false} />
       </div>
@@ -339,11 +346,11 @@ const EnrollmentCard: React.FC<{ enrollment: Enrollment }> = ({ enrollment }) =>
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         {enrollment.available ? (
           <Link to={resume} className="lc-button lc-button-primary">
-            {completed ? 'Review course' : 'Continue learning'}
+            {completed ? 'Review course' : t('learning.auth.continueLearning')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         ) : (
-          <span className="text-xs text-slate-500">Content is temporarily unavailable. Your progress is safe.</span>
+          <span className="text-xs text-slate-500">{t('learning.course.temporarilyUnavailable')}</span>
         )}
         <Link to={`/courses/${course.slug}`} className="lc-button lc-button-secondary">Course page</Link>
       </div>
@@ -352,6 +359,7 @@ const EnrollmentCard: React.FC<{ enrollment: Enrollment }> = ({ enrollment }) =>
 };
 
 export const PlayerPage: React.FC<{ slug: string; lessonId?: string }> = ({ slug, lessonId }) => {
+  const { t } = useI18n();
   const { authReady, user } = useAuth();
   useSeo({
     title: 'Course player',
@@ -361,20 +369,20 @@ export const PlayerPage: React.FC<{ slug: string; lessonId?: string }> = ({ slug
   });
 
   if (!authReady) {
-    return <Container><LoadingState label="Opening the course" /></Container>;
+    return <Container><LoadingState label={t('learning.course.openingCourse')} /></Container>;
   }
   if (!user) {
-    return <SignInPanel next={`/learn/${slug}`} title="Sign in to open this course" />;
+    return <SignInPanel next={`/learn/${slug}`} title={t('learning.course.signInToOpen')} />;
   }
   if (!isLearningUser(user)) {
     return (
       <Container>
         <div className="lc-card mx-auto max-w-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-950">Use a learning account</h1>
+          <h1 className="text-2xl font-bold text-slate-950">{t('learning.course.useLearningAccount')}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            This course player is for learning accounts. Advertising operations accounts cannot enroll.
+            {t('learning.course.useLearningAccountBody')}
           </p>
-          <a href="/dashboard" className="lc-button lc-button-primary mt-6">Open operations dashboard</a>
+          <a href="/dashboard" className="lc-button lc-button-primary mt-6">{t('learning.learner.openOps')}</a>
         </div>
       </Container>
     );
@@ -383,6 +391,7 @@ export const PlayerPage: React.FC<{ slug: string; lessonId?: string }> = ({ slug
 };
 
 const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, lessonId }) => {
+  const { t } = useI18n();
   const { navigate } = useRouter();
   const course = useRemote(() => learningApi.learningCourse(slug), [slug]);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
@@ -439,7 +448,7 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
   };
 
   if (course.loading) {
-    return <Container><LoadingState label="Loading your course" /></Container>;
+    return <Container><LoadingState label={t('learning.course.loadingCourse')} /></Container>;
   }
   if (course.error) {
     const status = (course.error as { status?: number }).status;
@@ -448,13 +457,13 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
         <Container>
           <div className="lc-card mx-auto max-w-lg p-8 text-center">
             <LockKeyhole className="mx-auto h-8 w-8 text-teal-800" aria-hidden="true" />
-            <h1 className="mt-4 text-2xl font-bold text-slate-950">Enroll to open this course</h1>
+            <h1 className="mt-4 text-2xl font-bold text-slate-950">{t('learning.catalog.enrollToOpen')}</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              The lessons are available to enrolled learners. Enrollment is free.
+              {t('learning.course.enrollBody')}
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <Link to={`/courses/${slug}`} className="lc-button lc-button-primary">View course and enroll</Link>
-              <Link to="/my-learning" className="lc-button lc-button-secondary">My learning</Link>
+              <Link to={`/courses/${slug}`} className="lc-button lc-button-primary">{t('learning.course.viewAndEnroll')}</Link>
+              <Link to="/my-learning" className="lc-button lc-button-secondary">{t('learning.learner.myLearning')}</Link>
             </div>
           </div>
         </Container>
@@ -462,16 +471,16 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
     }
     return (
       <Container>
-        <ErrorState title="Course could not be opened" message={formatError(course.error)} onRetry={course.reload} />
-        <Link to="/my-learning" className="lc-button lc-button-secondary">Back to My learning</Link>
+        <ErrorState title={t('learning.course.couldNotOpen')} message={formatError(course.error)} onRetry={course.reload} />
+        <Link to="/my-learning" className="lc-button lc-button-secondary">{t('learning.course.backToMyLearning')}</Link>
       </Container>
     );
   }
   if (!course.data || !curriculum || !activeLesson) {
     return (
       <Container>
-        <EmptyState title="This course has no published lessons yet">
-          <Link to="/my-learning" className="lc-link">Back to My learning</Link>
+        <EmptyState title={t('learning.course.noPublishedLessons')}>
+          <Link to="/my-learning" className="lc-link">{t('learning.course.backToMyLearning')}</Link>
         </EmptyState>
       </Container>
     );
@@ -494,13 +503,13 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 text-sm">
           <Link to="/my-learning" className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-teal-900">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" /> My learning
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {t('learning.learner.myLearning')}
           </Link>
           <span className="text-slate-300" aria-hidden="true">/</span>
           <span className="truncate font-semibold text-slate-800">{courseInfo.title}</span>
         </div>
         <Link to={`/courses/${courseInfo.slug}`} className="text-xs font-semibold text-teal-800 hover:text-teal-950">
-          Course details
+          {t('learning.course.courseDetails')}
         </Link>
       </div>
 
@@ -526,7 +535,7 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
               slug={slug}
             />
             <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              Last reviewed {formatDate(courseInfo.last_reviewed_at)}
+              {t('learning.author.lastReviewed')} {formatDate(courseInfo.last_reviewed_at)}
             </div>
           </div>
         </aside>
@@ -534,7 +543,7 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
         <div className="min-w-0">
           <details className="lc-card mb-5 p-4 lg:hidden">
             <summary className="cursor-pointer text-sm font-semibold text-slate-900">
-              Course outline · {completedCount}/{lessons.length} complete
+              {t('learning.catalog.courseOutline')} · {completedCount}/{lessons.length}
             </summary>
             <div className="mt-4">
               <CurriculumNav
@@ -553,7 +562,7 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
                 {activeLesson.estimated_minutes} min
               </span>
               {activeLesson.is_preview && (
-                <span className="rounded-full bg-teal-50 px-2 py-0.5 font-semibold text-teal-900">Preview lesson</span>
+                <span className="rounded-full bg-teal-50 px-2 py-0.5 font-semibold text-teal-900">{t('learning.course.previewLesson')}</span>
               )}
             </div>
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-slate-950">{activeLesson.title}</h1>
@@ -567,12 +576,12 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
             )}
 
             <div className="mt-6">
-              <Markdown source={activeLesson.content_md} emptyMessage="This lesson has no written content yet." />
+              <Markdown source={activeLesson.content_md} emptyMessage={t('learning.course.noWrittenContent')} />
             </div>
 
             {lessonResources.length > 0 && (
               <section className="mt-8" aria-labelledby="lesson-resources">
-                <h2 id="lesson-resources" className="text-lg font-bold text-slate-950">Lesson resources</h2>
+                <h2 id="lesson-resources" className="text-lg font-bold text-slate-950">{t('learning.course.lessonResources')}</h2>
                 <ResourceList resources={lessonResources} />
               </section>
             )}
@@ -592,15 +601,15 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
               {justCompleted && (
                 <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950" role="status">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  Lesson progress saved.
+                  {t('learning.course.lessonSaved')}
                 </div>
               )}
               {courseCompleted && (
                 <div className="mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950" role="status">
                   <Trophy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold">Course complete</p>
-                    <p className="mt-0.5 text-sm">Every lesson is marked complete. You can revisit any lesson at any time.</p>
+                    <p className="font-bold">{t('learning.course.courseComplete')}</p>
+                    <p className="mt-0.5 text-sm">{t('learning.course.courseCompleteBody')}</p>
                   </div>
                 </div>
               )}
@@ -608,32 +617,32 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
                 <div>
                   {isDone ? (
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Lesson completed
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t('learning.course.lessonCompleted')}
                     </span>
                   ) : (
                     <button type="button" onClick={markComplete} disabled={completing} className="lc-button lc-button-primary">
                       {completing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-                      {completing ? 'Saving…' : 'Mark lesson complete'}
+                      {completing ? t('common.saving') : 'Mark lesson complete'}
                     </button>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   {prevLesson ? (
-                    <Link to={`/learn/${slug}/${prevLesson.id}`} className="lc-button lc-button-secondary" aria-label={`Previous lesson: ${prevLesson.title}`}>
+                    <Link to={`/learn/${slug}/${prevLesson.id}`} className="lc-button lc-button-secondary" aria-label={`${t('common.previous')}: ${prevLesson.title}`}>
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">Previous</span>
+                      <span className="hidden sm:inline">{t('common.previous')}</span>
                     </Link>
                   ) : (
                     <span />
                   )}
                   {nextLesson ? (
-                    <Link to={`/learn/${slug}/${nextLesson.id}`} className="lc-button lc-button-primary" aria-label={`Next lesson: ${nextLesson.title}`}>
-                      <span className="hidden sm:inline">Next lesson</span>
+                    <Link to={`/learn/${slug}/${nextLesson.id}`} className="lc-button lc-button-primary" aria-label={`${t('learning.course.nextLesson')}: ${nextLesson.title}`}>
+                      <span className="hidden sm:inline">{t('learning.course.nextLesson')}</span>
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   ) : (
                     <Link to="/my-learning" className="lc-button lc-button-secondary">
-                      Back to My learning
+                      {t('learning.course.backToMyLearning')}
                     </Link>
                   )}
                 </div>
@@ -643,7 +652,7 @@ const PlayerContent: React.FC<{ slug: string; lessonId?: string }> = ({ slug, le
 
           {courseResources.length > 0 && (
             <section className="lc-card mt-5 p-5" aria-labelledby="course-resources">
-              <h2 id="course-resources" className="font-bold text-slate-950">Course resources</h2>
+              <h2 id="course-resources" className="font-bold text-slate-950">{t('learning.course.courseResources')}</h2>
               <ResourceList resources={courseResources} />
             </section>
           )}
@@ -658,46 +667,49 @@ const CurriculumNav: React.FC<{
   activeId: string;
   completedIds: string[];
   slug: string;
-}> = ({ modules, activeId, completedIds, slug }) => (
-  <nav aria-label="Course curriculum">
-    <ol className="space-y-5">
-      {modules.map((module, moduleIndex) => (
-        <li key={module.id}>
-          <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-            Module {moduleIndex + 1}
-          </h2>
-          <p className="mt-1 text-sm font-semibold text-slate-800">{module.title}</p>
-          <ul className="mt-2 space-y-0.5">
-            {module.lessons.map((lesson) => {
-              const current = lesson.id === activeId;
-              const done = completedIds.includes(lesson.id);
-              return (
-                <li key={lesson.id}>
-                  <Link
-                    to={`/learn/${slug}/${lesson.id}`}
-                    aria-current={current ? 'page' : undefined}
-                    className={`flex items-start gap-2 rounded-lg px-2 py-2 text-xs leading-5 transition ${
-                      current ? 'bg-teal-50 font-semibold text-teal-950' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" aria-label="Completed" />
-                    ) : current ? (
-                      <PlayCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
-                    ) : (
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-slate-300" aria-hidden="true" />
-                    )}
-                    <span>{lesson.title}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      ))}
-    </ol>
-  </nav>
-);
+}> = ({ modules, activeId, completedIds, slug }) => {
+  const { t } = useI18n();
+  return (
+    <nav aria-label={t('learning.course.curriculum')}>
+      <ol className="space-y-5">
+        {modules.map((module, moduleIndex) => (
+          <li key={module.id}>
+            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+              Module {moduleIndex + 1}
+            </h2>
+            <p className="mt-1 text-sm font-semibold text-slate-800">{module.title}</p>
+            <ul className="mt-2 space-y-0.5">
+              {module.lessons.map((lesson) => {
+                const current = lesson.id === activeId;
+                const done = completedIds.includes(lesson.id);
+                return (
+                  <li key={lesson.id}>
+                    <Link
+                      to={`/learn/${slug}/${lesson.id}`}
+                      aria-current={current ? 'page' : undefined}
+                      className={`flex items-start gap-2 rounded-lg px-2 py-2 text-xs leading-5 transition ${
+                        current ? 'bg-teal-50 font-semibold text-teal-950' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" aria-label={t('learning.learner.completed')} />
+                      ) : current ? (
+                        <PlayCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                      ) : (
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-slate-300" aria-hidden="true" />
+                      )}
+                      <span>{lesson.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+};
 
 const ResourceList: React.FC<{ resources: LearningResource[] }> = ({ resources }) => (
   <ul className="mt-3 divide-y divide-slate-100">
@@ -733,6 +745,7 @@ const QuizPanel: React.FC<{
   quiz: LessonQuiz;
   attempts: QuizAttempt[];
 }> = ({ lesson, quiz, attempts }) => {
+  const { t } = useI18n();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<QuizAttemptResponse | null>(null);
   const [history, setHistory] = useState<QuizAttempt[]>(attempts);
@@ -746,7 +759,7 @@ const QuizPanel: React.FC<{
     event.preventDefault();
     setError(null);
     if (!allAnswered) {
-      setError('Answer every question before submitting.');
+      setError(t('learning.course.answerAll'));
       return;
     }
     setSubmitting(true);
@@ -779,7 +792,7 @@ const QuizPanel: React.FC<{
     <section className="mt-10 border-t border-slate-200 pt-8" aria-labelledby="knowledge-check">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="lc-eyebrow">Knowledge check</div>
+          <div className="lc-eyebrow">{t('learning.course.knowledgeCheck')}</div>
           <h2 id="knowledge-check" className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{quiz.title}</h2>
           <p className="mt-1 text-sm text-slate-600">
             {quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'} · Passing score {quiz.passing_score}%
@@ -867,12 +880,12 @@ const QuizPanel: React.FC<{
                             <span className="text-slate-800">{option.text}</span>
                             {result && isCorrect && (
                               <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Correct answer
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('learning.course.correctAnswer')}
                               </span>
                             )}
                             {isWrongSelected && (
                               <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-rose-800">
-                                <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> Your answer
+                                <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t('learning.course.yourAnswer')}
                               </span>
                             )}
                           </span>
@@ -888,11 +901,11 @@ const QuizPanel: React.FC<{
                     }`}
                   >
                     <p className="font-semibold">
-                      {questionResult.is_correct ? 'Correct' : 'Review this one'}
+                      {questionResult.is_correct ? t('learning.author.correct') : 'Review this one'}
                     </p>
                     {questionResult.explanation && <p className="mt-1">{questionResult.explanation}</p>}
                     {!questionResult.explanation && (
-                      <p className="mt-1 text-slate-600">No explanation was provided for this question.</p>
+                      <p className="mt-1 text-slate-600">{t('learning.course.noExplanation')}</p>
                     )}
                   </div>
                 )}
@@ -908,7 +921,7 @@ const QuizPanel: React.FC<{
               {submitting ? 'Checking…' : 'Submit answers'}
             </button>
           ) : (
-            <button type="button" onClick={retake} className="lc-button lc-button-secondary">Try again</button>
+            <button type="button" onClick={retake} className="lc-button lc-button-secondary">{t('common.tryAgain')}</button>
           )}
           <span className="text-xs text-slate-500">
             {result ? 'Explanations and the answer key are shown only after a graded attempt.' : 'Your answers are graded by the server.'}

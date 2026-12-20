@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { Publisher } from '../types';
 import { Modal } from '../components/Modal';
 import {
@@ -25,13 +26,14 @@ const STATUS_STYLES: Record<string, string> = {
   rejected: 'bg-slate-100 text-slate-600 border-slate-200',
 };
 
-function formatDate(value?: string): string {
+function formatDate(value: string | undefined, locale: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
   const [publishers, setPublishers] = useState<Publisher[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -165,7 +167,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Publishers</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('publishers.title')}</h2>
           <p className="text-sm text-slate-500 mt-1">
             Invite-only accounts that own verified sites. Publishers can manage house and affiliate campaigns for
             their own inventory; direct advertisers remain platform-admin managed.
@@ -178,7 +180,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
           }}
           className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all self-start"
         >
-          <Plus className="w-4 h-4" /> Provision Publisher
+          <Plus className="w-4 h-4" /> {t('publishers.provision')}
         </button>
       </div>
 
@@ -186,7 +188,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
         {[
           { label: 'Active publishers', value: counts.active, icon: ShieldCheck, tone: 'text-emerald-600 bg-emerald-50' },
           { label: 'Awaiting activation', value: counts.pending, icon: Users, tone: 'text-amber-600 bg-amber-50' },
-          { label: 'Suspended', value: counts.suspended, icon: Users, tone: 'text-rose-600 bg-rose-50' },
+          { label: t('publishers.suspended'), value: counts.suspended, icon: Users, tone: 'text-rose-600 bg-rose-50' },
         ].map(({ label, value, icon: Icon, tone }) => (
           <div key={label} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex items-center justify-between">
             <div>
@@ -219,14 +221,14 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
 
         {loading ? (
           <div className="p-12 text-center text-slate-500 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading publishers...
+            <Loader2 className="w-4 h-4 animate-spin" /> {t('publishers.loading')}
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-2">
             <Users className="w-10 h-10 text-slate-300" />
-            <div className="font-semibold text-slate-700">No publishers found</div>
+            <div className="font-semibold text-slate-700">{t('publishers.emptyTitle')}</div>
             <div className="text-xs text-slate-400">
-              Provision an invite-only publisher account, then verify the domains it owns.
+              {t('publishers.emptyBody')}
             </div>
           </div>
         ) : (
@@ -234,12 +236,12 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Publisher</th>
-                  <th className="px-6 py-3.5">Owner sign-in</th>
-                  <th className="px-6 py-3.5">Contact / timezone</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5">Created</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t('publishers.publisher')}</th>
+                  <th className="px-6 py-3.5">{t('publishers.ownerSignIn')}</th>
+                  <th className="px-6 py-3.5">{t('publishers.contact')}</th>
+                  <th className="px-6 py-3.5">{t('publishers.status')}</th>
+                  <th className="px-6 py-3.5">{t('publishers.created')}</th>
+                  <th className="px-6 py-3.5 text-right">{t('publishers.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -255,7 +257,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
                         <button
                           onClick={() => copyOwnerEmail(publisher)}
                           className="text-slate-400 hover:text-slate-600 p-1 rounded"
-                          title="Copy owner email"
+                          title={t('publishers.copyEmail')}
                         >
                           {copiedId === publisher.id ? (
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -264,7 +266,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
                           )}
                         </button>
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">Password is never displayed</div>
+                      <div className="text-[10px] text-slate-400 mt-0.5">{t('publishers.passwordNever')}</div>
                     </td>
                     <td className="px-6 py-4 text-xs text-slate-600">
                       <div className="flex items-center gap-1">
@@ -279,15 +281,15 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
                           STATUS_STYLES[publisher.status] || STATUS_STYLES.rejected
                         }`}
                       >
-                        {publisher.status}
+                        {tStatus(publisher.status)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-500">{formatDate(publisher.created_at)}</td>
+                    <td className="px-6 py-4 text-xs text-slate-500">{formatDate(publisher.created_at, locale)}</td>
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => openEdit(publisher)}
                         className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                        title="Edit publisher"
+                        title={t('publishers.edit')}
                       >
                         <Edit className="w-4 h-4" />
                       </button>
@@ -306,42 +308,42 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
         monetization approval are required before publisher inventory can deliver ads.
       </div>
 
-      <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title="Provision Publisher" maxWidth="max-w-xl">
+      <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={t('publishers.provision')} maxWidth="max-w-xl">
         <form onSubmit={handleCreate} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Publisher name
+                {t('publishers.formName')}
               </label>
               <input
                 required
                 maxLength={120}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Northwind Media"
+                placeholder={t('publishers.namePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Initial status
+                {t('publishers.initialStatus')}
               </label>
               <select
                 value={status}
                 onChange={(event) => setStatus(event.target.value as typeof status)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="pending">Pending (recommended)</option>
-                <option value="active">Active</option>
-                <option value="suspended">Suspended</option>
-                <option value="rejected">Rejected</option>
+                <option value="pending">{t('publishers.pendingRecommended')}</option>
+                <option value="active">{tStatus('active')}</option>
+                <option value="suspended">{t('publishers.suspended')}</option>
+                <option value="rejected">{t('publishers.rejected')}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Owner email (sign-in)
+              {t('publishers.ownerEmail')}
             </label>
             <input
               required
@@ -356,7 +358,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Temporary password
+              {t('publishers.tempPassword')}
             </label>
             <input
               required
@@ -366,31 +368,30 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 12 characters"
+              placeholder={t('publishers.passwordPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Sent to the API over TLS and hashed server-side with PBKDF2. It is never stored in this browser or
-              shown again.
+              {t('publishers.tempHint')}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Contact email (optional)
+                {t('publishers.contactEmail')}
               </label>
               <input
                 type="email"
                 value={contactEmail}
                 onChange={(event) => setContactEmail(event.target.value)}
-                placeholder="Defaults to owner email"
+                placeholder={t('publishers.defaultOwner')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Timezone
+                {t('publishers.timezone')}
               </label>
               <input
                 value={timezone}
@@ -407,7 +408,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
               onClick={() => setCreateOpen(false)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -415,7 +416,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {submitting ? 'Provisioning...' : 'Provision Publisher'}
+              {submitting ? 'Provisioning...' : t('publishers.provision')}
             </button>
           </div>
         </form>
@@ -424,12 +425,12 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
       <Modal
         isOpen={!!editPublisher}
         onClose={() => setEditPublisher(null)}
-        title={`Edit Publisher: ${editPublisher?.name || ''}`}
+        title={`${t('publishers.edit')}: ${editPublisher?.name || ''}`}
       >
         <form onSubmit={handleEdit} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Publisher name
+              {t('publishers.formName')}
             </label>
             <input
               required
@@ -454,7 +455,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Contact email
+                {t('publishers.contactEmail')}
               </label>
               <input
                 type="email"
@@ -465,7 +466,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Timezone
+                {t('publishers.timezone')}
               </label>
               <input
                 value={timezone}
@@ -477,17 +478,17 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Status
+              {t('publishers.status')}
             </label>
             <select
               value={status}
               onChange={(event) => setStatus(event.target.value as typeof status)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="pending">Pending</option>
-              <option value="active">Active (delivery allowed once sites are verified)</option>
-              <option value="suspended">Suspended (stops delivery immediately)</option>
-              <option value="rejected">Rejected</option>
+              <option value="pending">{t('publishers.pendingHint')}</option>
+              <option value="active">{t('publishers.activeHint')}</option>
+              <option value="suspended">{t('publishers.suspendedHint')}</option>
+              <option value="rejected">{tStatus('rejected')}</option>
             </select>
           </div>
 
@@ -497,7 +498,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
               onClick={() => setEditPublisher(null)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -505,7 +506,7 @@ export const PublishersView: React.FC<PublishersViewProps> = ({ onNotify }) => {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {submitting ? 'Saving...' : 'Save Changes'}
+              {submitting ? t('common.saving') : t('common.saveChanges')}
             </button>
           </div>
         </form>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { SandboxData, SandboxItem, Site } from '../types';
 import {
   AlertTriangle,
@@ -18,6 +19,7 @@ interface SandboxViewProps {
 }
 
 function SandboxCreative({ item }: { item: SandboxItem }) {
+  const { t, tStatus } = useI18n();
   const { placement, campaign, affiliate_offer: offer } = item;
   const [copied, setCopied] = useState(false);
   const format = campaign?.format || placement.format;
@@ -37,8 +39,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
   if (!campaign) {
     return (
       <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-500">
-        No deliverable campaign for placement <code className="font-mono text-slate-700">{placement.placement_key}</code>.
-        Create and publish a campaign, or check its schedule and the site status.
+        {t('sandbox.noDeliverable')} (<code className="font-mono text-slate-700">{placement.placement_key}</code>)
       </div>
     );
   }
@@ -51,7 +52,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
       <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-200">
         <span className="flex items-center gap-1.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-200/70 px-1.5 py-0.5 rounded">
-            Ad
+            {t('sandbox.ad')}
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {campaign.source_type || 'house'}
@@ -64,7 +65,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4 py-2 bg-emerald-50/60 border-b border-emerald-100">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-              <ShoppingBag className="w-3 h-3" /> Sponsored product
+              <ShoppingBag className="w-3 h-3" /> {t('sandbox.sponsoredProduct')}
             </span>
             <span className="text-[10px] font-semibold text-emerald-700 truncate max-w-[180px]">
               {offer?.merchant_name || campaign.source_type || 'Product'}
@@ -85,7 +86,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
                   style={{ maxHeight: 220 }}
                 />
               ) : (
-                <div className="p-6 text-center text-xs text-slate-400">Product image required</div>
+                <div className="p-6 text-center text-xs text-slate-400">{t('sandbox.productImageRequired')}</div>
               )}
             </div>
             <div className="p-4 flex flex-col gap-2 flex-1 min-w-0">
@@ -95,7 +96,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
                 {offer?.price_text ? (
                   <span className="text-sm font-bold text-slate-900">{offer.price_text}</span>
                 ) : (
-                  <span className="text-[11px] text-slate-400">Price not provided</span>
+                  <span className="text-[11px] text-slate-400">{t('sandbox.priceNotProvided')}</span>
                 )}
                 <span className="inline-block bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
                   {cta}
@@ -116,7 +117,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
             href={item.click_url || '#'}
             onClick={(event) => event.preventDefault()}
             className="text-sm font-semibold text-blue-700 underline underline-offset-2 flex items-center gap-1"
-            title="Preview only"
+            title={t('sandbox.previewOnly')}
           >
             {title} <ExternalLink className="w-3.5 h-3.5" />
           </a>
@@ -140,7 +141,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
               ) : (
                 <div className="p-6 text-center">
                   <div className="text-sm font-semibold text-slate-600">{title}</div>
-                  <div className="text-xs text-slate-400 mt-1">No creative image set</div>
+                  <div className="text-xs text-slate-400 mt-1">{t('sandbox.noCreativeImage')}</div>
                 </div>
               )}
             </div>
@@ -162,7 +163,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
 
       <div className="px-3 py-2 border-t border-slate-100 flex items-center justify-between gap-2">
         <span className="text-[11px] text-slate-500">
-          Status: <strong className="text-slate-700">{campaign.status}</strong>
+          {t('common.status')}: <strong className="text-slate-700">{tStatus(campaign.status)}</strong>
           {campaign.starts_at && <span className="ml-2">from {campaign.starts_at}</span>}
           {campaign.ends_at && <span className="ml-1">to {campaign.ends_at}</span>}
         </span>
@@ -180,7 +181,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800"
           >
             {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            {copied ? 'Copied' : 'Click URL'}
+            {copied ? t('common.copied') : 'Click URL'}
           </button>
         )}
       </div>
@@ -189,6 +190,7 @@ function SandboxCreative({ item }: { item: SandboxItem }) {
 }
 
 export const SandboxView: React.FC<SandboxViewProps> = ({ onNotify }) => {
+  const { t } = useI18n();
   const [sites, setSites] = useState<Site[]>([]);
   const [selectedSite, setSelectedSite] = useState('');
   const [data, setData] = useState<SandboxData | null>(null);
@@ -219,12 +221,12 @@ export const SandboxView: React.FC<SandboxViewProps> = ({ onNotify }) => {
     try {
       setData(await api.getSandbox(selectedSite));
     } catch (err: any) {
-      onNotify('error', err.message || 'Failed to load sandbox preview');
+      onNotify('error', err.message || t('sandbox.loadFailed'));
       setData(null);
     } finally {
       setLoading(false);
     }
-  }, [selectedSite, onNotify]);
+  }, [selectedSite, onNotify, t]);
 
   useEffect(() => {
     loadSandbox();
@@ -265,11 +267,10 @@ ${data.placements
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <FlaskConical className="w-6 h-6 text-slate-500" /> Live sandbox
+            <FlaskConical className="w-6 h-6 text-slate-500" /> {t('sandbox.title')}
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Preview exactly what the delivery API would serve for a site. This preview does not record impressions
-            or clicks.
+            {t('sandbox.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -277,9 +278,9 @@ ${data.placements
             value={selectedSite}
             onChange={(event) => setSelectedSite(event.target.value)}
             className="px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white text-slate-800"
-            aria-label="Sandbox website"
+            aria-label={t('sandbox.selectWebsite')}
           >
-            {sites.length === 0 && <option value="">No websites</option>}
+            {sites.length === 0 && <option value="">{t('sandbox.noWebsites')}</option>}
             {sites.map((site) => (
               <option key={site.id} value={site.id}>
                 {site.name}
@@ -291,7 +292,7 @@ ${data.placements
             disabled={loading || !selectedSite}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 px-3 py-2 rounded-lg transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
         </div>
       </div>
@@ -326,14 +327,14 @@ ${data.placements
               <div className="flex-1 mx-3 bg-white border border-slate-200 rounded-md px-3 py-1 text-[11px] text-slate-500 truncate">
                 https://{data.site.primary_domain}/ — simulated host page
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Preview</span>
+              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('sandbox.preview')}</span>
             </div>
             <div className="p-6 bg-slate-50/60 flex flex-col gap-6">
               <div className="h-3 w-1/2 bg-slate-200 rounded" />
               <div className="h-2 w-3/4 bg-slate-200/70 rounded" />
               {data.placements.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-                  This site has no active placements. Create a placement to preview it here.
+                  {t('sandbox.noPlacements')}
                 </div>
               ) : (
                 data.placements.map((item) => (
@@ -352,28 +353,27 @@ ${data.placements
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900">Integration snippet</h3>
+                <h3 className="text-sm font-semibold text-slate-900">{t('sandbox.snippet')}</h3>
                 <button
                   onClick={copySnippet}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? t('common.copied') : t('common.copy')}
                 </button>
               </div>
               <pre className="text-[11px] leading-relaxed bg-slate-900 text-slate-100 rounded-lg p-4 overflow-x-auto">
                 {snippet}
               </pre>
               <p className="text-xs text-slate-500 leading-relaxed">
-                The SDK is asynchronous and fails open: if delivery is unavailable, your page keeps working and the
-                placement stays empty (or uses reserved space per the placement fallback setting).
+                {t('sandbox.snippetNote')}
               </p>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-slate-900">Hosted demo page</h3>
+              <h3 className="text-sm font-semibold text-slate-900">{t('sandbox.demoPage')}</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                The deployment includes a static demo host at <code className="bg-slate-100 px-1 py-0.5 rounded">/demo/</code>.
+                {t('sandbox.demoNote')} <code className="bg-slate-100 px-1 py-0.5 rounded">/demo/</code>.
                 It loads the real SDK. Add this host to the allowlist to let it fetch config and record events.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -383,21 +383,21 @@ ${data.placements
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" /> Open demo
+                  <ExternalLink className="w-3.5 h-3.5" /> {t('sandbox.openDemo')}
                 </a>
                 <span className="text-[11px] text-slate-400 font-mono break-all">{demoUrl}</span>
               </div>
               <div className="mt-1 text-xs text-slate-600 space-y-1.5">
                 <p>
-                  <span className="font-semibold text-slate-800">Allowed domains:</span>{' '}
+                  <span className="font-semibold text-slate-800">{t('sandbox.allowedDomains')}:</span>{' '}
                   {data.allowed_domains.join(', ') || data.site.primary_domain}
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-800">Site key:</span>{' '}
+                  <span className="font-semibold text-slate-800">{t('sandbox.siteKey')}:</span>{' '}
                   <code className="font-mono text-[11px] break-all">{data.site.public_site_key}</code>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-800">Config version:</span> {data.site.config_version}
+                  <span className="font-semibold text-slate-800">{t('sandbox.configVersion')}:</span> {data.site.config_version}
                 </p>
               </div>
             </div>
@@ -405,7 +405,7 @@ ${data.placements
         </>
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
-          Select a website to preview its delivery configuration.
+          {t('sandbox.selectHint')}
         </div>
       )}
     </div>

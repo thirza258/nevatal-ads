@@ -29,6 +29,7 @@ import {
   Site,
 } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 
 interface AutomationViewProps {
   role: string;
@@ -74,10 +75,10 @@ const TRIGGER_LABELS: Record<AutomationTriggerType, string> = {
   manual: 'Manual',
 };
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, locale?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 function toDateTimeInput(value?: string): string {
@@ -136,10 +137,10 @@ function defaultSteps(type: AutomationTriggerType): DraftStep[] {
   return [{ type: 'action', config: { action: 'send_notification', title: 'Manual automation', body: 'Manual run completed.' } }];
 }
 
-function triggerSummary(workflow: AutomationWorkflow): string {
+function triggerSummary(workflow: AutomationWorkflow, locale?: string): string {
   const config = workflow.trigger_config || {};
   if (workflow.trigger_type === 'schedule') {
-    return `${formatDate(config.run_at)}${config.recurrence && config.recurrence !== 'none' ? ` · ${config.recurrence}` : ''}`;
+    return `${formatDate(config.run_at, locale)}${config.recurrence && config.recurrence !== 'none' ? ` · ${config.recurrence}` : ''}`;
   }
   if (workflow.trigger_type === 'performance') {
     return `${config.metric || 'ctr'} ${config.comparator || 'lt'} ${config.threshold ?? 0} over ${config.lookback_hours || 24}h`;
@@ -153,18 +154,18 @@ function triggerSummary(workflow: AutomationWorkflow): string {
   return 'manual test run';
 }
 
-function stepLabel(step: AutomationStep | DraftStep): string {
+function stepLabel(step: AutomationStep | DraftStep, t: (key: string) => string): string {
   if (step.type === 'condition') {
-    return `Condition: ${step.config.metric || 'ctr'} ${step.config.comparator || 'lt'} ${step.config.threshold ?? 0}`;
+    return `${t('automation.condition')}: ${step.config.metric || 'ctr'} ${step.config.comparator || 'lt'} ${step.config.threshold ?? 0}`;
   }
   if (step.type === 'delay') {
-    return `Delay ${step.config.amount || 1} ${step.config.unit || 'minutes'}`;
+    return `${t('automation.delay')} ${step.config.amount || 1} ${step.config.unit || 'minutes'}`;
   }
   const action = step.config.action || 'action';
-  if (action === 'pause_campaign') return 'Pause campaign';
-  if (action === 'activate_campaign') return 'Activate campaign';
-  if (action === 'send_notification') return 'Send in-app notification';
-  if (action === 'webhook') return 'Call webhook';
+  if (action === 'pause_campaign') return t('automation.pauseCampaign');
+  if (action === 'activate_campaign') return t('automation.activateCampaign');
+  if (action === 'send_notification') return t('automation.sendNotification');
+  if (action === 'webhook') return t('automation.callWebhook');
   return action;
 }
 
@@ -182,7 +183,15 @@ function emptyDraft(siteId: string): WorkflowDraft {
 }
 
 export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
   const isAdmin = role === 'admin';
+  const triggerLabel = (type: AutomationTriggerType): string => {
+    if (type === 'schedule') return t('automation.schedule');
+    if (type === 'performance') return t('automation.performanceThreshold');
+    if (type === 'conversion') return t('automation.newConversion');
+    if (type === 'inquiry') return t('automation.newInquiry');
+    return t('automation.manualOnly');
+  };
   const [sites, setSites] = useState<Site[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [workflows, setWorkflows] = useState<AutomationWorkflow[]>([]);
@@ -435,12 +444,10 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Zap className="h-6 w-6 text-slate-500" /> Marketing automation
+            <Zap className="h-6 w-6 text-slate-500" /> {t('automation.title')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">
-            Build ordered workflows from triggers, conditions, delays, and actions. Scheduled
-            activation, performance-based pausing, notifications, and signed-safe outbound webhooks
-            run on the API worker about every 30 seconds.
+            {t('automation.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start">
@@ -450,14 +457,14 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
           <button
             type="button"
             onClick={openCreate}
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <Plus className="h-3.5 w-3.5" /> New workflow
+            <Plus className="h-3.5 w-3.5" /> {t('automation.newWorkflow')}
           </button>
         </div>
       </div>
@@ -471,15 +478,15 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold text-slate-900">{workflow.name}</h3>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${STATUS_STYLES[workflow.status]}`}>
-                      {workflow.status}
+                      {tStatus(workflow.status)}
                     </span>
                     <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                      {TRIGGER_LABELS[workflow.trigger_type]}
+                      {triggerLabel(workflow.trigger_type)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    {siteNames.get(workflow.site_id) || (workflow.site_id ? workflow.site_id : 'All sites')}
-                    {' · '}{triggerSummary(workflow)}
+                    {siteNames.get(workflow.site_id) || (workflow.site_id ? workflow.site_id : t('automation.allSites'))}
+                    {' · '}{triggerSummary(workflow, locale)}
                   </p>
                   {workflow.description && (
                     <p className="mt-2 max-w-3xl text-sm text-slate-600">{workflow.description}</p>
@@ -495,16 +502,16 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                               : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         }`}>
                           {step.type === 'condition' ? <GitBranch className="h-3 w-3" /> : step.type === 'delay' ? <Clock className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
-                          {stepLabel(step)}
+                          {stepLabel(step, t)}
                         </span>
                         {index < (workflow.steps?.length || 0) - 1 && <span className="text-slate-300">→</span>}
                       </React.Fragment>
                     ))}
-                    {(!workflow.steps || workflow.steps.length === 0) && <span className="text-xs text-slate-400">No steps yet</span>}
+                    {(!workflow.steps || workflow.steps.length === 0) && <span className="text-xs text-slate-400">{t('automation.noSteps')}</span>}
                   </div>
                   <div className="mt-3 text-[11px] text-slate-400">
-                    Last triggered: {formatDate(workflow.last_triggered_at)}
-                    {workflow.next_run_at ? ` · Next: ${formatDate(workflow.next_run_at)}` : ''}
+                    Last triggered: {formatDate(workflow.last_triggered_at, locale)}
+                    {workflow.next_run_at ? ` · Next: ${formatDate(workflow.next_run_at, locale)}` : ''}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -514,6 +521,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     disabled={busyId === workflow.id}
                     className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50"
                     title={workflow.status === 'active' ? 'Pause workflow' : 'Activate workflow'}
+                    aria-label={workflow.status === 'active' ? 'Pause workflow' : 'Activate workflow'}
                   >
                     {workflow.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   </button>
@@ -522,7 +530,8 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     onClick={() => runNow(workflow)}
                     disabled={busyId === workflow.id || workflow.status !== 'active'}
                     className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50"
-                    title="Run now"
+                    title={t('automation.runNow')}
+                    aria-label={t('automation.runNow')}
                   >
                     <Zap className="h-4 w-4" />
                   </button>
@@ -530,7 +539,8 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     type="button"
                     onClick={() => openEdit(workflow)}
                     className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
-                    title="Edit workflow"
+                    title={t('automation.editWorkflow')}
+                    aria-label={t('automation.editWorkflow')}
                   >
                     <Edit className="h-4 w-4" />
                   </button>
@@ -539,7 +549,8 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     onClick={() => removeWorkflow(workflow)}
                     disabled={busyId === workflow.id}
                     className="rounded-lg border border-slate-200 bg-white p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-                    title="Delete workflow"
+                    title={t('automation.deleteWorkflow')}
+                    aria-label={t('automation.deleteWorkflow')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -550,24 +561,23 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
           {!loading && workflows.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
               <Zap className="mx-auto h-8 w-8 text-slate-300" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-800">No automations yet</h3>
+              <h3 className="mt-3 text-sm font-semibold text-slate-800">{t('automation.emptyTitle')}</h3>
               <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                Start with a performance threshold that pauses a weak campaign, or schedule a
-                campaign activation and notify your team.
+                {t('automation.emptyBody')}
               </p>
               <button
                 type="button"
                 onClick={openCreate}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
               >
-                <Plus className="h-3.5 w-3.5" /> Create workflow
+                <Plus className="h-3.5 w-3.5" /> {t('automation.create')}
               </button>
             </div>
           )}
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-              <Play className="h-4 w-4 text-slate-400" /> Recent runs
+              <Play className="h-4 w-4 text-slate-400" /> {t('automation.recentRuns')}
             </h3>
             <div className="mt-3 divide-y divide-slate-100">
               {runs.slice(0, 12).map((run) => {
@@ -586,11 +596,11 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                             {workflow?.name || run.workflow_id}
                           </span>
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${RUN_STYLES[run.status] || RUN_STYLES.queued}`}>
-                            {run.status}
+                            {tStatus(run.status)}
                           </span>
                         </div>
                         <div className="mt-0.5 truncate text-[11px] text-slate-400">
-                          {formatDate(run.created_at)} · step {run.current_step}
+                          {formatDate(run.created_at, locale)} · step {run.current_step}
                           {run.error ? ` · ${run.error}` : ''}
                         </div>
                       </div>
@@ -604,7 +614,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   </div>
                 );
               })}
-              {runs.length === 0 && <p className="py-4 text-sm text-slate-500">No runs yet.</p>}
+              {runs.length === 0 && <p className="py-4 text-sm text-slate-500">{t('automation.noRuns')}</p>}
             </div>
           </div>
         </div>
@@ -613,7 +623,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                <Bell className="h-4 w-4 text-slate-400" /> Notifications
+                <Bell className="h-4 w-4 text-slate-400" /> {t('automation.notifications')}
               </h3>
               {unread > 0 && (
                 <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
@@ -639,18 +649,18 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                         onClick={() => markRead(notification)}
                         className="shrink-0 text-[10px] font-semibold text-blue-700 hover:text-blue-900"
                       >
-                        Mark read
+                        {t('automation.markRead')}
                       </button>
                     )}
                   </div>
                   {notification.body && (
                     <p className="mt-1 text-[11px] leading-5 text-slate-500">{notification.body}</p>
                   )}
-                  <div className="mt-1 text-[10px] text-slate-400">{formatDate(notification.created_at)}</div>
+                  <div className="mt-1 text-[10px] text-slate-400">{formatDate(notification.created_at, locale)}</div>
                 </div>
               ))}
               {notifications.length === 0 && (
-                <p className="text-sm text-slate-500">No notifications yet. Automation actions and threshold alerts appear here.</p>
+                <p className="text-sm text-slate-500">{t('automation.noNotifications')}</p>
               )}
             </div>
           </div>
@@ -659,8 +669,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
               <div className="text-xs leading-5 text-amber-900">
-                Webhook actions only call public HTTPS endpoints. Private, loopback, link-local,
-                and internal addresses are rejected by the worker, and redirects are not followed.
+                {t('automation.webhookNote')}
               </div>
             </div>
           </div>
@@ -670,13 +679,13 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
       <Modal
         isOpen={builderOpen}
         onClose={() => setBuilderOpen(false)}
-        title={draft.id ? 'Edit workflow' : 'New workflow'}
+        title={draft.id ? t('automation.editWorkflow') : t('automation.newWorkflow')}
         maxWidth="max-w-4xl"
       >
         <div className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-name">Name</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-name">{t('automation.name')}</label>
               <input
                 id="automation-name"
                 value={draft.name}
@@ -687,7 +696,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-site">Site</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-site">{t('automation.site')}</label>
               <select
                 id="automation-site"
                 value={draft.site_id}
@@ -708,14 +717,14 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                 }}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               >
-                {isAdmin && <option value="">All sites</option>}
+                {isAdmin && <option value="">{t('automation.allSites')}</option>}
                 {sites.map((site) => (
                   <option key={site.id} value={site.id}>{site.name}</option>
                 ))}
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-description">Description</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-description">{t('automation.description')}</label>
               <textarea
                 id="automation-description"
                 value={draft.description}
@@ -726,41 +735,41 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-trigger">Trigger</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-trigger">{t('automation.trigger')}</label>
               <select
                 id="automation-trigger"
                 value={draft.trigger_type}
                 onChange={(event) => setTriggerType(event.target.value as AutomationTriggerType)}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               >
-                <option value="performance">Performance threshold</option>
-                <option value="schedule">Schedule</option>
-                <option value="conversion">New conversion</option>
-                <option value="inquiry">New partner inquiry</option>
-                <option value="manual">Manual only</option>
+                <option value="performance">{t('automation.performanceThreshold')}</option>
+                <option value="schedule">{t('automation.schedule')}</option>
+                <option value="conversion">{t('automation.newConversion')}</option>
+                <option value="inquiry">{t('automation.newInquiry')}</option>
+                <option value="manual">{t('automation.manualOnly')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-status">Status</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-status">{t('automation.status')}</label>
               <select
                 id="automation-status"
                 value={draft.status}
                 onChange={(event) => setDraft((current) => ({ ...current, status: event.target.value as AutomationWorkflowStatus }))}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               >
-                <option value="draft">Draft</option>
-                <option value="active">Active</option>
-                <option value="paused">Paused</option>
+                <option value="draft">{tStatus('draft')}</option>
+                <option value="active">{tStatus('active')}</option>
+                <option value="paused">{tStatus('paused')}</option>
               </select>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Trigger configuration</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('automation.triggerConfig')}</div>
             {draft.trigger_type === 'schedule' && (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-run-at">Run at</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-run-at">{t('automation.runAt')}</label>
                   <input
                     id="automation-run-at"
                     type="datetime-local"
@@ -773,7 +782,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-recurrence">Repeat</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="automation-recurrence">{t('automation.repeat')}</label>
                   <select
                     id="automation-recurrence"
                     value={draft.trigger_config.recurrence || 'none'}
@@ -783,10 +792,10 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     }))}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
-                    <option value="none">Once</option>
-                    <option value="hourly">Hourly</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
+                    <option value="none">{t('automation.once')}</option>
+                    <option value="hourly">{t('automation.hourly')}</option>
+                    <option value="daily">{t('automation.daily')}</option>
+                    <option value="weekly">{t('automation.weekly')}</option>
                   </select>
                 </div>
               </div>
@@ -794,7 +803,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
             {draft.trigger_type === 'performance' && (
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Metric</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.metric')}</label>
                   <select
                     value={draft.trigger_config.metric || 'ctr'}
                     onChange={(event) => setDraft((current) => ({
@@ -812,7 +821,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Comparator</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.comparator')}</label>
                   <select
                     value={draft.trigger_config.comparator || 'lt'}
                     onChange={(event) => setDraft((current) => ({
@@ -821,14 +830,14 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     }))}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
-                    <option value="lt">Below</option>
-                    <option value="lte">At or below</option>
-                    <option value="gt">Above</option>
-                    <option value="gte">At or above</option>
+                    <option value="lt">{t('automation.below')}</option>
+                    <option value="lte">{t('automation.atOrBelow')}</option>
+                    <option value="gt">{t('automation.above')}</option>
+                    <option value="gte">{t('automation.atOrAbove')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Threshold</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.threshold')}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -841,7 +850,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Lookback (hours)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.lookback')}</label>
                   <input
                     type="number"
                     min={1}
@@ -855,7 +864,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Min impressions</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.minImpressions')}</label>
                   <input
                     type="number"
                     min={0}
@@ -868,7 +877,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Cooldown (minutes)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.cooldown')}</label>
                   <input
                     type="number"
                     min={1}
@@ -881,7 +890,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Campaign scope (optional)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.campaignScope')}</label>
                   <select
                     value={draft.trigger_config.campaign_id || ''}
                     onChange={(event) => setDraft((current) => ({
@@ -890,7 +899,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     }))}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
-                    <option value="">Whole site</option>
+                    <option value="">{t('automation.wholeSite')}</option>
                     {visibleCampaigns.map((campaign) => (
                       <option key={campaign.id} value={campaign.id}>{campaign.name}</option>
                     ))}
@@ -901,7 +910,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
             {draft.trigger_type === 'conversion' && (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Event name (optional)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.eventName')}</label>
                   <input
                     value={draft.trigger_config.event_name || ''}
                     onChange={(event) => setDraft((current) => ({
@@ -913,7 +922,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Campaign filter (optional)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.campaignFilter')}</label>
                   <select
                     value={draft.trigger_config.campaign_id || ''}
                     onChange={(event) => setDraft((current) => ({
@@ -922,14 +931,14 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                     }))}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
-                    <option value="">Any campaign</option>
+                    <option value="">{t('automation.anyCampaign')}</option>
                     {visibleCampaigns.map((campaign) => (
                       <option key={campaign.id} value={campaign.id}>{campaign.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Minimum value (cents)</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.minValue')}</label>
                   <input
                     type="number"
                     min={0}
@@ -945,7 +954,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
             )}
             {draft.trigger_type === 'inquiry' && (
               <div className="mt-3">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Inquiry type</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t('automation.inquiryType')}</label>
                 <select
                   value={draft.trigger_config.kind || ''}
                   onChange={(event) => setDraft((current) => ({
@@ -954,29 +963,29 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                   }))}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
                 >
-                  <option value="">Any inquiry</option>
-                  <option value="publisher">Publisher application</option>
-                  <option value="client">Client application</option>
+                  <option value="">{t('automation.anyInquiry')}</option>
+                  <option value="publisher">{t('automation.publisherApplication')}</option>
+                  <option value="client">{t('automation.clientApplication')}</option>
                 </select>
               </div>
             )}
             {draft.trigger_type === 'manual' && (
-              <p className="mt-2 text-xs text-slate-500">This workflow only runs when you press Run now.</p>
+              <p className="mt-2 text-xs text-slate-500">{t('automation.manualHint')}</p>
             )}
           </div>
 
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Workflow steps</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('automation.steps')}</div>
               <div className="flex flex-wrap gap-1">
                 <button type="button" onClick={() => addStep('condition')} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
-                  <GitBranch className="h-3 w-3" /> Condition
+                  <GitBranch className="h-3 w-3" /> {t('automation.condition')}
                 </button>
                 <button type="button" onClick={() => addStep('delay')} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
-                  <Clock className="h-3 w-3" /> Delay
+                  <Clock className="h-3 w-3" /> {t('automation.delay')}
                 </button>
                 <button type="button" onClick={() => addStep('action')} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
-                  <Zap className="h-3 w-3" /> Action
+                  <Zap className="h-3 w-3" /> {t('automation.action')}
                 </button>
               </div>
             </div>
@@ -1011,9 +1020,9 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                       }}
                       className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
                     >
-                      <option value="condition">Condition</option>
-                      <option value="delay">Delay</option>
-                      <option value="action">Action</option>
+                      <option value="condition">{t('automation.condition')}</option>
+                      <option value="delay">{t('automation.delay')}</option>
+                      <option value="action">{t('automation.action')}</option>
                     </select>
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => moveStep(index, -1)} disabled={index === 0} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-50 disabled:opacity-30" aria-label="Move step up">
@@ -1047,10 +1056,10 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                         onChange={(event) => setStepConfig(index, { comparator: event.target.value })}
                         className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
                       >
-                        <option value="lt">Below</option>
-                        <option value="lte">At or below</option>
-                        <option value="gt">Above</option>
-                        <option value="gte">At or above</option>
+                        <option value="lt">{t('automation.below')}</option>
+                        <option value="lte">{t('automation.atOrBelow')}</option>
+                        <option value="gt">{t('automation.above')}</option>
+                        <option value="gte">{t('automation.atOrAbove')}</option>
                       </select>
                       <input
                         type="number"
@@ -1058,7 +1067,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                         value={step.config.threshold ?? 1}
                         onChange={(event) => setStepConfig(index, { threshold: Number(event.target.value) })}
                         className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                        placeholder="Threshold"
+                        placeholder={t('automation.threshold')}
                       />
                       <input
                         type="number"
@@ -1066,7 +1075,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                         value={step.config.lookback_hours ?? 24}
                         onChange={(event) => setStepConfig(index, { lookback_hours: Number(event.target.value) })}
                         className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                        placeholder="Lookback h"
+                        placeholder={t('automation.lookback')}
                       />
                     </div>
                   )}
@@ -1110,10 +1119,10 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                         }}
                         className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
                       >
-                        <option value="pause_campaign">Pause campaign</option>
-                        <option value="activate_campaign">Activate / publish campaign</option>
-                        <option value="send_notification">Send in-app notification</option>
-                        <option value="webhook">Call webhook</option>
+                        <option value="pause_campaign">{t('automation.pauseCampaign')}</option>
+                        <option value="activate_campaign">{t('automation.activateCampaign')}</option>
+                        <option value="send_notification">{t('automation.sendNotification')}</option>
+                        <option value="webhook">{t('automation.callWebhook')}</option>
                       </select>
 
                       {(step.config.action === 'pause_campaign' || step.config.action === 'activate_campaign') && (
@@ -1122,7 +1131,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                           onChange={(event) => setStepConfig(index, { campaign_id: event.target.value })}
                           className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
                         >
-                          <option value="">Select campaign</option>
+                          <option value="">{t('automation.selectCampaign')}</option>
                           {visibleCampaigns.map((campaign) => (
                             <option key={campaign.id} value={campaign.id}>{campaign.name}</option>
                           ))}
@@ -1162,7 +1171,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
               ))}
               {draft.steps.length === 0 && (
                 <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
-                  Add a condition, delay, or action. Active workflows require at least one step.
+                  {t('automation.stepsHint')}
                 </div>
               )}
             </div>
@@ -1178,7 +1187,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                 onClick={() => setBuilderOpen(false)}
                 className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -1187,7 +1196,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ role, onNotify }
                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                Save workflow
+                {t('common.save')}
               </button>
             </div>
           </div>

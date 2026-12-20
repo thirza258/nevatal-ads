@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import {
   AnalyticsBreakdownRow,
   AnalyticsSummary,
@@ -31,8 +32,6 @@ interface AnalyticsViewProps {
   showPublisherFilter?: boolean;
 }
 
-const numberFormat = new Intl.NumberFormat('en-US');
-const formatCount = (value: number) => numberFormat.format(Math.round(value));
 const formatPercent = (value: number) => `${Number(value || 0).toFixed(2)}%`;
 
 function todayInput(): string {
@@ -56,6 +55,9 @@ const EMPTY_SUMMARY: AnalyticsSummary = {
 };
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPublisherFilter = false }) => {
+  const { t, locale } = useI18n();
+  const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const formatCount = useCallback((value: number) => numberFormat.format(Math.round(value)), [numberFormat]);
   const [sites, setSites] = useState<Site[]>([]);
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -119,7 +121,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
     let cancelled = false;
     const invalidRange = Boolean(startDate && endDate && startDate > endDate);
     if (invalidRange) {
-      setError('The start date must be on or before the end date.');
+      setError(t('analytics.dateError'));
       setLoading(false);
       return;
     }
@@ -150,7 +152,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
     return () => {
       cancelled = true;
     };
-  }, [filterPayload, dimension, reloadKey, onNotify]);
+  }, [filterPayload, dimension, reloadKey, onNotify, t]);
 
   const placementOptions = useMemo(() => {
     if (siteFilter === 'all') return [];
@@ -217,7 +219,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
     <div className="flex flex-col gap-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Analytics</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('analytics.title')}</h2>
           <p className="text-sm text-slate-500 mt-1">
             Impressions, clicks, and CTR for {rangeLabel}. All dates are UTC.
           </p>
@@ -228,7 +230,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-3 py-2 rounded-lg transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {t('common.refresh')}
           </button>
           <button
             onClick={handleExport}
@@ -263,12 +265,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
             }`}
             aria-pressed={preset === 'custom'}
           >
-            <CalendarRange className="w-3.5 h-3.5" /> Custom
+            <CalendarRange className="w-3.5 h-3.5" /> {t('analytics.custom')}
           </button>
         </div>
 
         <label className="flex items-center gap-1.5 text-xs text-slate-500">
-          From
+          {t('analytics.from')}
           <input
             type="date"
             value={startDate}
@@ -281,7 +283,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           />
         </label>
         <label className="flex items-center gap-1.5 text-xs text-slate-500">
-          To
+          {t('analytics.to')}
           <input
             type="date"
             value={endDate}
@@ -301,9 +303,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
             value={publisherFilter}
             onChange={(event) => handlePublisherChange(event.target.value)}
             className="px-2 py-1.5 text-xs border border-slate-200 rounded-md text-slate-800 bg-white"
-            aria-label="Filter by publisher"
+            aria-label={t('analytics.filterPublisher')}
           >
-            <option value="all">All publishers</option>
+            <option value="all">{t('analytics.allPublishers')}</option>
             {publishers.map((publisher) => (
               <option key={publisher.id} value={publisher.id}>
                 {publisher.name}
@@ -316,9 +318,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           value={siteFilter}
           onChange={(event) => handleSiteChange(event.target.value)}
           className="px-2 py-1.5 text-xs border border-slate-200 rounded-md text-slate-800 bg-white"
-          aria-label="Filter by website"
+          aria-label={t('analytics.filterWebsite')}
         >
-          <option value="all">All websites</option>
+          <option value="all">{t('analytics.allWebsites')}</option>
           {siteOptions.map((site) => (
             <option key={site.id} value={site.id}>
               {site.name}
@@ -330,7 +332,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           value={placementFilter}
           onChange={(event) => handlePlacementChange(event.target.value)}
           className="px-2 py-1.5 text-xs border border-slate-200 rounded-md text-slate-800 bg-white disabled:opacity-50"
-          aria-label="Filter by placement"
+          aria-label={t('analytics.filterPlacement')}
           disabled={siteFilter === 'all'}
         >
           <option value="all">{siteFilter === 'all' ? 'All placements' : 'All site placements'}</option>
@@ -345,9 +347,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           value={campaignFilter}
           onChange={(event) => setCampaignFilter(event.target.value)}
           className="px-2 py-1.5 text-xs border border-slate-200 rounded-md text-slate-800 bg-white"
-          aria-label="Filter by campaign"
+          aria-label={t('analytics.filterCampaign')}
         >
-          <option value="all">All campaigns</option>
+          <option value="all">{t('analytics.allCampaigns')}</option>
           {campaignOptions.map((campaign) => (
             <option key={campaign.id} value={campaign.id}>
               {campaign.name}
@@ -368,71 +370,71 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <span className="w-2 h-2 rounded-full" style={{ background: 'var(--series-1)' }} />
-              <Eye className="w-3.5 h-3.5" /> Impressions
+              <Eye className="w-3.5 h-3.5" /> {t('analytics.impressions')}
             </div>
             <div className="mt-2 text-3xl font-bold text-slate-900">{formatCount(summary.impressions)}</div>
-            <p className="mt-1 text-xs text-slate-500">At least 50% visible for 1 second</p>
+            <p className="mt-1 text-xs text-slate-500">{t('analytics.impressionsHint')}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <span className="w-2 h-2 rounded-full" style={{ background: 'var(--series-2)' }} />
-              <MousePointerClick className="w-3.5 h-3.5" /> Clicks
+              <MousePointerClick className="w-3.5 h-3.5" /> {t('analytics.clicks')}
             </div>
             <div className="mt-2 text-3xl font-bold text-slate-900">{formatCount(summary.clicks)}</div>
-            <p className="mt-1 text-xs text-slate-500">Signed click redirects observed</p>
+            <p className="mt-1 text-xs text-slate-500">{t('analytics.clicksHint')}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <ExternalLink className="w-3.5 h-3.5" /> Outbound redirects
+              <ExternalLink className="w-3.5 h-3.5" /> {t('analytics.outbound')}
             </div>
             <div className="mt-2 text-3xl font-bold text-slate-900">{formatCount(summary.outbound_redirects)}</div>
-            <p className="mt-1 text-xs text-slate-500">Visitors redirected off-site via /r/</p>
+            <p className="mt-1 text-xs text-slate-500">{t('analytics.outboundHint')}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <Ticket className="w-3.5 h-3.5" /> Affiliate clicks
+              <Ticket className="w-3.5 h-3.5" /> {t('analytics.affiliateClicks')}
             </div>
             <div className="mt-2 text-3xl font-bold text-slate-900">{formatCount(summary.affiliate_clicks)}</div>
-            <p className="mt-1 text-xs text-slate-500">Clicks on affiliate-sourced creatives</p>
+            <p className="mt-1 text-xs text-slate-500">{t('analytics.affiliateHint')}</p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <span className="w-2 h-2 rounded-full" style={{ background: 'var(--series-3)' }} />
-              <Percent className="w-3.5 h-3.5" /> Click-through rate
+              <Percent className="w-3.5 h-3.5" /> {t('analytics.ctr')}
             </div>
             <div className="mt-2 text-3xl font-bold text-slate-900">{formatPercent(summary.ctr)}</div>
-            <p className="mt-1 text-xs text-slate-500">Clicks ÷ impressions</p>
+            <p className="mt-1 text-xs text-slate-500">{t('analytics.ctrHint')}</p>
           </div>
         </div>
 
         <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           <p>
-            These are <span className="font-semibold">AdControl-observed delivery metrics</span>. They are not
+            <span className="font-semibold">{t('analytics.observedMetrics')}</span>. They are not
             externally confirmed conversions or commissions: no affiliate-network API is connected, so confirmed
             conversions ({formatCount(summary.confirmed_conversions)}) and confirmed commission (
-            {summary.confirmed_commission.toLocaleString()}) remain zero until an approved integration exists.
+            {summary.confirmed_commission.toLocaleString(locale)}) remain zero until an approved integration exists.
           </p>
         </div>
 
         {/* Small multiples: separate scales, never a dual axis. */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           <TrendChart
-            title="Impressions per day"
+            title={t('analytics.impressionsPerDay')}
             subtitle="Qualifying views"
             data={impressionData}
             colorVar="--series-1"
             formatValue={(value) => formatCount(value)}
           />
           <TrendChart
-            title="Clicks per day"
+            title={t('analytics.clicksPerDay')}
             subtitle="Recorded click events"
             data={clickData}
             colorVar="--series-2"
             formatValue={(value) => formatCount(value)}
           />
           <TrendChart
-            title="CTR per day"
+            title={t('analytics.ctrPerDay')}
             subtitle="Clicks as a share of impressions"
             data={ctrData}
             colorVar="--series-3"
@@ -445,19 +447,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
           <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-slate-500" />
-              <h3 className="text-sm font-semibold text-slate-900">Performance breakdown</h3>
+              <h3 className="text-sm font-semibold text-slate-900">{t('analytics.performanceBreakdown')}</h3>
             </div>
             <label className="flex items-center gap-2 text-xs text-slate-500">
-              Dimension
+              {t('analytics.dimension')}
               <select
                 value={dimension}
                 onChange={(event) => setDimension(event.target.value as BreakdownDimension)}
                 className="px-2 py-1.5 text-xs border border-slate-200 rounded-md text-slate-800 bg-white"
               >
-                <option value="campaign">Campaign</option>
-                <option value="placement">Placement</option>
-                <option value="site">Website</option>
-                <option value="source">Ad source</option>
+                <option value="campaign">{t('analytics.campaign')}</option>
+                <option value="placement">{t('analytics.placement')}</option>
+                <option value="site">{t('analytics.website')}</option>
+                <option value="source">{t('analytics.source')}</option>
               </select>
             </label>
           </div>
@@ -468,16 +470,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
                 <tr>
                   <th className="px-5 py-3 font-semibold">
                     {dimension === 'site'
-                      ? 'Website'
+                      ? t('analytics.website')
                       : dimension === 'placement'
-                      ? 'Placement'
+                      ? t('analytics.placement')
                       : dimension === 'source'
-                      ? 'Ad source'
-                      : 'Campaign'}
+                      ? t('analytics.source')
+                      : t('analytics.campaign')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-right">Impressions</th>
-                  <th className="px-5 py-3 font-semibold text-right">Clicks</th>
-                  <th className="px-5 py-3 font-semibold text-right">Outbound</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t('analytics.impressions')}</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t('analytics.clicks')}</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t('analytics.outboundCol')}</th>
                   <th className="px-5 py-3 font-semibold text-right">CTR</th>
                 </tr>
               </thead>
@@ -496,7 +498,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
                 {breakdown.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
-                      No events match these filters.
+                      {t('analytics.noEvents')}
                     </td>
                   </tr>
                 )}
@@ -508,15 +510,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
         {/* Accessible table view for the charts. */}
         <details className="bg-white border border-slate-200 rounded-xl shadow-sm">
           <summary className="px-5 py-4 cursor-pointer text-sm font-semibold text-slate-800 select-none">
-            Daily totals (table view)
+            {t('analytics.dailyTotals')}
           </summary>
           <div className="overflow-x-auto max-h-80 overflow-y-auto border-t border-slate-100">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 sticky top-0">
                 <tr>
-                  <th className="px-5 py-2.5 font-semibold">Date (UTC)</th>
-                  <th className="px-5 py-2.5 font-semibold text-right">Impressions</th>
-                  <th className="px-5 py-2.5 font-semibold text-right">Clicks</th>
+                  <th className="px-5 py-2.5 font-semibold">{t('analytics.dateUtc')}</th>
+                  <th className="px-5 py-2.5 font-semibold text-right">{t('analytics.impressions')}</th>
+                  <th className="px-5 py-2.5 font-semibold text-right">{t('analytics.clicks')}</th>
                   <th className="px-5 py-2.5 font-semibold text-right">CTR</th>
                 </tr>
               </thead>
@@ -532,7 +534,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onNotify, showPubl
                 {timeseries.length === 0 && (
                   <tr>
                     <td colSpan={4} className="px-5 py-8 text-center text-sm text-slate-500">
-                      No daily data for this range.
+                      {t('analytics.noDaily')}
                     </td>
                   </tr>
                 )}

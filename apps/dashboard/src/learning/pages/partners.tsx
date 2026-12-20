@@ -13,6 +13,7 @@ import {
   Target,
   Timer,
 } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { learningApi } from '../api';
 import { Breadcrumbs, Container, FieldHint, SectionHeading } from '../components';
 import { Link } from '../router';
@@ -134,6 +135,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
   websiteRequired,
   messagePlaceholder,
 }) => {
+  const { t } = useI18n();
   const [values, setValues] = useState({
     name: '',
     email: '',
@@ -192,17 +194,16 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-teal-700" aria-hidden="true" />
           <div>
-            <h3 className="text-lg font-bold text-teal-950">Application received</h3>
+            <h3 className="text-lg font-bold text-teal-950">{t('learning.partners.received')}</h3>
             <p className="mt-2 text-sm leading-6 text-teal-900">
               Thanks, {values.name || 'there'}. We will review your details and reply to{' '}
               <span className="font-semibold">{values.email}</span>.
             </p>
             <p className="mt-2 text-sm leading-6 text-teal-900">
-              Nothing has been provisioned yet. If your application is a fit, we will follow up with the
-              next steps and account setup.
+              {t('learning.partners.receivedBody')}
             </p>
             <Link to="/" className="lc-button lc-button-secondary mt-5">
-              Back to learning
+              {t('learning.partners.backToLearning')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -215,7 +216,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
     <form className="space-y-5" onSubmit={handleSubmit}>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor={`${kind}-name`} className="lc-label">Your name</label>
+          <label htmlFor={`${kind}-name`} className="lc-label">{t('learning.partners.yourName')}</label>
           <input
             id={`${kind}-name`}
             name="name"
@@ -230,7 +231,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
           />
         </div>
         <div>
-          <label htmlFor={`${kind}-email`} className="lc-label">Email</label>
+          <label htmlFor={`${kind}-email`} className="lc-label">{t('learning.partners.email')}</label>
           <input
             id={`${kind}-email`}
             name="email"
@@ -242,7 +243,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
             value={values.email}
             onChange={update('email')}
           />
-          <FieldHint>We use this only to reply to your application.</FieldHint>
+          <FieldHint>{t('learning.partners.emailHint')}</FieldHint>
         </div>
       </div>
 
@@ -264,7 +265,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
         </div>
         <div>
           <label htmlFor={`${kind}-website`} className="lc-label">
-            Website {websiteRequired ? '' : <span className="font-normal text-slate-500">(optional)</span>}
+            Website {websiteRequired ? '' : <span className="font-normal text-slate-500">({t('learning.partners.optional')})</span>}
           </label>
           <input
             id={`${kind}-website`}
@@ -306,7 +307,7 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
 
       {/* Hidden anti-bot field. People never see or fill this. */}
       <div className="hidden" aria-hidden="true">
-        <label htmlFor={`${kind}-fax`}>Fax</label>
+        <label htmlFor={`${kind}-fax`}>{t('learning.partners.fax')}</label>
         <input
           id={`${kind}-fax`}
           name="fax"
@@ -327,12 +328,11 @@ const PartnerInquiryForm: React.FC<PartnerInquiryFormProps> = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-md text-xs leading-5 text-slate-500">
           By applying, you agree that we may store these details to review your application. See the{' '}
-          <Link to="/privacy" className="lc-link">privacy page</Link>. No account is created until we
-          contact you.
+          <Link to="/privacy" className="lc-link">privacy page</Link>. {t('learning.partners.privacyNote')}
         </p>
         <button type="submit" className="lc-button lc-button-primary shrink-0" disabled={submitting}>
           <Send className="h-4 w-4" aria-hidden="true" />
-          {submitting ? 'Sending…' : 'Send application'}
+          {submitting ? t('learning.partners.submitting') : 'Send application'}
         </button>
       </div>
     </form>
@@ -362,6 +362,7 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
   websiteRequired,
   messagePlaceholder,
 }) => {
+  const { t } = useI18n();
   const other = kind === 'publisher'
     ? { to: '/become-a-client', label: 'Looking to advertise instead? Become a client' }
     : { to: '/become-a-publisher', label: 'Have a site? Become a publisher' };
@@ -380,7 +381,7 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
             <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">{intro}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="#apply" className="lc-button lc-button-primary">
-                Apply now
+                {t('learning.partners.applyNow')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link to={other.to} className="lc-button lc-button-secondary">
@@ -389,12 +390,12 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
             </div>
             <p className="mt-5 flex items-center gap-2 text-xs font-medium text-slate-500">
               <Sparkles className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              Applications are reviewed by a person. Expect a reply within a few business days.
+              {t('learning.partners.reviewed')}
             </p>
           </div>
 
           <div className="rounded-2xl border border-teal-100 bg-teal-50/60 p-6">
-            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-teal-900">What you get</h2>
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-teal-900">{t('learning.partners.whatYouGet')}</h2>
             <ul className="mt-4 space-y-3">
               {benefits.slice(0, 4).map((benefit) => {
                 const Icon = benefit.icon;
@@ -413,10 +414,10 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
       <section aria-labelledby="benefits-heading" className="mt-12">
         <SectionHeading
           eyebrow="Why AdControl"
-          title="Built for a direct relationship"
+          title={t('learning.partners.directRelationship')}
           description="No hidden exchanges, no resold audience profiles, and no automatic enrollment. You choose the placement; we keep the counts honest."
         />
-        <h2 id="benefits-heading" className="sr-only">Benefits</h2>
+        <h2 id="benefits-heading" className="sr-only">{t('learning.partners.benefits')}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {benefits.map((benefit) => {
             const Icon = benefit.icon;
@@ -436,8 +437,8 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
       <section aria-labelledby="steps-heading" className="mt-12">
         <SectionHeading
           eyebrow="Process"
-          title="What happens after you apply"
-          description="A short, reviewed path. Nothing goes live on a site until both sides agree."
+          title={t('learning.partners.afterApply')}
+          description={t('learning.partners.afterApplyBody')}
         />
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS[kind].map((step, index) => (
@@ -473,8 +474,9 @@ const PartnerPage: React.FC<PartnerPageProps> = ({
 };
 
 export const BecomePublisherPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Become a publisher',
+    title: t('learning.layout.becomePublisher'),
     description:
       'Apply to run AdControl placements on your website: one lightweight SDK, placements you control, direct and affiliate demand, and first-party counts.',
     path: '/become-a-publisher',
@@ -483,8 +485,8 @@ export const BecomePublisherPage: React.FC = () => {
   return (
     <PartnerPage
       kind="publisher"
-      eyebrow="Become a publisher"
-      title="Your audience. Your placements. Your revenue."
+      eyebrow={t('learning.layout.becomePublisher')}
+      title={t('learning.partners.publisherHeadline')}
       intro="AdControl is a self-hosted ad platform for independent publishers. Apply to have your site reviewed and provisioned, then run direct campaigns and affiliate offers without handing your audience to a black-box exchange."
       benefits={PUBLISHER_BENEFITS}
       formTitle="Apply to publish with AdControl"
@@ -496,8 +498,9 @@ export const BecomePublisherPage: React.FC = () => {
 };
 
 export const BecomeClientPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Become a client',
+    title: t('learning.layout.becomeClient'),
     description:
       'Apply to advertise with AdControl: direct campaigns on reviewed publisher sites, placement-level targeting, scheduling, central pause, and transparent delivery counts.',
     path: '/become-a-client',
@@ -506,8 +509,8 @@ export const BecomeClientPage: React.FC = () => {
   return (
     <PartnerPage
       kind="client"
-      eyebrow="Become a client"
-      title="Put your campaign where the audience already is."
+      eyebrow={t('learning.layout.becomeClient')}
+      title={t('learning.partners.clientHeadline')}
       intro="AdControl places direct campaigns on reviewed publisher sites. Apply with a short brief and we will plan the placement, schedule, and creative with you — no programmatic auction and no anonymous audience segments."
       benefits={CLIENT_BENEFITS}
       formTitle="Send your advertising brief"

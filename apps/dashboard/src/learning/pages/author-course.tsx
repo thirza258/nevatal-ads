@@ -44,7 +44,6 @@ import {
   levelLabel,
   resourceKindLabel,
   slugify,
-  statusLabel,
   useAuth,
   useRemote,
 } from '../state';
@@ -60,10 +59,12 @@ import {
   LessonQuiz,
 } from '../types';
 import { StaffGuard } from './author';
+import { useI18n } from '../../i18n';
 
 export const AuthorCoursePage: React.FC<{ courseId: string }> = ({ courseId }) => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Edit course',
+    title: t('common.edit'),
     description: 'Authoring workspace for an AdControl Learning course.',
     noindex: true,
   });
@@ -75,18 +76,19 @@ export const AuthorCoursePage: React.FC<{ courseId: string }> = ({ courseId }) =
 };
 
 const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
+  const { t, tStatus } = useI18n();
   const { user } = useAuth();
   const authoring = useRemote(() => learningApi.authorCourse(courseId), [courseId]);
   const topics = useRemote(() => learningApi.authorTopics(), []);
 
   if (authoring.loading) {
-    return <Container><LoadingState label="Opening the authoring workspace" /></Container>;
+    return <Container><LoadingState label={t('learning.author.openingWorkspace')} /></Container>;
   }
   if (authoring.error || !authoring.data) {
     return (
       <Container>
         <ErrorState
-          title="Course could not be opened"
+          title={t('learning.author.courseCouldNotOpen')}
           message={authoring.error ? formatError(authoring.error) : 'This course does not exist or you cannot manage it.'}
           onRetry={authoring.reload}
         />
@@ -104,7 +106,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
     <Container className="pb-20">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link to="/author" className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-teal-900">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All courses
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('learning.home.allCourses')}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           {course.status === 'published' && publicTopic && (
@@ -146,17 +148,17 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       </div>
 
       <nav
-        aria-label="Authoring sections"
+        aria-label={t('learning.author.authoringSections')}
         className="sticky top-16 z-20 mt-6 -mx-4 overflow-x-auto border-y border-slate-200 bg-[#f7f6f2]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
       >
         <div className="flex min-w-max gap-1">
           {[
-            ['metadata', 'Course details'],
-            ['publication', 'Publication'],
-            ['curriculum', 'Curriculum'],
-            ['resources', 'Resources'],
-            ['history', 'Versions & review'],
-            ['analytics', 'Analytics'],
+            ['metadata', t('learning.course.courseDetails')],
+            ['publication', t('learning.author.publication')],
+            ['curriculum', t('learning.author.curriculum')],
+            ['resources', t('learning.author.resources')],
+            ['history', t('learning.author.versionsReview')],
+            ['analytics', t('learning.author.analytics')],
           ].map(([id, label]) => (
             <a
               key={id}
@@ -172,7 +174,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       {!draft && (
         <div className="mt-6">
           <NoticeBanner tone="info">
-            This course is <strong>{statusLabel(course.status)}</strong>. Content becomes read-only outside
+            This course is <strong>{tStatus(course.status)}</strong>. Content becomes read-only outside
             draft. {canReview(user)
               ? 'Use the publication controls to return it to draft before editing.'
               : 'Ask an editor to return it to draft if changes are needed.'}
@@ -181,7 +183,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       )}
 
       <section id="metadata" className="scroll-mt-32 pt-10" aria-labelledby="metadata-heading">
-        <h2 id="metadata-heading" className="text-2xl font-bold tracking-tight text-slate-950">Course details</h2>
+        <h2 id="metadata-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.course.courseDetails')}</h2>
         <p className="mt-1 text-sm text-slate-600">
           The public promise of the course. Changes are saved to the draft and require review before publication.
         </p>
@@ -196,7 +198,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       </section>
 
       <section id="publication" className="scroll-mt-32 pt-12" aria-labelledby="publication-heading">
-        <h2 id="publication-heading" className="text-2xl font-bold tracking-tight text-slate-950">Publication</h2>
+        <h2 id="publication-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.author.publication')}</h2>
         <p className="mt-1 text-sm text-slate-600">
           Submission, editorial review, and publication are separate steps. Instructors can withdraw a
           submission; editors approve and publish.
@@ -209,10 +211,9 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       <section id="curriculum" className="scroll-mt-32 pt-12" aria-labelledby="curriculum-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="curriculum-heading" className="text-2xl font-bold tracking-tight text-slate-950">Curriculum</h2>
+            <h2 id="curriculum-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.author.curriculum')}</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Modules keep lessons in a sensible order. Every active module needs a lesson, and every active
-              lesson needs written content, before the course can be published.
+              {t('learning.author.curriculumHint')}
             </p>
           </div>
           <span className="text-xs font-semibold text-slate-500">
@@ -230,8 +231,8 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
             />
           ))}
           {modules.length === 0 && (
-            <EmptyState title="Start the curriculum with a module">
-              <p>A module groups lessons into a coherent chapter. Add one, then add lessons inside it.</p>
+            <EmptyState title={t('learning.author.startCurriculum')}>
+              <p>{t('learning.author.moduleHint')}</p>
             </EmptyState>
           )}
           {draft ? (
@@ -247,7 +248,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       </section>
 
       <section id="resources" className="scroll-mt-32 pt-12" aria-labelledby="resources-heading">
-        <h2 id="resources-heading" className="text-2xl font-bold tracking-tight text-slate-950">Resources</h2>
+        <h2 id="resources-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.author.resources')}</h2>
         <p className="mt-1 text-sm text-slate-600">
           Optional downloads and tools attached to the whole course or a specific lesson. Only HTTPS links
           are accepted.
@@ -264,7 +265,7 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       </section>
 
       <section id="history" className="scroll-mt-32 pt-12" aria-labelledby="history-heading">
-        <h2 id="history-heading" className="text-2xl font-bold tracking-tight text-slate-950">Versions and review</h2>
+        <h2 id="history-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.author.versionsReview')}</h2>
         <p className="mt-1 text-sm text-slate-600">
           Every publication stores an immutable snapshot. Freshness dates help editors decide when a course
           needs review again.
@@ -272,18 +273,18 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <RevisionHistory course={course} revisions={revisions} />
           <aside className="lc-card h-fit p-5">
-            <h3 className="font-bold text-slate-950">Freshness</h3>
+            <h3 className="font-bold text-slate-950">{t('learning.author.freshness')}</h3>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="text-xs font-medium text-slate-500">First published</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.author.firstPublished')}</dt>
                 <dd className="mt-0.5 text-slate-800">{formatDate(course.published_at)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Last reviewed</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.author.lastReviewed')}</dt>
                 <dd className="mt-0.5 text-slate-800">{formatDate(course.last_reviewed_at)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Next review due</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.author.nextReview')}</dt>
                 <dd className="mt-0.5 text-slate-800">{formatDate(course.next_review_due_at)}</dd>
               </div>
             </dl>
@@ -295,9 +296,9 @@ const AuthorCourseContent: React.FC<{ courseId: string }> = ({ courseId }) => {
       </section>
 
       <section id="analytics" className="scroll-mt-32 pt-12" aria-labelledby="analytics-heading">
-        <h2 id="analytics-heading" className="text-2xl font-bold tracking-tight text-slate-950">Course analytics</h2>
+        <h2 id="analytics-heading" className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.author.courseAnalytics')}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Aggregate only. No learner names, emails, or individual activity are shown.
+          {t('learning.author.analyticsAggregate')}
         </p>
         <div className="mt-5">
           <CourseAnalyticsPanel courseId={course.id} />
@@ -313,6 +314,7 @@ const MetadataEditor: React.FC<{
   editable: boolean;
   onSaved: () => void;
 }> = ({ course, topics, editable, onSaved }) => {
+  const { t } = useI18n();
   const [title, setTitle] = useState(course.title);
   const [slug, setSlug] = useState(course.slug);
   const [summary, setSummary] = useState(course.summary);
@@ -368,13 +370,13 @@ const MetadataEditor: React.FC<{
       {notice && <NoticeBanner tone="success" onDismiss={() => setNotice(null)}>{notice}</NoticeBanner>}
       {!editable && (
         <NoticeBanner tone="info">
-          Details are read-only while the course is outside draft.
+          {t('learning.author.detailsReadOnly')}
         </NoticeBanner>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="edit-course-title" className="lc-label">Title</label>
+          <label htmlFor="edit-course-title" className="lc-label">{t('learning.author.courseTitle')}</label>
           <input
             id="edit-course-title"
             value={title}
@@ -387,7 +389,7 @@ const MetadataEditor: React.FC<{
           />
         </div>
         <div>
-          <label htmlFor="edit-course-slug" className="lc-label">Slug</label>
+          <label htmlFor="edit-course-slug" className="lc-label">{t('learning.author.slug')}</label>
           <input
             id="edit-course-slug"
             value={slug}
@@ -404,7 +406,7 @@ const MetadataEditor: React.FC<{
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="edit-course-topic" className="lc-label">Topic</label>
+          <label htmlFor="edit-course-topic" className="lc-label">{t('learning.author.topic')}</label>
           <select
             id="edit-course-topic"
             value={topicId}
@@ -421,7 +423,7 @@ const MetadataEditor: React.FC<{
           )}
         </div>
         <div>
-          <label htmlFor="edit-course-level" className="lc-label">Level</label>
+          <label htmlFor="edit-course-level" className="lc-label">{t('learning.author.level')}</label>
           <select
             id="edit-course-level"
             value={level}
@@ -429,15 +431,15 @@ const MetadataEditor: React.FC<{
             disabled={!editable}
             className="lc-input disabled:bg-slate-50 disabled:text-slate-600"
           >
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
+            <option value="beginner">{t('learning.author.beginner')}</option>
+            <option value="intermediate">{t('learning.author.intermediate')}</option>
+            <option value="advanced">{t('learning.author.advanced')}</option>
           </select>
         </div>
       </div>
 
       <div>
-        <label htmlFor="edit-course-duration" className="lc-label">Estimated duration (minutes)</label>
+        <label htmlFor="edit-course-duration" className="lc-label">{t('learning.author.duration')}</label>
         <input
           id="edit-course-duration"
           type="number"
@@ -451,7 +453,7 @@ const MetadataEditor: React.FC<{
       </div>
 
       <div>
-        <label htmlFor="edit-course-summary" className="lc-label">Short summary</label>
+        <label htmlFor="edit-course-summary" className="lc-label">{t('learning.author.summary')}</label>
         <textarea
           id="edit-course-summary"
           rows={3}
@@ -467,14 +469,14 @@ const MetadataEditor: React.FC<{
 
       <div>
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="edit-course-description" className="lc-label mb-0">Course description</label>
+          <label htmlFor="edit-course-description" className="lc-label mb-0">{t('learning.author.courseDescription')}</label>
           <button type="button" onClick={() => setPreview((value) => !value)} className="text-xs font-semibold text-teal-800 hover:text-teal-950">
             {preview ? 'Edit Markdown' : 'Preview'}
           </button>
         </div>
         {preview ? (
           <div className="mt-2 rounded-lg border border-slate-200 bg-white p-4">
-            <Markdown source={description} emptyMessage="Nothing to preview yet." />
+            <Markdown source={description} emptyMessage={t('learning.author.noPreview')} />
           </div>
         ) : (
           <textarea
@@ -493,7 +495,7 @@ const MetadataEditor: React.FC<{
       </div>
 
       <div>
-        <label htmlFor="edit-course-outcomes" className="lc-label">Learning outcomes</label>
+        <label htmlFor="edit-course-outcomes" className="lc-label">{t('learning.author.outcomes')}</label>
         <textarea
           id="edit-course-outcomes"
           rows={5}
@@ -509,9 +511,9 @@ const MetadataEditor: React.FC<{
         <div className="flex items-center gap-3 border-t border-slate-100 pt-5">
           <button type="submit" disabled={busy} className="lc-button lc-button-primary">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-            {busy ? 'Saving…' : 'Save details'}
+            {busy ? t('common.saving') : 'Save details'}
           </button>
-          <span className="text-xs text-slate-500">Saving does not publish the course.</span>
+          <span className="text-xs text-slate-500">{t('learning.author.savingNotPublish')}</span>
         </div>
       )}
     </form>
@@ -523,6 +525,7 @@ const PublicationPanel: React.FC<{
   modules: LearningModule[];
   onChanged: () => void;
 }> = ({ course, modules, onChanged }) => {
+  const { t, tStatus } = useI18n();
   const { user } = useAuth();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -550,7 +553,7 @@ const PublicationPanel: React.FC<{
     setNotice(null);
     try {
       await learningApi.setCourseStatus(course.id, target, note);
-      setNotice(`Course status changed to ${statusLabel(target)}.`);
+      setNotice(`Course status changed to ${tStatus(target)}.`);
       setNote('');
       onChanged();
     } catch (err) {
@@ -582,7 +585,7 @@ const PublicationPanel: React.FC<{
         {notice && <div className="mb-4"><NoticeBanner tone="success" onDismiss={() => setNotice(null)}>{notice}</NoticeBanner></div>}
 
         <div>
-          <label htmlFor="review-note" className="lc-label">Review note (optional)</label>
+          <label htmlFor="review-note" className="lc-label">{t('learning.author.reviewNote')}</label>
           <textarea
             id="review-note"
             rows={3}
@@ -599,7 +602,7 @@ const PublicationPanel: React.FC<{
                   : 'Publication note (stored as the version note)'
             }
           />
-          <FieldHint>Plain text, up to 500 characters. Included in the audit trail and, on publish, the version note.</FieldHint>
+          <FieldHint>{t('learning.author.reviewNoteHint')}</FieldHint>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
@@ -615,7 +618,7 @@ const PublicationPanel: React.FC<{
             </button>
           )}
           {course.status === 'draft' && !ready && (
-            <span className="text-xs text-amber-800">Complete the readiness checks before submitting for review.</span>
+            <span className="text-xs text-amber-800">{t('learning.author.notReady')}</span>
           )}
           {secondary.map((action) => (
             <button
@@ -632,7 +635,7 @@ const PublicationPanel: React.FC<{
           {canArchive && (
             <ConfirmButton
               label={course.status === 'draft' ? 'Archive draft' : 'Archive course'}
-              confirmLabel="Confirm archive"
+              confirmLabel={t('learning.author.confirmArchive')}
               disabled={busy}
               onConfirm={() => change('archived')}
             />
@@ -641,13 +644,13 @@ const PublicationPanel: React.FC<{
 
         {course.status !== 'draft' && course.status !== 'in_review' && !editor && (
           <p className="mt-4 text-xs leading-5 text-slate-500">
-            This course is outside draft. An editor can unpublish it if changes are required.
+            {t('learning.author.outsideDraft')}
           </p>
         )}
       </div>
 
       <aside className="lc-card h-fit p-5">
-        <h3 className="font-bold text-slate-950">Readiness</h3>
+        <h3 className="font-bold text-slate-950">{t('learning.author.readiness')}</h3>
         <ul className="mt-3 space-y-2.5">
           {checks.map((check) => (
             <li key={check.label} className="flex items-start gap-2 text-sm">
@@ -674,6 +677,7 @@ const ModuleCard: React.FC<{
   draft: boolean;
   onChanged: () => void;
 }> = ({ module, index, draft, onChanged }) => {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -703,11 +707,11 @@ const ModuleCard: React.FC<{
         {draft && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className="lc-button lc-button-secondary" onClick={() => setEditing((value) => !value)}>
-              <Pencil className="h-4 w-4" aria-hidden="true" /> {editing ? 'Close' : 'Edit'}
+              <Pencil className="h-4 w-4" aria-hidden="true" /> {editing ? t('common.close') : t('common.edit')}
             </button>
             <ConfirmButton
-              label="Archive"
-              confirmLabel="Confirm archive"
+              label={t('learning.author.archive')}
+              confirmLabel={t('learning.author.confirmArchive')}
               disabled={busy}
               onConfirm={archive}
             />
@@ -752,7 +756,7 @@ const ModuleCard: React.FC<{
             />
           ) : (
             <button type="button" className="lc-button lc-button-secondary" onClick={() => setAdding(true)}>
-              <Plus className="h-4 w-4" aria-hidden="true" /> Add lesson
+              <Plus className="h-4 w-4" aria-hidden="true" /> {t('learning.author.addLesson')}
             </button>
           )}
         </div>
@@ -766,6 +770,7 @@ const ModuleEditForm: React.FC<{
   onCancel: () => void;
   onSaved: () => void;
 }> = ({ module, onCancel, onSaved }) => {
+  const { t } = useI18n();
   const [title, setTitle] = useState(module.title);
   const [summary, setSummary] = useState(module.summary);
   const [sortOrder, setSortOrder] = useState(module.sort_order);
@@ -794,21 +799,21 @@ const ModuleEditForm: React.FC<{
       {error && <div className="mb-4"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
         <div>
-          <label htmlFor={`module-title-${module.id}`} className="lc-label">Module title</label>
+          <label htmlFor={`module-title-${module.id}`} className="lc-label">{t('learning.author.moduleTitle')}</label>
           <input id={`module-title-${module.id}`} value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={160} className="lc-input" />
         </div>
         <div>
-          <label htmlFor={`module-sort-${module.id}`} className="lc-label">Sort order</label>
+          <label htmlFor={`module-sort-${module.id}`} className="lc-label">{t('learning.author.sortOrder')}</label>
           <input id={`module-sort-${module.id}`} type="number" min={0} max={100000} value={sortOrder} onChange={(event) => setSortOrder(Number(event.target.value))} className="lc-input" />
         </div>
       </div>
       <div className="mt-4">
-        <label htmlFor={`module-summary-${module.id}`} className="lc-label">Summary</label>
+        <label htmlFor={`module-summary-${module.id}`} className="lc-label">{t('learning.author.summary')}</label>
         <textarea id={`module-summary-${module.id}`} rows={2} maxLength={500} value={summary} onChange={(event) => setSummary(event.target.value)} className="lc-input" />
       </div>
       <div className="mt-4 flex gap-2">
-        <button type="submit" disabled={busy} className="lc-button lc-button-primary">{busy ? 'Saving…' : 'Save module'}</button>
-        <button type="button" onClick={onCancel} className="lc-button lc-button-secondary">Cancel</button>
+        <button type="submit" disabled={busy} className="lc-button lc-button-primary">{busy ? t('common.saving') : 'Save module'}</button>
+        <button type="button" onClick={onCancel} className="lc-button lc-button-secondary">{t('common.cancel')}</button>
       </div>
     </form>
   );
@@ -819,6 +824,7 @@ const NewModuleForm: React.FC<{
   nextSort: number;
   onCreated: () => void;
 }> = ({ courseId, nextSort, onCreated }) => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
@@ -846,32 +852,32 @@ const NewModuleForm: React.FC<{
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="lc-button lc-button-primary">
-        <Plus className="h-4 w-4" aria-hidden="true" /> Add module
+        <Plus className="h-4 w-4" aria-hidden="true" /> {t('learning.author.addModule')}
       </button>
     );
   }
 
   return (
     <form onSubmit={create} className="lc-card p-5">
-      <h3 className="font-bold text-slate-950">New module</h3>
+      <h3 className="font-bold text-slate-950">{t('learning.author.newModule')}</h3>
       {error && <div className="mt-3"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
         <div>
-          <label htmlFor="new-module-title" className="lc-label">Module title</label>
+          <label htmlFor="new-module-title" className="lc-label">{t('learning.author.moduleTitle')}</label>
           <input id="new-module-title" value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={160} className="lc-input" placeholder="e.g. Foundations of search intent" />
         </div>
         <div>
-          <label htmlFor="new-module-sort" className="lc-label">Sort order</label>
+          <label htmlFor="new-module-sort" className="lc-label">{t('learning.author.sortOrder')}</label>
           <input id="new-module-sort" type="number" min={0} max={100000} value={sortOrder} onChange={(event) => setSortOrder(Number(event.target.value))} className="lc-input" />
         </div>
       </div>
       <div className="mt-4">
-        <label htmlFor="new-module-summary" className="lc-label">Summary</label>
+        <label htmlFor="new-module-summary" className="lc-label">{t('learning.author.summary')}</label>
         <textarea id="new-module-summary" rows={2} maxLength={500} value={summary} onChange={(event) => setSummary(event.target.value)} className="lc-input" />
       </div>
       <div className="mt-4 flex gap-2">
         <button type="submit" disabled={busy} className="lc-button lc-button-primary">{busy ? 'Creating…' : 'Create module'}</button>
-        <button type="button" onClick={() => setOpen(false)} className="lc-button lc-button-secondary">Cancel</button>
+        <button type="button" onClick={() => setOpen(false)} className="lc-button lc-button-secondary">{t('common.cancel')}</button>
       </div>
     </form>
   );
@@ -882,6 +888,7 @@ const LessonRow: React.FC<{
   draft: boolean;
   onChanged: () => void;
 }> = ({ lesson, draft, onChanged }) => {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -906,10 +913,10 @@ const LessonRow: React.FC<{
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{lesson.estimated_minutes} min</span>
             <span>sort {lesson.sort_order}</span>
-            {lesson.is_preview && <span className="font-semibold text-teal-800">Public preview</span>}
+            {lesson.is_preview && <span className="font-semibold text-teal-800">{t('learning.author.publicPreview')}</span>}
             {lesson.video_provider && <span className="inline-flex items-center gap-1"><Video className="h-3.5 w-3.5" aria-hidden="true" />{lesson.video_provider}</span>}
-            {lesson.quiz && <span className="inline-flex items-center gap-1"><FileQuestion className="h-3.5 w-3.5" aria-hidden="true" />Quiz</span>}
-            {!lesson.content_md.trim() && <span className="font-semibold text-amber-800">No written content</span>}
+            {lesson.quiz && <span className="inline-flex items-center gap-1"><FileQuestion className="h-3.5 w-3.5" aria-hidden="true" />{t('learning.author.quiz')}</span>}
+            {!lesson.content_md.trim() && <span className="font-semibold text-amber-800">{t('learning.author.noWrittenContent')}</span>}
           </div>
         </div>
         {draft && (
@@ -918,8 +925,8 @@ const LessonRow: React.FC<{
               <Pencil className="h-4 w-4" aria-hidden="true" /> {editing ? 'Close editor' : 'Edit lesson'}
             </button>
             <ConfirmButton
-              label="Archive"
-              confirmLabel="Confirm archive"
+              label={t('learning.author.archive')}
+              confirmLabel={t('learning.author.confirmArchive')}
               disabled={busy}
               onConfirm={archive}
             />
@@ -940,6 +947,7 @@ const LessonRow: React.FC<{
 };
 
 const LessonEditor: React.FC<{ lesson: LearningLesson; onSaved: () => void }> = ({ lesson, onSaved }) => {
+  const { t } = useI18n();
   const [title, setTitle] = useState(lesson.title);
   const [slug, setSlug] = useState(lesson.slug);
   const [content, setContent] = useState(lesson.content_md);
@@ -980,7 +988,7 @@ const LessonEditor: React.FC<{ lesson: LearningLesson; onSaved: () => void }> = 
 
   return (
     <form onSubmit={save} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
-      <h5 className="text-sm font-bold uppercase tracking-wide text-slate-600">Lesson content</h5>
+      <h5 className="text-sm font-bold uppercase tracking-wide text-slate-600">{t('learning.author.lessonContent')}</h5>
       {error && <div className="mt-3"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
       {notice && <div className="mt-3"><NoticeBanner tone="success" onDismiss={() => setNotice(null)}>{notice}</NoticeBanner></div>}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -989,51 +997,51 @@ const LessonEditor: React.FC<{ lesson: LearningLesson; onSaved: () => void }> = 
           <input id={`lesson-title-${lesson.id}`} value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={160} className="lc-input" />
         </div>
         <div>
-          <label htmlFor={`lesson-slug-${lesson.id}`} className="lc-label">Slug</label>
+          <label htmlFor={`lesson-slug-${lesson.id}`} className="lc-label">{t('learning.author.slug')}</label>
           <input id={`lesson-slug-${lesson.id}`} value={slug} onChange={(event) => setSlug(slugify(event.target.value))} required minLength={2} maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" className="lc-input font-mono text-xs" />
         </div>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor={`lesson-minutes-${lesson.id}`} className="lc-label">Minutes</label>
+          <label htmlFor={`lesson-minutes-${lesson.id}`} className="lc-label">{t('learning.author.minutes')}</label>
           <input id={`lesson-minutes-${lesson.id}`} type="number" min={1} max={100000} value={minutes} onChange={(event) => setMinutes(Number(event.target.value))} className="lc-input" />
         </div>
         <div>
-          <label htmlFor={`lesson-sort-${lesson.id}`} className="lc-label">Sort order</label>
+          <label htmlFor={`lesson-sort-${lesson.id}`} className="lc-label">{t('learning.author.sortOrder')}</label>
           <input id={`lesson-sort-${lesson.id}`} type="number" min={0} max={100000} value={sortOrder} onChange={(event) => setSortOrder(Number(event.target.value))} className="lc-input" />
         </div>
         <div className="flex items-end pb-2">
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={isPreview} onChange={(event) => setIsPreview(event.target.checked)} className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700" />
-            Public preview lesson
+            {t('learning.author.previewLesson')}
           </label>
         </div>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor={`lesson-provider-${lesson.id}`} className="lc-label">Video provider</label>
+          <label htmlFor={`lesson-provider-${lesson.id}`} className="lc-label">{t('learning.author.videoProvider')}</label>
           <select id={`lesson-provider-${lesson.id}`} value={provider} onChange={(event) => setProvider(event.target.value)} className="lc-input">
-            <option value="">No video</option>
+            <option value="">{t('learning.author.noVideo')}</option>
             <option value="youtube">YouTube (privacy-enhanced)</option>
             <option value="vimeo">Vimeo</option>
           </select>
         </div>
         <div>
-          <label htmlFor={`lesson-video-${lesson.id}`} className="lc-label">Video ID</label>
+          <label htmlFor={`lesson-video-${lesson.id}`} className="lc-label">{t('learning.author.videoId')}</label>
           <input id={`lesson-video-${lesson.id}`} value={videoId} onChange={(event) => setVideoId(event.target.value)} disabled={!provider} maxLength={64} className="lc-input font-mono text-xs disabled:bg-slate-100" placeholder="e.g. dQw4w9WgXcQ" />
-          <FieldHint>Only the provider ID, not a full URL. Approved hosts only.</FieldHint>
+          <FieldHint>{t('learning.author.videoHint')}</FieldHint>
         </div>
       </div>
       <div className="mt-4">
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor={`lesson-content-${lesson.id}`} className="lc-label mb-0">Lesson content</label>
+          <label htmlFor={`lesson-content-${lesson.id}`} className="lc-label mb-0">{t('learning.author.lessonContent')}</label>
           <button type="button" onClick={() => setPreview((value) => !value)} className="text-xs font-semibold text-teal-800 hover:text-teal-950">
             {preview ? 'Edit Markdown' : 'Preview'}
           </button>
         </div>
         {preview ? (
           <div className="mt-2 rounded-lg border border-slate-200 bg-white p-4">
-            <Markdown source={content} emptyMessage="Nothing to preview yet." />
+            <Markdown source={content} emptyMessage={t('learning.author.noPreview')} />
           </div>
         ) : (
           <textarea
@@ -1046,14 +1054,13 @@ const LessonEditor: React.FC<{ lesson: LearningLesson; onSaved: () => void }> = 
           />
         )}
         <FieldHint>
-          Safe Markdown only. Raw HTML and scripts are rejected. Keep exercises non-destructive: never instruct
-          learners to make automatic changes to a production campaign.
+          {t('learning.author.markdownHint')}
         </FieldHint>
       </div>
       <div className="mt-4">
         <button type="submit" disabled={busy} className="lc-button lc-button-primary">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-          {busy ? 'Saving…' : 'Save lesson'}
+          {busy ? t('common.saving') : 'Save lesson'}
         </button>
       </div>
     </form>
@@ -1104,7 +1111,8 @@ const QuizEditor: React.FC<{
   quiz: LessonQuiz | null;
   onSaved: () => void;
 }> = ({ lessonId, quiz, onSaved }) => {
-  const [title, setTitle] = useState(quiz?.title || 'Knowledge check');
+  const { t } = useI18n();
+  const [title, setTitle] = useState(quiz?.title || t('learning.course.knowledgeCheck'));
   const [passingScore, setPassingScore] = useState(quiz?.passing_score ?? 70);
   const [questions, setQuestions] = useState<QuestionDraft[]>(() => fromQuiz(quiz));
   const [busy, setBusy] = useState(false);
@@ -1246,7 +1254,7 @@ const QuizEditor: React.FC<{
   return (
     <form onSubmit={save} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="text-sm font-bold uppercase tracking-wide text-slate-600">Knowledge check</h5>
+        <h5 className="text-sm font-bold uppercase tracking-wide text-slate-600">{t('learning.course.knowledgeCheck')}</h5>
         <span className="text-xs text-slate-500">{quiz ? 'Saved quiz' : 'Not yet saved'}</span>
       </div>
       {error && <div className="mt-3"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
@@ -1254,11 +1262,11 @@ const QuizEditor: React.FC<{
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <div>
-          <label htmlFor={`quiz-title-${lessonId}`} className="lc-label">Quiz title</label>
+          <label htmlFor={`quiz-title-${lessonId}`} className="lc-label">{t('learning.author.quizTitle')}</label>
           <input id={`quiz-title-${lessonId}`} value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={160} className="lc-input" />
         </div>
         <div>
-          <label htmlFor={`quiz-pass-${lessonId}`} className="lc-label">Passing score (%)</label>
+          <label htmlFor={`quiz-pass-${lessonId}`} className="lc-label">{t('learning.author.passingScore')}</label>
           <input id={`quiz-pass-${lessonId}`} type="number" min={0} max={100} value={passingScore} onChange={(event) => setPassingScore(Number(event.target.value))} className="lc-input" />
         </div>
       </div>
@@ -1270,7 +1278,7 @@ const QuizEditor: React.FC<{
               Question {questionIndex + 1}
             </legend>
             <div className="mt-2">
-              <label htmlFor={`q-prompt-${question.key}`} className="lc-label">Prompt</label>
+              <label htmlFor={`q-prompt-${question.key}`} className="lc-label">{t('learning.author.prompt')}</label>
               <textarea
                 id={`q-prompt-${question.key}`}
                 rows={2}
@@ -1282,7 +1290,7 @@ const QuizEditor: React.FC<{
               />
             </div>
             <div className="mt-3">
-              <label htmlFor={`q-explanation-${question.key}`} className="lc-label">Explanation (shown after grading)</label>
+              <label htmlFor={`q-explanation-${question.key}`} className="lc-label">{t('learning.author.explanation')}</label>
               <textarea
                 id={`q-explanation-${question.key}`}
                 rows={2}
@@ -1293,7 +1301,7 @@ const QuizEditor: React.FC<{
               />
             </div>
             <div className="mt-3">
-              <span className="lc-label">Options</span>
+              <span className="lc-label">{t('learning.author.options')}</span>
               <div className="space-y-2">
                 {question.options.map((option, optionIndex) => (
                   <div key={option.key} className="flex items-center gap-2">
@@ -1306,7 +1314,7 @@ const QuizEditor: React.FC<{
                         aria-label={`Option ${optionIndex + 1} is correct`}
                         className="h-4 w-4 border-slate-300 text-teal-700 focus:ring-teal-700"
                       />
-                      Correct
+                      {t('learning.author.correct')}
                     </label>
                     <label htmlFor={`option-${option.key}`} className="sr-only">Option {optionIndex + 1}</label>
                     <input
@@ -1336,7 +1344,7 @@ const QuizEditor: React.FC<{
                 disabled={question.options.length >= 10}
                 className="mt-2 text-xs font-semibold text-teal-800 hover:text-teal-950 disabled:opacity-40"
               >
-                + Add option
+                + {t('learning.author.addOption')}
               </button>
             </div>
             <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
@@ -1346,7 +1354,7 @@ const QuizEditor: React.FC<{
                 disabled={questions.length <= 1}
                 className="text-xs font-semibold text-rose-800 hover:text-rose-950 disabled:opacity-40"
               >
-                Remove question
+                {t('learning.author.removeQuestion')}
               </button>
             </div>
           </fieldset>
@@ -1355,14 +1363,14 @@ const QuizEditor: React.FC<{
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={addQuestion} disabled={questions.length >= 50} className="lc-button lc-button-secondary">
-          <Plus className="h-4 w-4" aria-hidden="true" /> Add question
+          <Plus className="h-4 w-4" aria-hidden="true" /> {t('learning.author.addQuestion')}
         </button>
         <button type="submit" disabled={busy} className="lc-button lc-button-primary">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-          {busy ? 'Saving…' : quiz ? 'Replace quiz' : 'Save quiz'}
+          {busy ? t('common.saving') : quiz ? 'Replace quiz' : 'Save quiz'}
         </button>
         {quiz && (
-          <ConfirmButton label="Delete quiz" confirmLabel="Confirm delete" disabled={busy} onConfirm={remove} />
+          <ConfirmButton label="Delete quiz" confirmLabel={t('common.confirm')} disabled={busy} onConfirm={remove} />
         )}
       </div>
       <p className="mt-3 text-xs leading-5 text-slate-500">
@@ -1380,6 +1388,7 @@ const NewLessonForm: React.FC<{
   onCancel: () => void;
   onCreated: () => void;
 }> = ({ courseId, moduleId, nextSort, onCancel, onCreated }) => {
+  const { t } = useI18n();
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [slugEdited, setSlugEdited] = useState(false);
@@ -1423,7 +1432,7 @@ const NewLessonForm: React.FC<{
 
   return (
     <form onSubmit={create} className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 sm:p-5">
-      <h5 className="text-sm font-bold uppercase tracking-wide text-teal-900">New lesson</h5>
+      <h5 className="text-sm font-bold uppercase tracking-wide text-teal-900">{t('learning.author.newLesson')}</h5>
       {error && <div className="mt-3"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
@@ -1431,7 +1440,7 @@ const NewLessonForm: React.FC<{
           <input id="new-lesson-title" value={title} onChange={(event) => handleTitle(event.target.value)} required minLength={3} maxLength={160} className="lc-input" />
         </div>
         <div>
-          <label htmlFor="new-lesson-slug" className="lc-label">Slug</label>
+          <label htmlFor="new-lesson-slug" className="lc-label">{t('learning.author.slug')}</label>
           <input
             id="new-lesson-slug"
             value={slug}
@@ -1449,41 +1458,41 @@ const NewLessonForm: React.FC<{
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="new-lesson-minutes" className="lc-label">Minutes</label>
+          <label htmlFor="new-lesson-minutes" className="lc-label">{t('learning.author.minutes')}</label>
           <input id="new-lesson-minutes" type="number" min={1} max={100000} value={minutes} onChange={(event) => setMinutes(Number(event.target.value))} className="lc-input" />
         </div>
         <div>
-          <label htmlFor="new-lesson-sort" className="lc-label">Sort order</label>
+          <label htmlFor="new-lesson-sort" className="lc-label">{t('learning.author.sortOrder')}</label>
           <input id="new-lesson-sort" type="number" min={0} max={100000} value={sortOrder} onChange={(event) => setSortOrder(Number(event.target.value))} className="lc-input" />
         </div>
         <div className="flex items-end pb-2">
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={isPreview} onChange={(event) => setIsPreview(event.target.checked)} className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700" />
-            Public preview
+            {t('learning.author.publicPreview')}
           </label>
         </div>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="new-lesson-provider" className="lc-label">Video provider</label>
+          <label htmlFor="new-lesson-provider" className="lc-label">{t('learning.author.videoProvider')}</label>
           <select id="new-lesson-provider" value={provider} onChange={(event) => setProvider(event.target.value)} className="lc-input">
-            <option value="">No video</option>
+            <option value="">{t('learning.author.noVideo')}</option>
             <option value="youtube">YouTube</option>
             <option value="vimeo">Vimeo</option>
           </select>
         </div>
         <div>
-          <label htmlFor="new-lesson-video" className="lc-label">Video ID</label>
+          <label htmlFor="new-lesson-video" className="lc-label">{t('learning.author.videoId')}</label>
           <input id="new-lesson-video" value={videoId} onChange={(event) => setVideoId(event.target.value)} disabled={!provider} maxLength={64} className="lc-input font-mono text-xs disabled:bg-slate-100" />
         </div>
       </div>
       <div className="mt-4">
-        <label htmlFor="new-lesson-content" className="lc-label">Content (Markdown)</label>
+        <label htmlFor="new-lesson-content" className="lc-label">{t('learning.author.contentMarkdown')}</label>
         <textarea id="new-lesson-content" rows={8} value={content} onChange={(event) => setContent(event.target.value)} className="lc-input font-mono text-xs leading-6" placeholder="Safe Markdown. You can refine the lesson and add a quiz after creating it." />
       </div>
       <div className="mt-4 flex gap-2">
         <button type="submit" disabled={busy} className="lc-button lc-button-primary">{busy ? 'Creating…' : 'Create lesson'}</button>
-        <button type="button" onClick={onCancel} className="lc-button lc-button-secondary">Cancel</button>
+        <button type="button" onClick={onCancel} className="lc-button lc-button-secondary">{t('common.cancel')}</button>
       </div>
     </form>
   );
@@ -1496,6 +1505,7 @@ const ResourcesSection: React.FC<{
   draft: boolean;
   onChanged: () => void;
 }> = ({ courseId, resources, modules, draft, onChanged }) => {
+  const { t } = useI18n();
   const lessons = modules.flatMap((module) => module.lessons);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -1559,7 +1569,7 @@ const ResourcesSection: React.FC<{
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="lc-card p-5">
-        <h3 className="font-bold text-slate-950">Attached resources</h3>
+        <h3 className="font-bold text-slate-950">{t('learning.author.attachedResources')}</h3>
         {deleteError && <div className="mt-3"><NoticeBanner tone="error">{deleteError}</NoticeBanner></div>}
         {resources.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">No resources attached yet.</p>
@@ -1576,14 +1586,14 @@ const ResourcesSection: React.FC<{
                       <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
                     </a>
                     <div className="mt-0.5 text-xs text-slate-500">
-                      {resourceKindLabel(resource.kind)} · {lesson ? lesson.title : 'Whole course'}
+                      {resourceKindLabel(resource.kind)} · {lesson ? lesson.title : t('learning.author.wholeCourse')}
                     </div>
                     {resource.description && <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500">{resource.description}</p>}
                   </div>
                   {draft && (
                     <ConfirmButton
-                      label="Remove"
-                      confirmLabel="Confirm remove"
+                      label={t('common.remove')}
+                      confirmLabel={t('common.confirm')}
                       onConfirm={() => remove(resource.id)}
                     />
                   )}
@@ -1595,9 +1605,9 @@ const ResourcesSection: React.FC<{
       </div>
 
       <div className="lc-card p-5">
-        <h3 className="font-bold text-slate-950">Add a resource</h3>
+        <h3 className="font-bold text-slate-950">{t('learning.author.addResource')}</h3>
         {!draft ? (
-          <p className="mt-2 text-sm leading-6 text-slate-500">Resources are editable only while the course is a draft.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-500">{t('learning.author.resourcesDraftOnly')}</p>
         ) : (
           <form onSubmit={add} className="mt-3 space-y-4">
             {error && <NoticeBanner tone="error">{error}</NoticeBanner>}
@@ -1607,27 +1617,27 @@ const ResourcesSection: React.FC<{
               <input id="resource-title" value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={200} className="lc-input" />
             </div>
             <div>
-              <label htmlFor="resource-url" className="lc-label">HTTPS URL</label>
+              <label htmlFor="resource-url" className="lc-label">{t('learning.author.httpsUrl')}</label>
               <input id="resource-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} required placeholder="https://example.com/template" className="lc-input" />
               <FieldHint>Only HTTPS destinations are accepted. The server checks the URL before saving.</FieldHint>
             </div>
             <div>
-              <label htmlFor="resource-description" className="lc-label">Description</label>
+              <label htmlFor="resource-description" className="lc-label">{t('learning.author.resourceDescription')}</label>
               <textarea id="resource-description" rows={2} maxLength={1000} value={description} onChange={(event) => setDescription(event.target.value)} className="lc-input" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="resource-kind" className="lc-label">Kind</label>
+                <label htmlFor="resource-kind" className="lc-label">{t('learning.author.kind')}</label>
                 <select id="resource-kind" value={kind} onChange={(event) => setKind(event.target.value)} className="lc-input">
-                  <option value="link">Link</option>
-                  <option value="download">Download</option>
-                  <option value="tool">Tool</option>
+                  <option value="link">{t('learning.author.link')}</option>
+                  <option value="download">{t('learning.author.download')}</option>
+                  <option value="tool">{t('learning.author.tool')}</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="resource-lesson" className="lc-label">Attach to</label>
+                <label htmlFor="resource-lesson" className="lc-label">{t('learning.author.attachTo')}</label>
                 <select id="resource-lesson" value={lessonId} onChange={(event) => setLessonId(event.target.value)} className="lc-input">
-                  <option value="">Whole course</option>
+                  <option value="">{t('learning.author.wholeCourse')}</option>
                   {lessons.map((lesson) => (
                     <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
                   ))}
@@ -1635,7 +1645,7 @@ const ResourcesSection: React.FC<{
               </div>
             </div>
             <button type="submit" disabled={busy} className="lc-button lc-button-primary w-full">
-              {busy ? 'Adding…' : 'Add resource'}
+              {busy ? 'Adding…' : t('learning.author.addResource')}
             </button>
           </form>
         )}
@@ -1648,6 +1658,7 @@ const RevisionHistory: React.FC<{
   course: AuthorCourse;
   revisions: NonNullable<AuthoringPayload['revisions']>;
 }> = ({ course, revisions }) => {
+  const { t } = useI18n();
   const [detail, setDetail] = useState<CourseRevisionDetail | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1667,10 +1678,10 @@ const RevisionHistory: React.FC<{
 
   return (
     <div className="lc-card p-5">
-      <h3 className="font-bold text-slate-950">Published versions</h3>
+      <h3 className="font-bold text-slate-950">{t('learning.author.publishedVersions')}</h3>
       {error && <div className="mt-3"><NoticeBanner tone="error">{error}</NoticeBanner></div>}
       {revisions.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500">No published versions yet. Publishing creates the first snapshot.</p>
+        <p className="mt-3 text-sm text-slate-500">{t('learning.author.noVersions')}</p>
       ) : (
         <ol className="mt-3 divide-y divide-slate-100">
           {revisions.map((revision) => (
@@ -1705,7 +1716,7 @@ const RevisionHistory: React.FC<{
               <h4 className="font-bold text-slate-950">Version {detail.version} snapshot</h4>
               <p className="text-xs text-slate-500">{formatDateTime(detail.created_at)}</p>
             </div>
-            <button type="button" onClick={() => setDetail(null)} className="text-xs font-semibold text-slate-500 hover:text-slate-900">Close</button>
+            <button type="button" onClick={() => setDetail(null)} className="text-xs font-semibold text-slate-500 hover:text-slate-900">{t('common.close')}</button>
           </div>
           {detail.snapshot.course && (
             <div className="mt-3 text-sm">
@@ -1715,16 +1726,16 @@ const RevisionHistory: React.FC<{
           )}
           <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-lg bg-white p-3">
-              <div className="text-slate-500">Modules</div>
+              <div className="text-slate-500">{t('learning.author.modules')}</div>
               <div className="mt-1 text-lg font-bold text-slate-900">{detail.snapshot.modules?.length ?? 0}</div>
             </div>
             <div className="rounded-lg bg-white p-3">
-              <div className="text-slate-500">Resources</div>
+              <div className="text-slate-500">{t('learning.author.resources')}</div>
               <div className="mt-1 text-lg font-bold text-slate-900">{detail.snapshot.resources?.length ?? 0}</div>
             </div>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Snapshots are read-only historical records. Restoring an earlier snapshot is planned for a later phase.
+            {t('learning.author.snapshotsNote')}
           </p>
         </div>
       )}
@@ -1733,6 +1744,7 @@ const RevisionHistory: React.FC<{
 };
 
 const CourseAnalyticsPanel: React.FC<{ courseId: string }> = ({ courseId }) => {
+  const { t } = useI18n();
   const analytics = useRemote(() => learningApi.courseAnalytics(courseId), [courseId]);
   const data: CourseAnalytics | undefined = analytics.data;
 
@@ -1750,14 +1762,14 @@ const CourseAnalyticsPanel: React.FC<{ courseId: string }> = ({ courseId }) => {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricTile label="Enrollments" value={data.enrollments} detail={`${data.active_enrollments} still active`} icon={<BookOpen className="h-5 w-5" />} />
-        <MetricTile label="Completions" value={data.completions} detail={`${completionRate}% of enrolled learners`} icon={<CheckCircle2 className="h-5 w-5" />} />
-        <MetricTile label="Quiz attempts" value={data.quiz_attempts} detail={data.quiz_attempts > 0 ? `Average score ${data.average_quiz_score}%` : 'No attempts yet'} icon={<FileQuestion className="h-5 w-5" />} />
-        <MetricTile label="Average progress" value={`${data.average_progress_percent}%`} detail="Across all enrollments" icon={<BarChart3 className="h-5 w-5" />} />
+        <MetricTile label={t('learning.author.enrollments')} value={data.enrollments} detail={`${data.active_enrollments} still active`} icon={<BookOpen className="h-5 w-5" />} />
+        <MetricTile label={t('learning.author.completions')} value={data.completions} detail={`${completionRate}% of enrolled learners`} icon={<CheckCircle2 className="h-5 w-5" />} />
+        <MetricTile label={t('learning.author.quizAttempts')} value={data.quiz_attempts} detail={data.quiz_attempts > 0 ? `Average score ${data.average_quiz_score}%` : 'No attempts yet'} icon={<FileQuestion className="h-5 w-5" />} />
+        <MetricTile label={t('learning.author.avgProgress')} value={`${data.average_progress_percent}%`} detail="Across all enrollments" icon={<BarChart3 className="h-5 w-5" />} />
       </div>
       <div className="lc-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-bold text-slate-950">Average lesson progress</h3>
+          <h3 className="font-bold text-slate-950">{t('learning.author.avgLessonProgress')}</h3>
           <span className="text-xs text-slate-500">Aggregate, not individual</span>
         </div>
         <div className="mt-3">

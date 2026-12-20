@@ -17,15 +17,20 @@ import {
 } from 'lucide-react';
 import { Link, useRouter } from './router';
 import { canAuthor, useAuth } from './state';
+import { useI18n } from '../i18n';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
-const SkipLink: React.FC = () => (
-  <a
-    href="#main-content"
-    className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-teal-900 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
-  >
-    Skip to main content
-  </a>
-);
+const SkipLink: React.FC = () => {
+  const { t } = useI18n();
+  return (
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-teal-900 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      {t('learning.layout.skip')}
+    </a>
+  );
+};
 
 interface NavLinkProps {
   to: string;
@@ -48,15 +53,16 @@ const NavLink: React.FC<NavLinkProps> = ({ to, children, active, onClick }) => (
 );
 
 const navItems = [
-  { to: '/courses', label: 'Courses', icon: BookOpen },
-  { to: '/topics', label: 'Topics', icon: Compass },
-  { to: '/learning-paths', label: 'Learning paths', icon: GraduationCap },
-  { to: '/become-a-publisher', label: 'For publishers', icon: Globe2 },
-  { to: '/become-a-client', label: 'For clients', icon: Megaphone },
-  { to: '/docs', label: 'Docs', icon: FileText },
+  { to: '/courses', labelKey: 'learning.layout.courses', icon: BookOpen },
+  { to: '/topics', labelKey: 'learning.layout.topics', icon: Compass },
+  { to: '/learning-paths', labelKey: 'learning.layout.paths', icon: GraduationCap },
+  { to: '/become-a-publisher', labelKey: 'learning.layout.forPublishers', icon: Globe2 },
+  { to: '/become-a-client', labelKey: 'learning.layout.forClients', icon: Megaphone },
+  { to: '/docs', labelKey: 'learning.layout.docs', icon: FileText },
 ];
 
 export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { t } = useI18n();
   const { path, navigate } = useRouter();
   const { user, authReady, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -106,19 +112,19 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
       {learningUser && (
         <Link to="/my-learning" className="lc-button lc-button-secondary">
           <UserRound className="h-4 w-4" aria-hidden="true" />
-          My learning
+          {t('learning.layout.myLearning')}
         </Link>
       )}
       {canAuthor(user) && (
         <Link to="/author" className="lc-button lc-button-secondary">
           <NotebookPen className="h-4 w-4" aria-hidden="true" />
-          Author studio
+          {t('learning.layout.authorStudio')}
         </Link>
       )}
       {backOffice && (
         <a href="/dashboard" className="lc-button lc-button-secondary">
           <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-          Operations
+          {t('learning.layout.operations')}
         </a>
       )}
       <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white py-1 pl-2 pr-1">
@@ -130,7 +136,7 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
           onClick={handleSignOut}
           disabled={signingOut}
           className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
-          aria-label="Sign out"
+          aria-label={t('learning.layout.signOut')}
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -139,8 +145,8 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
   ) : (
     authReady && (
       <>
-        <Link to="/login" className="lc-button lc-button-secondary">Sign in</Link>
-        <Link to="/register" className="lc-button lc-button-primary">Create free account</Link>
+        <Link to="/login" className="lc-button lc-button-secondary">{t('learning.layout.signIn')}</Link>
+        <Link to="/register" className="lc-button lc-button-primary">{t('learning.layout.createFreeAccount')}</Link>
       </>
     )
   );
@@ -151,41 +157,47 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f7f6f2]/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="AdControl Learning home">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={t('learning.layout.homeLabel')}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-900 text-white shadow-sm">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-slate-950">AdControl</span>
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-800">Learning</span>
+              <span className="block text-sm font-bold tracking-tight text-slate-950">{t('shell.brand')}</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-800">{t('shell.learning')}</span>
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t('learning.layout.mainNav')} className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} active={isActive(item.to)}>
-                {item.label}
+                {t(item.labelKey)}
               </NavLink>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 2xl:flex">{signedInActions}</div>
+          <div className="hidden items-center gap-2 2xl:flex">
+            <LanguageSwitcher variant="learning" />
+            {signedInActions}
+          </div>
 
-          <button
-            type="button"
-            className="lc-button lc-button-secondary px-3 2xl:hidden"
-            aria-expanded={mobileOpen}
-            aria-controls="learning-mobile-menu"
-            onClick={() => setMobileOpen((open) => !open)}
-          >
-            {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-            <span className="sr-only sm:not-sr-only">Menu</span>
-          </button>
+          <div className="flex items-center gap-2 2xl:hidden">
+            <LanguageSwitcher variant="learning" />
+            <button
+              type="button"
+              className="lc-button lc-button-secondary px-3"
+              aria-expanded={mobileOpen}
+              aria-controls="learning-mobile-menu"
+              onClick={() => setMobileOpen((open) => !open)}
+            >
+              {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+              <span className="sr-only sm:not-sr-only">{t('learning.layout.menu')}</span>
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
           <div id="learning-mobile-menu" className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 shadow-lg 2xl:hidden">
-            <nav aria-label="Mobile" className="grid gap-1">
+            <nav aria-label={t('learning.layout.mobileNav')} className="grid gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -199,7 +211,7 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
-                    {item.label}
+                    {t(item.labelKey)}
                   </Link>
                 );
               })}
@@ -210,7 +222,7 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
                   className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
                 >
                   <UserRound className="h-4 w-4" aria-hidden="true" />
-                  My learning
+                  {t('learning.layout.myLearning')}
                 </Link>
               )}
             </nav>
@@ -218,30 +230,30 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
               {user ? (
                 <>
                   <div className="truncate px-1 text-xs text-slate-500" title={user.email}>
-                    Signed in as <span className="font-semibold text-slate-700">{user.email}</span>
+                    {t('learning.layout.signedInAs')} <span className="font-semibold text-slate-700">{user.email}</span>
                   </div>
                   {canAuthor(user) && (
                     <Link to="/author" onClick={() => setMobileOpen(false)} className="lc-button lc-button-secondary">
-                      <NotebookPen className="h-4 w-4" aria-hidden="true" /> Author studio
+                      <NotebookPen className="h-4 w-4" aria-hidden="true" /> {t('learning.layout.authorStudio')}
                     </Link>
                   )}
                   {backOffice && (
                     <a href="/dashboard" className="lc-button lc-button-secondary">
-                      <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Operations dashboard
+                      <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {t('learning.layout.operationsDashboard')}
                     </a>
                   )}
                   <button type="button" onClick={handleSignOut} disabled={signingOut} className="lc-button lc-button-secondary">
-                    <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+                    <LogOut className="h-4 w-4" aria-hidden="true" /> {t('learning.layout.signOut')}
                   </button>
                 </>
               ) : (
                 authReady && (
                   <>
                     <Link to="/login" onClick={() => setMobileOpen(false)} className="lc-button lc-button-secondary">
-                      Sign in
+                      {t('learning.layout.signIn')}
                     </Link>
                     <Link to="/register" onClick={() => setMobileOpen(false)} className="lc-button lc-button-primary">
-                      Create free account
+                      {t('learning.layout.createFreeAccount')}
                     </Link>
                   </>
                 )
@@ -267,31 +279,31 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
               AdControl Learning
             </div>
             <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">
-              Free, practical marketing education from the team behind AdControl. Learn the craft, then measure it honestly.
+              {t('learning.layout.footerTagline')}
             </p>
             <p className="mt-4 text-xs leading-5 text-slate-500">
-              Courses are educational. They do not automatically change any live advertising campaign or website.
+              {t('learning.layout.footerDisclaimer')}
             </p>
           </div>
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Learn</h2>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{t('learning.layout.learnHeading')}</h2>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link to="/courses" className="text-slate-700 hover:text-teal-900">All courses</Link></li>
-              <li><Link to="/topics" className="text-slate-700 hover:text-teal-900">Topics</Link></li>
-              <li><Link to="/learning-paths" className="text-slate-700 hover:text-teal-900">Learning paths</Link></li>
-              <li><Link to="/my-learning" className="text-slate-700 hover:text-teal-900">My learning</Link></li>
+              <li><Link to="/courses" className="text-slate-700 hover:text-teal-900">{t('learning.layout.allCourses')}</Link></li>
+              <li><Link to="/topics" className="text-slate-700 hover:text-teal-900">{t('learning.layout.topics')}</Link></li>
+              <li><Link to="/learning-paths" className="text-slate-700 hover:text-teal-900">{t('learning.layout.paths')}</Link></li>
+              <li><Link to="/my-learning" className="text-slate-700 hover:text-teal-900">{t('learning.layout.myLearning')}</Link></li>
             </ul>
           </div>
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">About</h2>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{t('learning.layout.aboutHeading')}</h2>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link to="/become-a-publisher" className="text-slate-700 hover:text-teal-900">Become a publisher</Link></li>
-              <li><Link to="/become-a-client" className="text-slate-700 hover:text-teal-900">Become a client</Link></li>
-              <li><Link to="/docs" className="text-slate-700 hover:text-teal-900">Documentation</Link></li>
-              <li><Link to="/privacy" className="text-slate-700 hover:text-teal-900">Privacy</Link></li>
-              <li><Link to="/terms" className="text-slate-700 hover:text-teal-900">Terms of Service</Link></li>
-              <li><Link to="/accessibility" className="text-slate-700 hover:text-teal-900">Accessibility</Link></li>
-              <li><a href="/dashboard" className="text-slate-700 hover:text-teal-900">Operations dashboard</a></li>
+              <li><Link to="/become-a-publisher" className="text-slate-700 hover:text-teal-900">{t('learning.layout.becomePublisher')}</Link></li>
+              <li><Link to="/become-a-client" className="text-slate-700 hover:text-teal-900">{t('learning.layout.becomeClient')}</Link></li>
+              <li><Link to="/docs" className="text-slate-700 hover:text-teal-900">{t('learning.layout.documentation')}</Link></li>
+              <li><Link to="/privacy" className="text-slate-700 hover:text-teal-900">{t('learning.layout.privacy')}</Link></li>
+              <li><Link to="/terms" className="text-slate-700 hover:text-teal-900">{t('learning.layout.terms')}</Link></li>
+              <li><Link to="/accessibility" className="text-slate-700 hover:text-teal-900">{t('learning.layout.accessibility')}</Link></li>
+              <li><a href="/dashboard" className="text-slate-700 hover:text-teal-900">{t('learning.layout.operationsDashboardLink')}</a></li>
               <li>
                 <a href="https://marketing.nevatal.id" className="inline-flex items-center gap-1 text-slate-700 hover:text-teal-900">
                   marketing.nevatal.id <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -302,8 +314,8 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
         </div>
         <div className="border-t border-slate-100">
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <span>© {new Date().getFullYear()} AdControl Learning · This project is under <a href="https://nevatal.id" className="text-teal-800 underline" target="_blank" rel="noopener noreferrer">nevatal.id</a> for educational purposes.</span>
-            <span>Built for practical, responsible marketing.</span>
+            <span>{t('learning.layout.copyright', { year: new Date().getFullYear() })}</span>
+            <span>{t('learning.layout.builtFor')}</span>
           </div>
         </div>
       </footer>

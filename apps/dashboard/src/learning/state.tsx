@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { learningApi } from './api';
 import { LearningUser } from './types';
+import { getCurrentLocale, translate, translateRole, translateStatus } from '../i18n';
 
 interface AuthValue {
   user: LearningUser | null;
@@ -120,21 +121,21 @@ export function useRemote<T>(load: () => Promise<T>, deps: DependencyList): Remo
 
 export function formatError(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return 'Something went wrong. Please try again.';
+  return translate('common.error');
 }
 
 export function formatDate(value?: string): string {
-  if (!value) return 'Not set';
+  if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getCurrentLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 export function formatDateTime(value?: string): string {
-  if (!value) return 'Not set';
+  if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(getCurrentLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -144,7 +145,7 @@ export function formatDateTime(value?: string): string {
 }
 
 export function formatDuration(minutes: number): string {
-  if (!minutes) return 'Self-paced';
+  if (!minutes) return translate('learning.home.selfPaced');
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
@@ -154,7 +155,7 @@ export function formatDuration(minutes: number): string {
 export function formatMoney(cents: number | undefined, currency = 'USD'): string {
   const amount = (cents || 0) / 100;
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(getCurrentLocale(), {
       style: 'currency',
       currency: currency || 'USD',
     }).format(amount);
@@ -164,26 +165,23 @@ export function formatMoney(cents: number | undefined, currency = 'USD'): string
 }
 
 export function levelLabel(level: string): string {
-  if (level === 'advanced') return 'Advanced';
-  if (level === 'intermediate') return 'Intermediate';
-  return 'Beginner';
+  if (level === 'advanced') return translate('learning.author.advanced');
+  if (level === 'intermediate') return translate('learning.author.intermediate');
+  return translate('learning.author.beginner');
 }
 
 export function statusLabel(status: string): string {
-  return status
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
+  return translateStatus(status);
 }
 
 export function resourceKindLabel(kind: string): string {
-  if (kind === 'download') return 'Download';
-  if (kind === 'tool') return 'Tool';
-  return 'Link';
+  if (kind === 'download') return translate('learning.author.download');
+  if (kind === 'tool') return translate('learning.author.tool');
+  return translate('learning.author.link');
 }
 
 export function roleLabel(role: string): string {
-  return statusLabel(role);
+  return translateRole(role);
 }
 
 export function isLearningUser(user: LearningUser | null): boolean {

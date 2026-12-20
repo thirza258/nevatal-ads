@@ -26,6 +26,7 @@ import {
   Site,
 } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 
 interface ConversionsViewProps {
   role: string;
@@ -39,9 +40,9 @@ const STATUS_STYLES: Record<ConversionStatus, string> = {
   rejected: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
-function formatMoney(cents: number, currency = 'USD'): string {
+function formatMoney(cents: number, currency = 'USD', locale = 'en-US'): string {
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(locale || 'en-US', {
       style: 'currency',
       currency: currency || 'USD',
       maximumFractionDigits: 2,
@@ -51,14 +52,14 @@ function formatMoney(cents: number, currency = 'USD'): string {
   }
 }
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value || 0);
+function formatNumber(value: number, locale = 'en-US'): string {
+  return new Intl.NumberFormat(locale || 'en-US').format(value || 0);
 }
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, locale?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 function dateDaysAgo(days: number): string {
@@ -100,6 +101,7 @@ const EMPTY_SUMMARY: ConversionSummary = {
 };
 
 export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
   const canWrite = role === 'admin' || role === 'publisher';
   const [sites, setSites] = useState<Site[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -300,12 +302,10 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Target className="h-6 w-6 text-slate-500" /> Conversions & attribution
+            <Target className="h-6 w-6 text-slate-500" /> {t('conversions.title')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">
-            Confirm sales, attribute them to campaigns, reconcile affiliate commissions, and connect
-            first-touch and last-touch UTM data. Impressions and clicks remain first-party AdControl
-            observations; conversions come from your pixel, browser SDK, or signed webhook.
+            {t('conversions.subtitle')}
           </p>
         </div>
         {canWrite && (
@@ -314,49 +314,49 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
             onClick={openSourceModal}
             className="inline-flex items-center gap-1.5 self-start rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
           >
-            <Plus className="h-3.5 w-3.5" /> New conversion source
+            <Plus className="h-3.5 w-3.5" /> {t('conversions.newSource')}
           </button>
         )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Conversions</div>
-          <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{formatNumber(summary?.conversions ?? 0)}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('conversions.conversions')}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{formatNumber(summary?.conversions ?? 0, locale)}</div>
           <div className="mt-1 text-xs text-slate-500">{summary?.pending_conversions ?? 0} awaiting review</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Approved revenue</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('conversions.approvedRevenue')}</div>
           <div className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">
-            {formatMoney(summary?.approved_value_cents ?? 0)}
+            {formatMoney(summary?.approved_value_cents ?? 0, 'USD', locale)}
           </div>
           <div className="mt-1 text-xs text-slate-500">
-            {formatMoney(summary?.approved_commission_cents ?? 0)} commission
+            {formatMoney(summary?.approved_commission_cents ?? 0, 'USD', locale)} commission
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Click → conversion</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('conversions.clickToConversion')}</div>
           <div className="mt-1 text-2xl font-bold tabular-nums text-blue-700">
             {(summary?.conversion_rate ?? 0).toFixed(2)}%
           </div>
           <div className="mt-1 text-xs text-slate-500">
-            {formatNumber(summary?.clicks ?? 0)} clicks / {formatNumber(summary?.impressions ?? 0)} impressions
+            {formatNumber(summary?.clicks ?? 0, locale)} clicks / {formatNumber(summary?.impressions ?? 0, locale)} impressions
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Commission reported</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('conversions.commissionReported')}</div>
           <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-            {formatMoney(summary?.commission_cents ?? 0)}
+            {formatMoney(summary?.commission_cents ?? 0, 'USD', locale)}
           </div>
-          <div className="mt-1 text-xs text-slate-500">Across all reconciliation states</div>
+          <div className="mt-1 text-xs text-slate-500">{t('conversions.allStates')}</div>
         </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-slate-800">Conversion funnel</h3>
-            <span className="text-[11px] text-slate-400">Selected period</span>
+            <h3 className="text-sm font-bold text-slate-800">{t('conversions.funnel')}</h3>
+            <span className="text-[11px] text-slate-400">{t('conversions.selectedPeriod')}</span>
           </div>
           <div className="mt-4 space-y-3">
             {funnelSteps.map((step, index) => {
@@ -367,7 +367,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                 <div key={step?.stage || index}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="font-medium capitalize text-slate-700">{label}</span>
-                    <span className="tabular-nums text-slate-500">{formatNumber(count)}</span>
+                    <span className="tabular-nums text-slate-500">{formatNumber(count, locale)}</span>
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
@@ -381,13 +381,13 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               );
             })}
             {funnelSteps.length === 0 && (
-              <p className="text-sm text-slate-500">No funnel data for this period.</p>
+              <p className="text-sm text-slate-500">{t('conversions.noFunnel')}</p>
             )}
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-slate-800">Data provenance</h3>
+          <h3 className="text-sm font-bold text-slate-800">{t('conversions.provenance')}</h3>
           <dl className="mt-3 space-y-2 text-xs">
             {Object.entries(summary?.provenance || {}).map(([key, value]) => (
               <div key={key} className="flex items-start justify-between gap-3">
@@ -397,8 +397,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
             ))}
           </dl>
           <p className="mt-3 border-t border-slate-100 pt-3 text-[11px] leading-5 text-slate-400">
-            A click is not a sale. Only a pixel, SDK, or HMAC-signed webhook creates a conversion.
-            Approved commission is shown separately from AdControl-observed advertising metrics.
+            {t('conversions.provenanceBody')}
           </p>
         </div>
       </div>
@@ -407,36 +406,36 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-2">
             <Filter className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <label className="sr-only" htmlFor="conversion-site-filter">Site</label>
+            <label className="sr-only" htmlFor="conversion-site-filter">{t('conversions.site')}</label>
             <select
               id="conversion-site-filter"
               value={siteFilter}
               onChange={(event) => setSiteFilter(event.target.value)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
             >
-              <option value="all">All sites</option>
+              <option value="all">{t('conversions.allSites')}</option>
               {sites.map((site) => (
                 <option key={site.id} value={site.id}>{site.name}</option>
               ))}
             </select>
-            <label className="sr-only" htmlFor="conversion-status-filter">Status</label>
+            <label className="sr-only" htmlFor="conversion-status-filter">{t('common.status')}</label>
             <select
               id="conversion-status-filter"
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as 'all' | ConversionStatus)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
             >
-              <option value="all">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="reconciled">Reconciled</option>
-              <option value="rejected">Rejected</option>
+              <option value="all">{t('conversions.allStatuses')}</option>
+              <option value="pending">{tStatus('pending')}</option>
+              <option value="approved">{tStatus('approved')}</option>
+              <option value="reconciled">{tStatus('reconciled')}</option>
+              <option value="rejected">{tStatus('rejected')}</option>
             </select>
             <input
               type="date"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
-              aria-label="Start date"
+              aria-label={t('conversions.startDate')}
               className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
             />
             <span className="text-xs text-slate-400">to</span>
@@ -444,7 +443,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               type="date"
               value={endDate}
               onChange={(event) => setEndDate(event.target.value)}
-              aria-label="End date"
+              aria-label={t('conversions.endDate')}
               className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -454,7 +453,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
             disabled={loading}
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
         </div>
 
@@ -462,15 +461,15 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-4 py-3 font-semibold">Occurred</th>
-                <th className="px-4 py-3 font-semibold">Event / order</th>
-                <th className="px-4 py-3 font-semibold">Source</th>
-                <th className="px-4 py-3 font-semibold">Campaign</th>
-                <th className="px-4 py-3 font-semibold">Value</th>
-                <th className="px-4 py-3 font-semibold">Commission</th>
-                <th className="px-4 py-3 font-semibold">Attribution</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                {canWrite && <th className="px-4 py-3 text-right font-semibold">Actions</th>}
+                <th className="px-4 py-3 font-semibold">{t('conversions.occurred')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.event')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.source')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.campaign')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.value')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.commission')}</th>
+                <th className="px-4 py-3 font-semibold">{t('conversions.attribution')}</th>
+                <th className="px-4 py-3 font-semibold">{t('common.status')}</th>
+                {canWrite && <th className="px-4 py-3 text-right font-semibold">{t('common.actions')}</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -480,7 +479,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                 return (
                   <tr key={conversion.id} className="align-top hover:bg-slate-50/70">
                     <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-600">
-                      {formatDate(conversion.occurred_at)}
+                      {formatDate(conversion.occurred_at, locale)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-900">{conversion.event_name}</div>
@@ -496,10 +495,10 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                       {campaignNames.get(conversion.campaign_id) || conversion.campaign_id || '—'}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold tabular-nums text-slate-800">
-                      {formatMoney(conversion.value_cents, conversion.currency)}
+                      {formatMoney(conversion.value_cents, conversion.currency, locale)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-emerald-700">
-                      {formatMoney(conversion.commission_cents, conversion.currency)}
+                      {formatMoney(conversion.commission_cents, conversion.currency, locale)}
                     </td>
                     <td className="max-w-[17rem] px-4 py-3 text-[11px] text-slate-500">
                       <div className="truncate" title={conversion.page_url || ''}>
@@ -516,7 +515,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[conversion.status]}`}>
-                        {conversion.status}
+                        {tStatus(conversion.status)}
                       </span>
                       {conversion.notes && (
                         <div className="mt-1 max-w-[12rem] text-[11px] text-slate-500" title={conversion.notes}>
@@ -534,7 +533,8 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                                 onClick={() => updateStatus(conversion, 'approved')}
                                 disabled={busy}
                                 className="rounded-md border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-                                title="Approve"
+                                title={t('conversions.approve')}
+                                aria-label={t('conversions.approve')}
                               >
                                 <Check className="h-3.5 w-3.5" />
                               </button>
@@ -543,7 +543,8 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                                 onClick={() => updateStatus(conversion, 'rejected')}
                                 disabled={busy}
                                 className="rounded-md border border-rose-200 bg-rose-50 p-1.5 text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                                title="Reject"
+                                title={t('conversions.reject')}
+                                aria-label={t('conversions.reject')}
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -556,7 +557,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                               disabled={busy}
                               className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                             >
-                              <BadgeDollarSign className="h-3 w-3" /> Reconcile
+                              <BadgeDollarSign className="h-3 w-3" /> {t('conversions.reconcile')}
                             </button>
                           )}
                         </div>
@@ -568,7 +569,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               {!loading && conversions.length === 0 && (
                 <tr>
                   <td colSpan={canWrite ? 9 : 8} className="px-4 py-12 text-center text-sm text-slate-500">
-                    No conversions in this period. Create a source and send a test event.
+                    {t('conversions.empty')}
                   </td>
                 </tr>
               )}
@@ -577,7 +578,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
         </div>
         {loading && (
           <div className="flex items-center justify-center gap-2 border-t border-slate-100 py-4 text-xs text-slate-500">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading conversions…
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('conversions.loading')}
           </div>
         )}
       </div>
@@ -586,7 +587,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-              <Code2 className="h-4 w-4 text-slate-400" /> Conversion sources
+              <Code2 className="h-4 w-4 text-slate-400" /> {t('conversions.sources')}
             </h3>
             {canWrite && (
               <button
@@ -594,7 +595,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                 onClick={openSourceModal}
                 className="text-xs font-semibold text-blue-700 hover:text-blue-900"
               >
-                Add source
+                {t('conversions.addSource')}
               </button>
             )}
           </div>
@@ -609,7 +610,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         : 'border-slate-200 bg-slate-100 text-slate-500'
                     }`}>
-                      {source.status}
+                      {tStatus(source.status)}
                     </span>
                   </div>
                   <div className="mt-1 truncate text-[11px] text-slate-500">
@@ -618,7 +619,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                   </div>
                   <div className="mt-1 font-mono text-[10px] text-slate-400">{source.public_key}</div>
                   <div className="text-[10px] text-slate-400">
-                    Last event: {source.last_event_at ? formatDate(source.last_event_at) : 'never'}
+                    Last event: {source.last_event_at ? formatDate(source.last_event_at, locale) : 'never'}
                   </div>
                 </div>
                 {canWrite && (
@@ -628,6 +629,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                     disabled={busy}
                     className="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-slate-50 disabled:opacity-50"
                     title={source.status === 'active' ? 'Disable source' : 'Enable source'}
+                    aria-label={source.status === 'active' ? 'Disable source' : 'Enable source'}
                   >
                     {source.status === 'active' ? <X className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
                   </button>
@@ -635,24 +637,24 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               </div>
             ))}
             {sources.length === 0 && (
-              <p className="text-sm text-slate-500">No conversion sources yet. Create one to get a pixel, SDK key, and signed webhook URL.</p>
+              <p className="text-sm text-slate-500">{t('conversions.emptySources')}</p>
             )}
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <BadgeDollarSign className="h-4 w-4 text-slate-400" /> Affiliate commission reconciliation
+            <BadgeDollarSign className="h-4 w-4 text-slate-400" /> {t('conversions.reconciliation')}
           </h3>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="pb-2 font-semibold">Offer / campaign</th>
-                  <th className="pb-2 font-semibold">Status</th>
-                  <th className="pb-2 text-right font-semibold">Count</th>
-                  <th className="pb-2 text-right font-semibold">Value</th>
-                  <th className="pb-2 text-right font-semibold">Commission</th>
+                  <th className="pb-2 font-semibold">{t('conversions.offer')}</th>
+                  <th className="pb-2 font-semibold">{t('common.status')}</th>
+                  <th className="pb-2 text-right font-semibold">{t('conversions.count')}</th>
+                  <th className="pb-2 text-right font-semibold">{t('conversions.value')}</th>
+                  <th className="pb-2 text-right font-semibold">{t('conversions.commission')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -668,17 +670,17 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                     </td>
                     <td className="py-2 pr-2">
                       <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${STATUS_STYLES[row.status]}`}>
-                        {row.status}
+                        {tStatus(row.status)}
                       </span>
                     </td>
-                    <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(row.conversions)}</td>
-                    <td className="py-2 text-right tabular-nums text-slate-700">{formatMoney(row.value_cents)}</td>
-                    <td className="py-2 text-right tabular-nums text-emerald-700">{formatMoney(row.commission_cents)}</td>
+                    <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(row.conversions, locale)}</td>
+                    <td className="py-2 text-right tabular-nums text-slate-700">{formatMoney(row.value_cents, 'USD', locale)}</td>
+                    <td className="py-2 text-right tabular-nums text-emerald-700">{formatMoney(row.commission_cents, 'USD', locale)}</td>
                   </tr>
                 ))}
                 {reconciliation.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-slate-500">No commission data for this period.</td>
+                    <td colSpan={5} className="py-6 text-center text-slate-500">{t('conversions.noCommission')}</td>
                   </tr>
                 )}
               </tbody>
@@ -687,10 +689,10 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
         </div>
       </div>
 
-      <Modal isOpen={sourceModal} onClose={() => setSourceModal(false)} title="New conversion source">
+      <Modal isOpen={sourceModal} onClose={() => setSourceModal(false)} title={t('conversions.newSource')}>
         <form onSubmit={handleCreateSource} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-site">Site</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-site">{t('conversions.site')}</label>
             <select
               id="conversion-source-site"
               value={sourceSite}
@@ -702,14 +704,14 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               required
             >
-              <option value="">Select a site</option>
+              <option value="">{t('conversions.selectSite')}</option>
               {sites.map((site) => (
                 <option key={site.id} value={site.id}>{site.name} ({site.primary_domain})</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-name">Name</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-name">{t('conversions.name')}</label>
             <input
               id="conversion-source-name"
               value={sourceName}
@@ -722,28 +724,28 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-campaign">Default campaign</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-campaign">{t('conversions.defaultCampaign')}</label>
               <select
                 id="conversion-source-campaign"
                 value={sourceCampaign}
                 onChange={(event) => setSourceCampaign(event.target.value)}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               >
-                <option value="">None</option>
+                <option value="">{t('common.none')}</option>
                 {sourcesForSite.map((campaign) => (
                   <option key={campaign.id} value={campaign.id}>{campaign.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-offer">Default affiliate offer</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="conversion-source-offer">{t('conversions.defaultOffer')}</label>
               <select
                 id="conversion-source-offer"
                 value={sourceOffer}
                 onChange={(event) => setSourceOffer(event.target.value)}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
               >
-                <option value="">None</option>
+                <option value="">{t('common.none')}</option>
                 {offersForPublisher.map((offer) => (
                   <option key={offer.id} value={offer.id}>{offer.offer_name || offer.product_title}</option>
                 ))}
@@ -751,8 +753,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
             </div>
           </div>
           <p className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-            The source key is public and only allows conversion events to be written. Server-to-server
-            webhooks additionally require an HMAC signature generated with a secret that is shown once.
+            {t('conversions.sourceKeyNote')}
           </p>
           <div className="flex justify-end gap-2">
             <button
@@ -760,7 +761,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               onClick={() => setSourceModal(false)}
               className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -768,7 +769,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Create source
+              {t('common.create')}
             </button>
           </div>
         </form>
@@ -785,19 +786,18 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Store the signing secret now. It is not shown again. The public source key is safe to
-                include in the pixel or page snippet.
+                {t('conversions.storeSecret')}
               </span>
             </div>
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-700">Public source key</div>
+              <div className="mb-1 text-xs font-semibold text-slate-700">{t('conversions.publicKey')}</div>
               <div className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded-lg bg-slate-900 px-3 py-2 text-xs text-slate-100">
                   {createdSource.public_key}
                 </code>
                 <button
                   type="button"
-                  onClick={() => copy(createdSource.public_key, 'Source key')}
+                  onClick={() => copy(createdSource.public_key, t('conversions.publicKey'))}
                   className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
                   aria-label="Copy source key"
                 >
@@ -806,14 +806,14 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               </div>
             </div>
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-700">Signing secret (shown once)</div>
+              <div className="mb-1 text-xs font-semibold text-slate-700">{t('conversions.signingSecret')}</div>
               <div className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded-lg bg-slate-900 px-3 py-2 text-xs text-emerald-300">
                   {createdSource.signing_secret}
                 </code>
                 <button
                   type="button"
-                  onClick={() => copy(createdSource.signing_secret || '', 'Signing secret')}
+                  onClick={() => copy(createdSource.signing_secret || '', t('conversions.signingSecret'))}
                   className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
                   aria-label="Copy signing secret"
                 >
@@ -822,35 +822,35 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
               </div>
             </div>
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-700">Browser snippet</div>
+              <div className="mb-1 text-xs font-semibold text-slate-700">{t('conversions.browserSnippet')}</div>
               <pre className="max-h-56 overflow-auto rounded-lg bg-slate-900 p-3 text-[11px] leading-5 text-slate-100">
                 {snippet}
               </pre>
               <button
                 type="button"
-                onClick={() => copy(snippet, 'Snippet')}
+                onClick={() => copy(snippet, t('conversions.browserSnippet'))}
                 className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900"
               >
-                <Clipboard className="h-3.5 w-3.5" /> Copy snippet
+                <Clipboard className="h-3.5 w-3.5" /> {t('conversions.copySnippet')}
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <div className="mb-1 text-xs font-semibold text-slate-700">Pixel URL</div>
+                <div className="mb-1 text-xs font-semibold text-slate-700">{t('conversions.pixelUrl')}</div>
                 <code className="block break-all rounded-lg bg-slate-50 p-2 text-[10px] text-slate-600">
                   {origin}{createdSource.pixel_url}
                 </code>
               </div>
               <div>
-                <div className="mb-1 text-xs font-semibold text-slate-700">Webhook URL</div>
+                <div className="mb-1 text-xs font-semibold text-slate-700">{t('conversions.webhookUrl')}</div>
                 <code className="block break-all rounded-lg bg-slate-50 p-2 text-[10px] text-slate-600">
                   {origin}{createdSource.webhook_url}
                 </code>
               </div>
             </div>
             <div className="rounded-lg bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
-              Webhook signature: <code>X-AdControl-Signature: sha256=&lt;hex HMAC-SHA256 of the raw body using the signing secret&gt;</code>.
-              Use a unique <code>order_id</code> or <code>external_id</code> for idempotency.
+              {t('conversions.webhookSignature')}: <code>X-AdControl-Signature: sha256=&lt;hex HMAC-SHA256 of the raw body using the signing secret&gt;</code>.{' '}
+              {t('conversions.idempotency')}
             </div>
             <div className="flex justify-end">
               <button
@@ -858,7 +858,7 @@ export const ConversionsView: React.FC<ConversionsViewProps> = ({ role, onNotify
                 onClick={() => setCreatedSource(null)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                <ExternalLink className="h-3.5 w-3.5" /> Done
+                <ExternalLink className="h-3.5 w-3.5" /> {t('common.done')}
               </button>
             </div>
           </div>

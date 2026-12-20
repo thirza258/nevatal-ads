@@ -27,6 +27,7 @@ import {
   CrmTaskStatus,
 } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 
 interface CrmViewProps {
   onNotify: (type: 'success' | 'error' | 'info', msg: string) => void;
@@ -53,9 +54,9 @@ const EMPTY_SUMMARY: CrmSummary = {
   overdue_tasks: 0,
 };
 
-function formatMoney(cents: number, currency = 'USD'): string {
+function formatMoney(cents: number, currency = 'USD', locale = 'en-US'): string {
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(locale || 'en-US', {
       style: 'currency',
       currency: currency || 'USD',
       maximumFractionDigits: 0,
@@ -65,10 +66,10 @@ function formatMoney(cents: number, currency = 'USD'): string {
   }
 }
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, locale?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 function toDateTimeInput(value?: string): string {
@@ -110,6 +111,7 @@ const emptyNewLead = {
 };
 
 export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
+  const { t, locale } = useI18n();
   const [leads, setLeads] = useState<CrmLead[]>([]);
   const [pipeline, setPipeline] = useState<CrmPipelineStage[]>([]);
   const [summary, setSummary] = useState<CrmSummary>(EMPTY_SUMMARY);
@@ -379,12 +381,10 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Users className="h-6 w-6 text-slate-500" /> CRM & leads
+            <Users className="h-6 w-6 text-slate-500" /> {t('crm.title')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">
-            Partner applications become scored leads automatically. Move contacts through the
-            pipeline, log every interaction, email from your configured SMTP transport, and keep
-            follow-up reminders visible.
+            {t('crm.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start">
@@ -394,47 +394,47 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
           <button
             type="button"
             onClick={() => setNewOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <Plus className="h-3.5 w-3.5" /> New lead
+            <Plus className="h-3.5 w-3.5" /> {t('crm.newLead')}
           </button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total leads</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('crm.totalLeads')}</div>
           <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{summary.total_leads}</div>
           <div className="text-xs text-slate-500">{summary.open_leads} open</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Open pipeline</div>
-          <div className="mt-1 text-2xl font-bold tabular-nums text-blue-700">{formatMoney(summary.pipeline_value_cents)}</div>
-          <div className="text-xs text-slate-500">Value across open leads</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('crm.openPipeline')}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-blue-700">{formatMoney(summary.pipeline_value_cents, 'USD', locale)}</div>
+          <div className="text-xs text-slate-500">{t('crm.pipelineValue')}</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Won</div>
-          <div className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{formatMoney(summary.won_value_cents)}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('crm.won')}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{formatMoney(summary.won_value_cents, 'USD', locale)}</div>
           <div className="text-xs text-slate-500">{summary.won_leads} closed-won</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Follow-ups due</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('crm.followUpsDue')}</div>
           <div className={`mt-1 text-2xl font-bold tabular-nums ${summary.overdue_tasks > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
             {summary.overdue_tasks}
           </div>
-          <div className="text-xs text-slate-500">Overdue or due now</div>
+          <div className="text-xs text-slate-500">{t('crm.overdue')}</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sources</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('crm.sources')}</div>
           <div className="mt-1 truncate text-sm font-semibold capitalize text-slate-800">
             {topSource.replace(/_/g, ' ')}
           </div>
-          <div className="text-xs text-slate-500">Top acquisition source</div>
+          <div className="text-xs text-slate-500">{t('crm.topSource')}</div>
         </div>
       </div>
 
@@ -445,16 +445,18 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, email, company, or source"
+            placeholder={t('crm.searchPlaceholder')}
+            aria-label={t('common.search')}
             className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
           />
         </div>
         <select
           value={stageFilter}
           onChange={(event) => setStageFilter(event.target.value as 'all' | CrmStage)}
+          aria-label={t('crm.stage')}
           className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
         >
-          <option value="all">All stages</option>
+          <option value="all">{t('crm.allStages')}</option>
           {STAGES.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
         </select>
       </div>
@@ -472,7 +474,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     {stageLeads.length}
                   </span>
                 </div>
-                <div className="mt-0.5 text-[11px] text-slate-500">{formatMoney(value)}</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">{formatMoney(value, 'USD', locale)}</div>
                 <div className="mt-3 space-y-2">
                   {stageLeads.map((lead) => (
                     <button
@@ -492,18 +494,18 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                       </div>
                       <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                         <span className="truncate">{lead.source.replace(/_/g, ' ')}</span>
-                        <span className="font-semibold text-slate-700">{formatMoney(lead.value_cents, lead.currency)}</span>
+                        <span className="font-semibold text-slate-700">{formatMoney(lead.value_cents, lead.currency, locale)}</span>
                       </div>
                       {lead.next_follow_up_at && (
                         <div className={`mt-1 text-[10px] ${isOverdue(lead.next_follow_up_at) ? 'font-semibold text-rose-600' : 'text-slate-400'}`}>
-                          Follow up {formatDate(lead.next_follow_up_at)}
+                          {t('crm.followUp')} {formatDate(lead.next_follow_up_at, locale)}
                         </div>
                       )}
                     </button>
                   ))}
                   {stageLeads.length === 0 && (
                     <div className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-[11px] text-slate-400">
-                      No leads
+                      {t('crm.noLeads')}
                     </div>
                   )}
                 </div>
@@ -513,11 +515,11 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
         </div>
       </div>
 
-      <Modal isOpen={newOpen} onClose={() => setNewOpen(false)} title="New lead" maxWidth="max-w-2xl">
+      <Modal isOpen={newOpen} onClose={() => setNewOpen(false)} title={t('crm.newLead')} maxWidth="max-w-2xl">
         <form onSubmit={handleCreate} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Name</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.name')}</label>
               <input
                 value={newLead.name}
                 onChange={(event) => setNewLead((current) => ({ ...current, name: event.target.value }))}
@@ -526,7 +528,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Email</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.email')}</label>
               <input
                 type="email"
                 value={newLead.email}
@@ -536,7 +538,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Company</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.company')}</label>
               <input
                 value={newLead.company}
                 onChange={(event) => setNewLead((current) => ({ ...current, company: event.target.value }))}
@@ -544,7 +546,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Website</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.website')}</label>
               <input
                 type="url"
                 value={newLead.website}
@@ -554,7 +556,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Phone</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.phone')}</label>
               <input
                 value={newLead.phone}
                 onChange={(event) => setNewLead((current) => ({ ...current, phone: event.target.value }))}
@@ -562,7 +564,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Source</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.source')}</label>
               <input
                 value={newLead.source}
                 onChange={(event) => setNewLead((current) => ({ ...current, source: event.target.value }))}
@@ -571,7 +573,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Potential value (USD)</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.potentialValue')}</label>
               <input
                 type="number"
                 min={0}
@@ -582,7 +584,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Follow-up</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.followUp')}</label>
               <input
                 type="datetime-local"
                 value={newLead.next_follow_up}
@@ -591,7 +593,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Tags (comma separated)</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.tags')}</label>
               <input
                 value={newLead.tags}
                 onChange={(event) => setNewLead((current) => ({ ...current, tags: event.target.value }))}
@@ -599,7 +601,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Notes</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('crm.notes')}</label>
               <textarea
                 rows={3}
                 value={newLead.notes}
@@ -610,11 +612,11 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setNewOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              Cancel
+              {t('common.cancel')}
             </button>
             <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Create lead
+              {t('common.create')}
             </button>
           </div>
         </form>
@@ -662,17 +664,18 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                   onClick={deleteLead}
                   disabled={busy}
                   className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-600 hover:bg-rose-100 disabled:opacity-50"
-                  title="Delete lead"
+                  title={t('crm.deleteLead')}
+                  aria-label={t('crm.deleteLead')}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="rounded-xl border border-slate-200 p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Pipeline & ownership</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('crm.pipeline')}</h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Stage</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.stage')}</label>
                     <select
                       value={editStage}
                       onChange={(event) => setEditStage(event.target.value as CrmStage)}
@@ -682,18 +685,18 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Owner</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.owner')}</label>
                     <select
                       value={editOwner}
                       onChange={(event) => setEditOwner(event.target.value)}
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                     >
-                      <option value="">Unassigned</option>
+                      <option value="">{t('crm.unassigned')}</option>
                       {ownerOptions.map((owner) => <option key={owner.id} value={owner.id}>{owner.email}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Value (USD)</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.potentialValue')}</label>
                     <input
                       type="number"
                       min={0}
@@ -704,7 +707,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Next follow-up</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.nextFollowUp')}</label>
                     <input
                       type="datetime-local"
                       value={editFollowUp}
@@ -713,7 +716,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Tags</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.tags')}</label>
                     <input
                       value={editTags}
                       onChange={(event) => setEditTags(event.target.value)}
@@ -721,7 +724,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">Notes</label>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-600">{t('crm.notes')}</label>
                     <textarea
                       rows={3}
                       value={editNotes}
@@ -738,14 +741,14 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
                   >
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                    Save lead
+                    {t('common.saveChanges')}
                   </button>
                 </div>
               </div>
 
               <div className="rounded-xl border border-slate-200 p-4">
                 <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <MessageSquare className="h-3.5 w-3.5" /> Interaction history
+                  <MessageSquare className="h-3.5 w-3.5" /> {t('crm.interactions')}
                 </h3>
                 <div className="mt-3 space-y-3">
                   {activities.map((activity) => (
@@ -754,7 +757,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                         <div className="text-xs font-semibold text-slate-800">
                           {activity.subject || activity.type.replace(/_/g, ' ')}
                         </div>
-                        <span className="text-[10px] text-slate-400">{formatDate(activity.occurred_at)}</span>
+                        <span className="text-[10px] text-slate-400">{formatDate(activity.occurred_at, locale)}</span>
                       </div>
                       {activity.body && <p className="mt-1 whitespace-pre-wrap text-[11px] leading-5 text-slate-600">{activity.body}</p>}
                       <div className="mt-1 text-[10px] text-slate-400">
@@ -762,7 +765,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                       </div>
                     </div>
                   ))}
-                  {activities.length === 0 && <p className="text-sm text-slate-500">No interactions logged yet.</p>}
+                  {activities.length === 0 && <p className="text-sm text-slate-500">{t('crm.noInteractions')}</p>}
                 </div>
                 <div className="mt-4 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
                   <select
@@ -770,21 +773,21 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     onChange={(event) => setActivityType(event.target.value as 'note' | 'call' | 'meeting')}
                     className="rounded-lg border border-slate-200 px-2 py-2 text-xs focus:border-blue-500 focus:outline-none"
                   >
-                    <option value="note">Note</option>
-                    <option value="call">Call</option>
-                    <option value="meeting">Meeting</option>
+                    <option value="note">{t('crm.note')}</option>
+                    <option value="call">{t('crm.call')}</option>
+                    <option value="meeting">{t('crm.meeting')}</option>
                   </select>
                   <input
                     value={activitySubject}
                     onChange={(event) => setActivitySubject(event.target.value)}
-                    placeholder="Subject"
+                    placeholder={t('crm.subject')}
                     className="rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
                   />
                   <textarea
                     rows={2}
                     value={activityBody}
                     onChange={(event) => setActivityBody(event.target.value)}
-                    placeholder="What happened?"
+                    placeholder={t('crm.whatHappened')}
                     className="rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none sm:col-span-2"
                   />
                   <div className="sm:col-span-2 flex justify-end">
@@ -794,7 +797,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                       disabled={busy || (!activitySubject.trim() && !activityBody.trim())}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     >
-                      <Plus className="h-3.5 w-3.5" /> Log interaction
+                      <Plus className="h-3.5 w-3.5" /> {t('crm.logInteraction')}
                     </button>
                   </div>
                 </div>
@@ -804,7 +807,7 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 p-4">
                 <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <CalendarClock className="h-3.5 w-3.5" /> Follow-up reminders
+                  <CalendarClock className="h-3.5 w-3.5" /> {t('crm.reminders')}
                 </h3>
                 <div className="mt-3 space-y-2">
                   {tasks.map((task) => (
@@ -823,19 +826,19 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                             {task.title}
                           </div>
                           <div className={`text-[10px] ${isOverdue(task.due_at) && task.status === 'open' ? 'font-semibold text-rose-600' : 'text-slate-400'}`}>
-                            {formatDate(task.due_at)}
+                            {formatDate(task.due_at, locale)}
                           </div>
                         </div>
                       </div>
                     </div>
                   ))}
-                  {tasks.length === 0 && <p className="text-xs text-slate-500">No reminders.</p>}
+                  {tasks.length === 0 && <p className="text-xs text-slate-500">{t('crm.noReminders')}</p>}
                 </div>
                 <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
                   <input
                     value={taskTitle}
                     onChange={(event) => setTaskTitle(event.target.value)}
-                    placeholder="Follow-up title"
+                    placeholder={t('crm.reminderTitle')}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
                   />
                   <input
@@ -850,20 +853,20 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     disabled={busy || !taskTitle.trim() || !taskDue}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
-                    Add reminder
+                    {t('crm.addReminder')}
                   </button>
                 </div>
               </div>
 
               <div className="rounded-xl border border-slate-200 p-4">
                 <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <Send className="h-3.5 w-3.5" /> Email lead
+                  <Send className="h-3.5 w-3.5" /> {t('crm.emailLead')}
                 </h3>
                 <div className="mt-3 space-y-2">
                   <input
                     value={emailSubject}
                     onChange={(event) => setEmailSubject(event.target.value)}
-                    placeholder="Subject"
+                    placeholder={t('crm.subject')}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
                   />
                   <textarea
@@ -883,23 +886,23 @@ export const CrmView: React.FC<CrmViewProps> = ({ onNotify }) => {
                     Send via SMTP
                   </button>
                   <p className="text-[10px] leading-4 text-slate-400">
-                    Uses the administrator SMTP settings. The email is logged in the interaction history.
+                    {t('crm.emailNotice')}
                   </p>
                 </div>
               </div>
 
               <div className="rounded-xl bg-slate-50 p-3 text-[11px] text-slate-500">
                 <div className="flex items-center justify-between">
-                  <span>Created</span>
-                  <span>{formatDate(selected.created_at)}</span>
+                  <span>{t('crm.created')}</span>
+                  <span>{formatDate(selected.created_at, locale)}</span>
                 </div>
                 <div className="mt-1 flex items-center justify-between">
-                  <span>Last contact</span>
-                  <span>{formatDate(selected.last_contact_at)}</span>
+                  <span>{t('crm.lastContact')}</span>
+                  <span>{formatDate(selected.last_contact_at, locale)}</span>
                 </div>
                 <div className="mt-1 flex items-center justify-between">
-                  <span>Converted</span>
-                  <span>{formatDate(selected.converted_at)}</span>
+                  <span>{t('crm.converted')}</span>
+                  <span>{formatDate(selected.converted_at, locale)}</span>
                 </div>
               </div>
             </div>

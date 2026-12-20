@@ -34,32 +34,33 @@ import {
   formatDate,
   formatError,
   levelLabel,
-  roleLabel,
   slugify,
   useAuth,
   useRemote,
 } from '../state';
 import { AuthorCourse, LearningTopic } from '../types';
 import { SignInPanel } from './learner';
+import { useI18n } from '../../i18n';
 
 export const StaffGuard: React.FC<{
   children: ReactNode;
   next: string;
   adminOnly?: boolean;
 }> = ({ children, next, adminOnly = false }) => {
+  const { t } = useI18n();
   const { user, authReady } = useAuth();
   if (!authReady) {
-    return <Container><LoadingState label="Checking your account" /></Container>;
+    return <Container><LoadingState label={t('learning.author.checkingAccount')} /></Container>;
   }
-  if (!user) return <SignInPanel next={next} title="Sign in to the author studio" />;
+  if (!user) return <SignInPanel next={next} title={t('learning.author.signInStudio')} />;
   if (!canAuthor(user)) {
     return (
       <Container>
         <AccessDenied
-          title="Author access required"
-          message="The author studio is for instructors, editors, and administrators. Your learning account can still take courses and track progress."
+          title={t('learning.author.authorAccessRequired')}
+          message={t('learning.author.authorAccessBody')}
         >
-          <Link to="/courses" className="lc-button lc-button-primary">Browse courses</Link>
+          <Link to="/courses" className="lc-button lc-button-primary">{t('learning.legal.browseCourses')}</Link>
         </AccessDenied>
       </Container>
     );
@@ -68,8 +69,8 @@ export const StaffGuard: React.FC<{
     return (
       <Container>
         <AccessDenied
-          title="Administrator access required"
-          message="This area is limited to platform administrators. Editors can review and publish courses from the author studio."
+          title={t('learning.author.adminAccessRequired')}
+          message={t('learning.author.adminAccessBody')}
         >
           <Link to="/author" className="lc-button lc-button-primary">Back to author studio</Link>
         </AccessDenied>
@@ -80,8 +81,9 @@ export const StaffGuard: React.FC<{
 };
 
 export const AuthorCoursesPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Author studio',
+    title: t('learning.author.studio'),
     description: 'Create, review, and publish AdControl Learning courses.',
     noindex: true,
   });
@@ -93,6 +95,7 @@ export const AuthorCoursesPage: React.FC = () => {
 };
 
 const AuthorCoursesContent: React.FC = () => {
+  const { t, tStatus } = useI18n();
   const { user } = useAuth();
   const [statusFilter, setStatusFilter] = useState('all');
   const [query, setQuery] = useState('');
@@ -124,8 +127,8 @@ const AuthorCoursesContent: React.FC = () => {
     <Container>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="lc-eyebrow">Author studio</div>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your courses</h1>
+          <div className="lc-eyebrow">{t('learning.author.studio')}</div>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t('learning.author.yourCourses')}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             Draft, review, and publish structured courses. Every publication creates a version snapshot;
             published courses return to draft before editing.
@@ -135,28 +138,28 @@ const AuthorCoursesContent: React.FC = () => {
           {user?.role === 'admin' && (
             <>
               <Link to="/author/team" className="lc-button lc-button-secondary">
-                <Users className="h-4 w-4" aria-hidden="true" /> Team
+                <Users className="h-4 w-4" aria-hidden="true" /> {t('learning.author.team')}
               </Link>
               <Link to="/author/analytics" className="lc-button lc-button-secondary">
-                <BarChart3 className="h-4 w-4" aria-hidden="true" /> Analytics
+                <BarChart3 className="h-4 w-4" aria-hidden="true" /> {t('learning.author.analytics')}
               </Link>
             </>
           )}
           <Link to="/author/courses/new" className="lc-button lc-button-primary">
-            <Plus className="h-4 w-4" aria-hidden="true" /> New course
+            <Plus className="h-4 w-4" aria-hidden="true" /> {t('learning.author.newCourse')}
           </Link>
         </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <MetricTile label="Drafts" value={counts.draft} detail="Work in progress or returned for changes." icon={<NotebookPen className="h-5 w-5" />} />
-        <MetricTile label="In review" value={counts.in_review} detail="Waiting for an editor decision." icon={<ShieldCheck className="h-5 w-5" />} />
-        <MetricTile label="Published" value={counts.published} detail="Live in the public catalog." icon={<BookOpen className="h-5 w-5" />} />
+        <MetricTile label={t('learning.author.drafts')} value={counts.draft} detail="Work in progress or returned for changes." icon={<NotebookPen className="h-5 w-5" />} />
+        <MetricTile label={tStatus('in_review')} value={counts.in_review} detail="Waiting for an editor decision." icon={<ShieldCheck className="h-5 w-5" />} />
+        <MetricTile label={tStatus('published')} value={counts.published} detail="Live in the public catalog." icon={<BookOpen className="h-5 w-5" />} />
       </div>
 
       <div className="mt-8 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <label htmlFor="author-course-search" className="lc-label">Search your courses</label>
+          <label htmlFor="author-course-search" className="lc-label">{t('learning.author.searchCourses')}</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input
@@ -165,24 +168,24 @@ const AuthorCoursesContent: React.FC = () => {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="lc-input pl-9"
-              placeholder="Title or slug"
+              placeholder={t('learning.author.titleOrSlug')}
             />
           </div>
         </div>
         <div className="sm:w-52">
-          <label htmlFor="author-status-filter" className="lc-label">Status</label>
+          <label htmlFor="author-status-filter" className="lc-label">{t('common.status')}</label>
           <select
             id="author-status-filter"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             className="lc-input"
           >
-            <option value="all">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="in_review">In review</option>
-            <option value="approved">Approved</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('learning.author.allStatuses')}</option>
+            <option value="draft">{tStatus('draft')}</option>
+            <option value="in_review">{tStatus('in_review')}</option>
+            <option value="approved">{tStatus('approved')}</option>
+            <option value="published">{tStatus('published')}</option>
+            <option value="archived">{tStatus('archived')}</option>
           </select>
         </div>
       </div>
@@ -191,18 +194,18 @@ const AuthorCoursesContent: React.FC = () => {
         {studio.error ? (
           <ErrorState message={formatError(studio.error)} onRetry={studio.reload} />
         ) : studio.loading ? (
-          <LoadingState label="Loading your courses" />
+          <LoadingState label={t('learning.author.loadingCourses')} />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<NotebookPen className="h-6 w-6" aria-hidden="true" />}
-            title={courses.length === 0 ? 'No courses yet' : 'No courses match those filters'}
+            title={courses.length === 0 ? t('learning.author.emptyTitle') : 'No courses match those filters'}
           >
             {courses.length === 0 ? (
-              <p>Start with one focused course. You can add modules, lessons, resources, and a knowledge check before submitting it for review.</p>
+              <p>{t('learning.author.emptyBody')}</p>
             ) : (
-              <p>Clear the filters to see every course you can manage.</p>
+              <p>{t('learning.author.filterHint')}</p>
             )}
-            <Link to="/author/courses/new" className="lc-button lc-button-primary mt-4">Create a course</Link>
+            <Link to="/author/courses/new" className="lc-button lc-button-primary mt-4">{t('learning.author.createCourse')}</Link>
           </EmptyState>
         ) : (
           <div className="space-y-3">
@@ -221,6 +224,7 @@ const AuthorCourseRow: React.FC<{ course: AuthorCourse; topics: LearningTopic[] 
   course,
   topics,
 }) => {
+  const { t } = useI18n();
   const topic = topics.find((item) => item.id === course.topic_id);
   return (
     <article className="lc-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -228,7 +232,7 @@ const AuthorCourseRow: React.FC<{ course: AuthorCourse; topics: LearningTopic[] 
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={course.status} />
           <span className="text-xs font-medium text-slate-500">
-            {topic?.title || course.topic_title || 'Topic'}
+            {topic?.title || course.topic_title || t('learning.catalog.topic')}
           </span>
           {course.version > 0 && (
             <span className="text-xs text-slate-500">v{course.version}</span>
@@ -258,8 +262,9 @@ const AuthorCourseRow: React.FC<{ course: AuthorCourse; topics: LearningTopic[] 
 };
 
 export const NewCoursePage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Create a course',
+    title: t('learning.author.createCourse'),
     description: 'Create a new AdControl Learning course draft.',
     noindex: true,
   });
@@ -271,6 +276,7 @@ export const NewCoursePage: React.FC = () => {
 };
 
 const NewCourseContent: React.FC = () => {
+  const { t } = useI18n();
   const { navigate } = useRouter();
   const topics = useRemote(() => learningApi.authorTopics(), []);
   const [title, setTitle] = useState('');
@@ -320,14 +326,13 @@ const NewCourseContent: React.FC = () => {
   return (
     <Container>
       <div className="mb-6">
-        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← Author studio</Link>
+        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← {t('learning.author.studio')}</Link>
       </div>
       <div className="mx-auto max-w-3xl">
-        <div className="lc-eyebrow">New draft</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Create a course</h1>
+        <div className="lc-eyebrow">{t('learning.author.newDraft')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.author.createCourse')}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Start with the promise of the course. You can add the curriculum after the draft is created.
-          Courses are saved as drafts and are not public until reviewed and published.
+          {t('learning.author.draftHint')}
         </p>
 
         {topics.error ? <div className="mt-6"><ErrorState message={formatError(topics.error)} onRetry={topics.reload} /></div> : null}
@@ -335,7 +340,7 @@ const NewCourseContent: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="lc-card mt-6 space-y-6 p-6 sm:p-8">
           <div>
-            <label htmlFor="new-course-title" className="lc-label">Course title</label>
+            <label htmlFor="new-course-title" className="lc-label">{t('learning.author.courseTitle')}</label>
             <input
               id="new-course-title"
               value={title}
@@ -346,11 +351,11 @@ const NewCourseContent: React.FC = () => {
               className="lc-input"
               placeholder="e.g. Paid search fundamentals"
             />
-            <FieldHint>A clear promise in plain language. Avoid channel jargon in the title.</FieldHint>
+            <FieldHint>{t('learning.author.titleHint')}</FieldHint>
           </div>
 
           <div>
-            <label htmlFor="new-course-slug" className="lc-label">URL slug</label>
+            <label htmlFor="new-course-slug" className="lc-label">{t('learning.author.slug')}</label>
             <div className="flex items-center rounded-lg border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-teal-700/20">
               <span className="pl-3 text-sm text-slate-400">/courses/</span>
               <input
@@ -373,7 +378,7 @@ const NewCourseContent: React.FC = () => {
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="new-course-topic" className="lc-label">Topic</label>
+              <label htmlFor="new-course-topic" className="lc-label">{t('learning.author.topic')}</label>
               <select
                 id="new-course-topic"
                 value={topicId}
@@ -381,24 +386,24 @@ const NewCourseContent: React.FC = () => {
                 required
                 className="lc-input"
               >
-                <option value="">Choose a topic</option>
+                <option value="">{t('learning.author.chooseTopic')}</option>
                 {(topics.data?.topics || []).map((topic) => (
                   <option key={topic.id} value={topic.id}>{topic.title}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="new-course-level" className="lc-label">Level</label>
+              <label htmlFor="new-course-level" className="lc-label">{t('learning.author.level')}</label>
               <select id="new-course-level" value={level} onChange={(event) => setLevel(event.target.value)} className="lc-input">
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
+                <option value="beginner">{t('learning.author.beginner')}</option>
+                <option value="intermediate">{t('learning.author.intermediate')}</option>
+                <option value="advanced">{t('learning.author.advanced')}</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label htmlFor="new-course-duration" className="lc-label">Estimated duration (minutes)</label>
+            <label htmlFor="new-course-duration" className="lc-label">{t('learning.author.duration')}</label>
             <input
               id="new-course-duration"
               type="number"
@@ -411,7 +416,7 @@ const NewCourseContent: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="new-course-summary" className="lc-label">Short summary</label>
+            <label htmlFor="new-course-summary" className="lc-label">{t('learning.author.summary')}</label>
             <textarea
               id="new-course-summary"
               rows={3}
@@ -423,19 +428,19 @@ const NewCourseContent: React.FC = () => {
               className="lc-input"
               placeholder="Who this is for, what they will be able to do, and why it matters."
             />
-            <FieldHint>Used on catalog cards and search results. 10–500 characters.</FieldHint>
+            <FieldHint>{t('learning.author.summaryHint')}</FieldHint>
           </div>
 
           <div>
             <div className="flex items-center justify-between gap-3">
-              <label htmlFor="new-course-description" className="lc-label mb-0">Course description</label>
+              <label htmlFor="new-course-description" className="lc-label mb-0">{t('learning.author.courseDescription')}</label>
               <button type="button" onClick={() => setPreview((value) => !value)} className="text-xs font-semibold text-teal-800 hover:text-teal-950">
                 {preview ? 'Edit Markdown' : 'Preview'}
               </button>
             </div>
             {preview ? (
               <div className="mt-2 rounded-lg border border-slate-200 bg-white p-4">
-                <Markdown source={description} emptyMessage="Nothing to preview yet." />
+                <Markdown source={description} emptyMessage={t('learning.author.nothingPreview')} />
               </div>
             ) : (
               <textarea
@@ -449,12 +454,12 @@ const NewCourseContent: React.FC = () => {
               />
             )}
             <FieldHint>
-              Markdown only. Raw HTML, scripts, iframes, and unsafe URLs are rejected by the server.
+              {t('learning.author.markdownOnly')}
             </FieldHint>
           </div>
 
           <div>
-            <label htmlFor="new-course-outcomes" className="lc-label">Learning outcomes</label>
+            <label htmlFor="new-course-outcomes" className="lc-label">{t('learning.author.outcomes')}</label>
             <textarea
               id="new-course-outcomes"
               rows={5}
@@ -463,14 +468,14 @@ const NewCourseContent: React.FC = () => {
               className="lc-input"
               placeholder={'Read a search performance report\nSet a defensible campaign budget'}
             />
-            <FieldHint>One outcome per line, up to 20. Plain text shown on the course page.</FieldHint>
+            <FieldHint>{t('learning.author.outcomesHint')}</FieldHint>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
             <button type="submit" disabled={submitting || !topicId} className="lc-button lc-button-primary">
               {submitting ? 'Creating draft…' : 'Create draft'}
             </button>
-            <Link to="/author" className="lc-button lc-button-secondary">Cancel</Link>
+            <Link to="/author" className="lc-button lc-button-secondary">{t('common.cancel')}</Link>
           </div>
         </form>
       </div>
@@ -479,8 +484,9 @@ const NewCourseContent: React.FC = () => {
 };
 
 export const TeamPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Learning team',
+    title: t('learning.author.learningTeam'),
     description: 'Manage learning staff accounts.',
     noindex: true,
   });
@@ -492,6 +498,7 @@ export const TeamPage: React.FC = () => {
 };
 
 const TeamContent: React.FC = () => {
+  const { t, tRole } = useI18n();
   const users = useRemote(() => learningApi.adminUsers(), []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -529,28 +536,27 @@ const TeamContent: React.FC = () => {
   return (
     <Container>
       <div className="mb-6">
-        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← Author studio</Link>
+        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← {t('learning.author.studio')}</Link>
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="lc-eyebrow">Administration</div>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Learning team</h1>
+          <div className="lc-eyebrow">{t('learning.author.administration')}</div>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.author.learningTeam')}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Instructors author their own courses. Editors review and publish any course. Learners only see
-            published content. Accounts cannot choose their own role during registration.
+            {t('learning.author.teamNote')}
           </p>
         </div>
         <Link to="/author/analytics" className="lc-button lc-button-secondary">
-          <BarChart3 className="h-4 w-4" aria-hidden="true" /> Aggregate analytics
+          <BarChart3 className="h-4 w-4" aria-hidden="true" /> {t('learning.author.aggregateAnalytics')}
         </Link>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="team-list">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="team-list" className="text-xl font-bold text-slate-950">Learning accounts</h2>
+            <h2 id="team-list" className="text-xl font-bold text-slate-950">{t('learning.author.learningAccounts')}</h2>
             <div className="w-full sm:w-64">
-              <label htmlFor="team-search" className="sr-only">Search accounts</label>
+              <label htmlFor="team-search" className="sr-only">{t('learning.author.searchAccounts')}</label>
               <input
                 id="team-search"
                 type="search"
@@ -565,9 +571,9 @@ const TeamContent: React.FC = () => {
             {users.error ? (
               <ErrorState message={formatError(users.error)} onRetry={users.reload} />
             ) : users.loading ? (
-              <LoadingState label="Loading accounts" />
+              <LoadingState label={t('learning.author.loadingAccounts')} />
             ) : filtered.length === 0 ? (
-              <EmptyState icon={<Users className="h-6 w-6" aria-hidden="true" />} title="No accounts match">
+              <EmptyState icon={<Users className="h-6 w-6" aria-hidden="true" />} title={t('learning.author.noAccounts')}>
                 <p>Try a different search term.</p>
               </EmptyState>
             ) : (
@@ -576,16 +582,16 @@ const TeamContent: React.FC = () => {
                   <caption className="sr-only">Learning accounts with role and creation date</caption>
                   <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
-                      <th scope="col" className="px-4 py-3 font-semibold">Email</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Role</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Created</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">{t('learning.author.email')}</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">{t('learning.author.role')}</th>
+                      <th scope="col" className="px-4 py-3 font-semibold">{t('learning.author.created')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filtered.map((user) => (
                       <tr key={user.id}>
                         <td className="px-4 py-3 font-medium text-slate-900">{user.email}</td>
-                        <td className="px-4 py-3 text-slate-600">{roleLabel(user.role)}</td>
+                        <td className="px-4 py-3 text-slate-600">{tRole(user.role)}</td>
                         <td className="px-4 py-3 text-slate-500">{formatDate(user.created_at)}</td>
                       </tr>
                     ))}
@@ -598,7 +604,7 @@ const TeamContent: React.FC = () => {
 
         <aside>
           <div className="lc-card p-6">
-            <h2 className="font-bold text-slate-950">Add a staff account</h2>
+            <h2 className="font-bold text-slate-950">{t('learning.author.addStaff')}</h2>
             <p className="mt-1 text-xs leading-5 text-slate-500">
               New staff receive a one-time password you set here. They can sign in immediately.
             </p>
@@ -606,19 +612,19 @@ const TeamContent: React.FC = () => {
             {notice && <div className="mt-4"><NoticeBanner tone="success" onDismiss={() => setNotice(null)}>{notice}</NoticeBanner></div>}
             <form onSubmit={handleCreate} className="mt-4 space-y-4">
               <div>
-                <label htmlFor="staff-email" className="lc-label">Email</label>
+                <label htmlFor="staff-email" className="lc-label">{t('learning.author.email')}</label>
                 <input id="staff-email" type="email" required autoComplete="off" value={email} onChange={(event) => setEmail(event.target.value)} className="lc-input" />
               </div>
               <div>
-                <label htmlFor="staff-password" className="lc-label">Temporary password</label>
+                <label htmlFor="staff-password" className="lc-label">{t('learning.author.tempPassword')}</label>
                 <input id="staff-password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="lc-input" />
                 <FieldHint>At least 12 characters. Share it securely; it is never shown again.</FieldHint>
               </div>
               <div>
-                <label htmlFor="staff-role" className="lc-label">Role</label>
+                <label htmlFor="staff-role" className="lc-label">{t('learning.author.role')}</label>
                 <select id="staff-role" value={role} onChange={(event) => setRole(event.target.value)} className="lc-input">
-                  <option value="instructor">Instructor — author own courses</option>
-                  <option value="editor">Editor — review and publish any course</option>
+                  <option value="instructor">{t('learning.author.instructorRole')}</option>
+                  <option value="editor">{t('learning.author.editorRole')}</option>
                 </select>
               </div>
               <button type="submit" disabled={submitting} className="lc-button lc-button-primary w-full">
@@ -633,8 +639,9 @@ const TeamContent: React.FC = () => {
 };
 
 export const AdminAnalyticsPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Learning analytics',
+    title: t('learning.author.learningAnalytics'),
     description: 'Aggregate AdControl Learning enrollment, completion, and quiz metrics.',
     noindex: true,
   });
@@ -646,6 +653,7 @@ export const AdminAnalyticsPage: React.FC = () => {
 };
 
 const AdminAnalyticsContent: React.FC = () => {
+  const { t } = useI18n();
   const analytics = useRemote(() => learningApi.adminAnalytics(), []);
   const data = analytics.data;
   const totalUsers = data?.users_by_role
@@ -655,46 +663,46 @@ const AdminAnalyticsContent: React.FC = () => {
   return (
     <Container>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← Author studio</Link>
-        <Link to="/author/team" className="lc-button lc-button-secondary">Manage team</Link>
+        <Link to="/author" className="text-sm font-medium text-slate-600 hover:text-teal-900">← {t('learning.author.studio')}</Link>
+        <Link to="/author/team" className="lc-button lc-button-secondary">{t('learning.author.manageTeam')}</Link>
       </div>
       <SectionHeading
-        eyebrow="Administration"
-        title="Learning analytics"
-        description="Aggregate enrollment, completion, and quiz activity. Named learner activity is deliberately not exposed."
+        eyebrow={t('learning.author.administration')}
+        title={t('learning.author.learningAnalytics')}
+        description={t('learning.author.analyticsNote')}
       />
       {analytics.error ? (
         <ErrorState message={formatError(analytics.error)} onRetry={analytics.reload} />
       ) : analytics.loading || !data ? (
-        <LoadingState label="Loading aggregate analytics" />
+        <LoadingState label={t('learning.author.loadingAnalytics')} />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricTile label="Learners" value={data.users_by_role?.learners || 0} detail={`${totalUsers} learning and staff accounts`} icon={<GraduationCap className="h-5 w-5" />} />
-            <MetricTile label="Enrollments" value={data.totals?.enrollments || 0} detail="All time, all courses" icon={<BookOpen className="h-5 w-5" />} />
-            <MetricTile label="Completions" value={data.totals?.completions || 0} detail="Courses fully completed" icon={<CheckCircle2 className="h-5 w-5" />} />
-            <MetricTile label="Quiz attempts" value={data.totals?.quiz_attempts || 0} detail="Graded submissions" icon={<FileText className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.learners')} value={data.users_by_role?.learners || 0} detail={`${totalUsers} learning and staff accounts`} icon={<GraduationCap className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.enrollments')} value={data.totals?.enrollments || 0} detail="All time, all courses" icon={<BookOpen className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.completions')} value={data.totals?.completions || 0} detail="Courses fully completed" icon={<CheckCircle2 className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.quizAttempts')} value={data.totals?.quiz_attempts || 0} detail="Graded submissions" icon={<FileText className="h-5 w-5" />} />
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <MetricTile label="Instructors" value={data.users_by_role?.instructors || 0} detail="Can author their own courses" icon={<NotebookPen className="h-5 w-5" />} />
-            <MetricTile label="Editors" value={data.users_by_role?.editors || 0} detail="Can review and publish any course" icon={<ShieldCheck className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.instructors')} value={data.users_by_role?.instructors || 0} detail="Can author their own courses" icon={<NotebookPen className="h-5 w-5" />} />
+            <MetricTile label={t('learning.author.editors')} value={data.users_by_role?.editors || 0} detail="Can review and publish any course" icon={<ShieldCheck className="h-5 w-5" />} />
           </div>
 
           <section className="mt-10" aria-labelledby="course-metrics">
-            <h2 id="course-metrics" className="text-xl font-bold tracking-tight text-slate-950">Course performance</h2>
+            <h2 id="course-metrics" className="text-xl font-bold tracking-tight text-slate-950">{t('learning.author.coursePerformance')}</h2>
             <p className="mt-1 text-sm text-slate-600">{data.note}</p>
             <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table className="min-w-full text-left text-sm">
-                <caption className="sr-only">Aggregate course enrollment, completion, and quiz metrics</caption>
+                <caption className="sr-only">{t('learning.author.performanceSubtitle')}</caption>
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Course</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Enrollments</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Completions</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Average progress</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Quiz avg</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t('learning.author.course')}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t('common.status')}</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">{t('learning.author.enrollments')}</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">{t('learning.author.completions')}</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">{t('learning.author.avgProgress')}</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold">{t('learning.author.quizAvg')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -719,7 +727,7 @@ const AdminAnalyticsContent: React.FC = () => {
               </table>
             </div>
             {data.courses.length === 0 && (
-              <p className="mt-4 text-sm text-slate-500">No courses exist yet.</p>
+              <p className="mt-4 text-sm text-slate-500">{t('learning.author.noCourses')}</p>
             )}
           </section>
         </>

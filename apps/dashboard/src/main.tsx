@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { I18nProvider, translate } from './i18n';
 import './index.css';
 
 // Kept in sync with Sidebar NAV_ITEMS. This small list avoids loading the whole
@@ -45,19 +46,21 @@ const Root = isDashboardLocation() ? App : LearningApp;
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <Suspense
-      fallback={
-        <div
-          role="status"
-          className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center p-6"
-        >
-          <span className="text-sm font-medium">Loading AdControl…</span>
-        </div>
-      }
-    >
-      <ErrorBoundary fallbackTitle="Application Error">
-        <Root />
-      </ErrorBoundary>
-    </Suspense>
+    <I18nProvider>
+      <Suspense
+        fallback={
+          <div
+            role="status"
+            className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center p-6"
+          >
+            <span className="text-sm font-medium">{translate('common.loading')}</span>
+          </div>
+        }
+      >
+        <ErrorBoundary fallbackTitle={translate('common.error')}>
+          <Root />
+        </ErrorBoundary>
+      </Suspense>
+    </I18nProvider>
   </React.StrictMode>,
 );

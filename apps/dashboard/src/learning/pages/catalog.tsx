@@ -13,6 +13,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { learningApi } from '../api';
 import {
   Breadcrumbs,
@@ -39,10 +40,10 @@ const isReviewOverdue = (value?: string): boolean => {
 };
 
 export const HomePage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'AdControl — 100% Free Ad Delivery & Marketing Learning Platform',
-    description:
-      'A completely free marketing and ad management platform. Centralized ad serving, courses on SEO, GEO, analytics, paid search, and content with zero fees, subscriptions, or billing.',
+    title: t('learning.home.seoTitle'),
+    description: t('learning.home.seoDescription'),
     path: '/',
   });
 
@@ -71,40 +72,39 @@ export const HomePage: React.FC = () => {
           <div>
             <div className="lc-eyebrow flex items-center gap-2">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              100% Free &amp; Open Platform
+              {t('learning.home.freePlatform')}
             </div>
             <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-slate-950 sm:text-5xl lg:text-6xl">
-              Marketing skills &amp; ad control — completely free.
+              {t('learning.home.heroTitle')}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-              AdControl is 100% free with no subscriptions, no billing tiers, and no credit card required.
-              Learn practical marketing craft and manage self-hosted ad delivery across your websites at zero cost.
+              {t('learning.home.heroBody')}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/courses" className="lc-button lc-button-primary px-5 py-3">
-                Browse free courses
+                {t('learning.home.browseCourses')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link to="/learning-paths" className="lc-button lc-button-secondary px-5 py-3">
-                Follow a learning path
+                {t('learning.home.followPath')}
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
               <span className="inline-flex items-center gap-2 font-medium text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                100% Free forever
+                {t('learning.home.freeForever')}
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-slate-700">
                 <CheckCircle2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                No credit card or billing
+                {t('learning.home.noCard')}
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-slate-700">
                 <CheckCircle2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                Zero paywalls
+                {t('learning.home.noPaywalls')}
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-slate-700">
                 <CheckCircle2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                Self-paced learning
+                {t('learning.home.selfPaced')}
               </span>
             </div>
           </div>
@@ -113,41 +113,41 @@ export const HomePage: React.FC = () => {
             <div className="border-b border-slate-100 bg-gradient-to-br from-teal-900 via-teal-950 to-slate-950 p-6 text-white sm:p-8">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Start here
+                {t('learning.home.startHere')}
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight">
-                {firstPath ? firstPath.title : 'Build a marketing foundation'}
+                {firstPath ? firstPath.title : t('learning.home.buildFoundation')}
               </h2>
               <p className="mt-2 text-sm leading-6 text-teal-100">
                 {firstPath
                   ? firstPath.description
-                  : 'A guided sequence of courses that takes you from the fundamentals to measurement you can trust.'}
+                  : t('learning.home.foundationBody')}
               </p>
               {firstPath && (
                 <Link
                   to={`/learning-paths/${firstPath.slug}`}
                   className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-teal-400 underline-offset-4 hover:text-teal-100"
                 >
-                  View path
+                  {t('learning.home.viewPath')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               )}
             </div>
             <dl className="grid grid-cols-3 divide-x divide-slate-100 bg-white">
               <div className="px-4 py-5 text-center sm:px-5">
-                <dt className="text-xs font-medium text-slate-500">Courses</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.home.courses')}</dt>
                 <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-950">
                   {home.data ? courses.length : '—'}
                 </dd>
               </div>
               <div className="px-4 py-5 text-center sm:px-5">
-                <dt className="text-xs font-medium text-slate-500">Topics</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.home.topics')}</dt>
                 <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-950">
                   {home.data ? topics.length : '—'}
                 </dd>
               </div>
               <div className="px-4 py-5 text-center sm:px-5">
-                <dt className="text-xs font-medium text-slate-500">Paths</dt>
+                <dt className="text-xs font-medium text-slate-500">{t('learning.home.paths')}</dt>
                 <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-950">
                   {home.data ? paths.length : '—'}
                 </dd>
@@ -161,24 +161,24 @@ export const HomePage: React.FC = () => {
         {home.error ? (
           <ErrorState message={formatError(home.error)} onRetry={home.reload} />
         ) : home.loading ? (
-          <LoadingState label="Loading the catalog" />
+          <LoadingState label={t('learning.catalog.loadingCatalog')} />
         ) : (
           <>
             <section aria-labelledby="featured-courses">
               <SectionHeading
-                eyebrow="Catalog"
-                title="Courses to start with"
-                description="Each course is a focused sequence of short lessons, with practical exercises and a knowledge check."
+                eyebrow={t('learning.home.catalogEyebrow')}
+                title={t('learning.home.startCourses')}
+                description={t('learning.home.startCoursesBody')}
                 action={
                   <Link to="/courses" className="lc-button lc-button-secondary">
-                    All courses <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    {t('learning.home.allCourses')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 }
               />
-              <h2 id="featured-courses" className="sr-only">Featured courses</h2>
+              <h2 id="featured-courses" className="sr-only">{t('learning.home.featuredCourses')}</h2>
               {courses.length === 0 ? (
-                <EmptyState title="The launch catalog is being prepared">
-                  Courses will appear here as soon as they are published.
+                <EmptyState title={t('learning.home.catalogPreparing')}>
+                  {t('learning.home.catalogPreparingBody')}
                 </EmptyState>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -191,11 +191,11 @@ export const HomePage: React.FC = () => {
 
             <section className="mt-16" aria-labelledby="topic-map">
               <SectionHeading
-                eyebrow="Explore"
-                title="Find your next topic"
-                description="From first principles to channel-specific craft. Pick the area you need right now."
+                eyebrow={t('learning.home.exploreEyebrow')}
+                title={t('learning.home.nextTopic')}
+                description={t('learning.home.nextTopicBody')}
               />
-              <h2 id="topic-map" className="sr-only">Topics</h2>
+              <h2 id="topic-map" className="sr-only">{t('learning.home.topics')}</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {topics.map((topic) => (
                   <Link
@@ -220,13 +220,13 @@ export const HomePage: React.FC = () => {
               <div className="max-w-3xl">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                  Always 100% Free
+                  {t('learning.home.alwaysFree')}
                 </span>
                 <h2 id="free-platform-heading" className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                  Zero billing. Zero paywalls. Free for everyone.
+                  {t('learning.home.zeroBilling')}
                 </h2>
                 <p className="mt-3 text-base leading-7 text-slate-600">
-                  AdControl operates with no billing systems, no tiered subscriptions, and no hidden upgrade fees. All educational materials, advertising management tools, and reporting dashboards are completely free to use.
+                  {t('learning.home.zeroBillingBody')}
                 </p>
               </div>
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -234,27 +234,27 @@ export const HomePage: React.FC = () => {
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
                     <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-3 font-bold text-slate-950">No Subscriptions or Fees</h3>
+                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.noSubs')}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    No credit card is ever required. There are no invoices, payment gateways, or trial expirations.
+                    {t('learning.home.noSubsBody')}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
                     <BookOpen className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-3 font-bold text-slate-950">Complete Open Curriculum</h3>
+                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.openCurriculum')}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    Access every single course, practical exercise, and learning path across SEO, GEO, analytics, and content marketing freely.
+                    {t('learning.home.openCurriculumBody')}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
                     <Target className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-3 font-bold text-slate-950">Unrestricted Ad Control</h3>
+                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.unrestricted')}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    Centrally serve privacy-respecting ads on your publications with full control and zero impression quotas or artificial limits.
+                    {t('learning.home.unrestrictedBody')}
                   </p>
                 </div>
               </div>
@@ -262,7 +262,7 @@ export const HomePage: React.FC = () => {
 
             <section className="mt-16" aria-labelledby="how-learning-works">
               <SectionHeading eyebrow="How it works" title="A simple, honest way to learn" />
-              <h2 id="how-learning-works" className="sr-only">How learning works</h2>
+              <h2 id="how-learning-works" className="sr-only">{t('learning.home.howLearning')}</h2>
               <div className="grid gap-5 md:grid-cols-3">
                 {[
                   {
@@ -297,15 +297,15 @@ export const HomePage: React.FC = () => {
               <section className="mt-16" aria-labelledby="learning-paths">
                 <SectionHeading
                   eyebrow="Guided"
-                  title="Learning paths"
+                  title={t('learning.home.learningPaths')}
                   description="A path sequences courses into a coherent curriculum, so you always know what comes next."
                   action={
                     <Link to="/learning-paths" className="lc-button lc-button-secondary">
-                      All paths <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      {t('learning.home.allPaths')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   }
                 />
-                <h2 id="learning-paths" className="sr-only">Learning paths</h2>
+                <h2 id="learning-paths" className="sr-only">{t('learning.home.learningPaths')}</h2>
                 <div className="grid gap-5 lg:grid-cols-2">
                   {paths.slice(0, 2).map((path) => (
                     <PathSummary key={path.id} path={path} />
@@ -321,6 +321,7 @@ export const HomePage: React.FC = () => {
 };
 
 const PathSummary: React.FC<{ path: LearningPath }> = ({ path }) => {
+  const { t } = useI18n();
   const courses = path.courses || [];
   const totalMinutes = courses.reduce((sum, course) => sum + course.duration_minutes, 0);
   return (
@@ -346,13 +347,14 @@ const PathSummary: React.FC<{ path: LearningPath }> = ({ path }) => {
         ))}
       </ol>
       <Link to={`/learning-paths/${path.slug}`} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-teal-800 hover:text-teal-950">
-        Explore this path <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        {t('learning.home.explorePath')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </article>
   );
 };
 
 export const CoursesPage: React.FC = () => {
+  const { t } = useI18n();
   const { search, navigate } = useRouter();
   const params = new URLSearchParams(search);
   const q = params.get('q') || '';
@@ -362,7 +364,7 @@ export const CoursesPage: React.FC = () => {
   useEffect(() => setDraftQuery(q), [q]);
 
   useSeo({
-    title: 'All courses',
+    title: t('learning.layout.allCourses'),
     description: 'Browse every AdControl Learning course across marketing foundations, SEO, GEO, paid search, affiliate publishing, content, and analytics.',
     path: '/courses',
   });
@@ -392,18 +394,18 @@ export const CoursesPage: React.FC = () => {
 
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Courses' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.catalog.title') }]} />
       <div className="max-w-3xl">
-        <div className="lc-eyebrow">Catalog</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">All courses</h1>
+        <div className="lc-eyebrow">{t('learning.home.catalogEyebrow')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t('learning.layout.allCourses')}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Focused courses for marketers who want practical skills and measurement they can defend.
+          {t('learning.catalog.subtitle')}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
         <div className="relative flex-1">
-          <label htmlFor="course-search" className="sr-only">Search courses</label>
+          <label htmlFor="course-search" className="sr-only">{t('learning.catalog.searchCourses')}</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input
             id="course-search"
@@ -416,20 +418,20 @@ export const CoursesPage: React.FC = () => {
           />
         </div>
         <div className="sm:w-64">
-          <label htmlFor="course-topic" className="sr-only">Filter by topic</label>
+          <label htmlFor="course-topic" className="sr-only">{t('learning.catalog.filterTopic')}</label>
           <select
             id="course-topic"
             className="lc-input"
             value={topic}
             onChange={(event) => updateFilters(draftQuery, event.target.value)}
           >
-            <option value="">All topics</option>
+            <option value="">{t('learning.catalog.allTopics')}</option>
             {(catalog.data?.topics || []).map((item) => (
               <option key={item.id} value={item.slug}>{item.title}</option>
             ))}
           </select>
         </div>
-        <button type="submit" className="lc-button lc-button-primary sm:px-6">Search</button>
+        <button type="submit" className="lc-button lc-button-primary sm:px-6">{t('learning.catalog.search')}</button>
         {(q || topic) && (
           <button
             type="button"
@@ -439,7 +441,7 @@ export const CoursesPage: React.FC = () => {
               updateFilters('', '');
             }}
           >
-            Clear
+            {t('learning.catalog.clear')}
           </button>
         )}
       </form>
@@ -447,12 +449,12 @@ export const CoursesPage: React.FC = () => {
       <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600" aria-live="polite">
         <span>
           {catalog.loading
-            ? 'Loading courses…'
+            ? t('common.loading')
             : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}${activeTopic ? ` in ${activeTopic.title}` : ''}${q ? ` matching “${q}”` : ''}`}
         </span>
         {topic && (
           <Link to="/courses" className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-slate-400">
-            Topic: {activeTopic?.title || topic} ×
+            {t('learning.catalog.topic')}: {activeTopic?.title || topic} ×
           </Link>
         )}
       </div>
@@ -461,16 +463,16 @@ export const CoursesPage: React.FC = () => {
         {catalog.error ? (
           <ErrorState message={formatError(catalog.error)} onRetry={catalog.reload} />
         ) : catalog.loading ? (
-          <LoadingState label="Loading courses" />
+          <LoadingState label={t('learning.catalog.loadingCatalog')} />
         ) : courses.length === 0 ? (
           <EmptyState
             icon={<Search className="h-6 w-6" aria-hidden="true" />}
-            title="No courses match that search"
+            title={t('learning.catalog.noMatch')}
           >
-            <p>Try a broader term or clear the topic filter. New courses are added as they are reviewed and published.</p>
+            <p>{t('learning.catalog.noMatchBody')}</p>
             {(q || topic) && (
               <button type="button" onClick={() => updateFilters('', '')} className="lc-button lc-button-secondary mt-4">
-                Clear filters
+                {t('learning.catalog.clearFilters')}
               </button>
             )}
           </EmptyState>
@@ -487,6 +489,7 @@ export const CoursesPage: React.FC = () => {
 };
 
 export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const { t } = useI18n();
   const { navigate } = useRouter();
   const { user } = useAuth();
   const [enrolling, setEnrolling] = useState(false);
@@ -523,18 +526,18 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   };
 
   if (detail.loading) {
-    return <Container><LoadingState label="Loading course" /></Container>;
+    return <Container><LoadingState label={t('learning.catalog.loadingCourse')} /></Container>;
   }
   if (detail.error || !course || !detail.data) {
     return (
       <Container>
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Courses', to: '/courses' }, { label: 'Not found' }]} />
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.catalog.title'), to: '/courses' }, { label: 'Not found' }]} />
         <ErrorState
-          title="Course not found"
+          title={t('learning.catalog.courseNotFound')}
           message={detail.error ? formatError(detail.error) : 'This course may have been unpublished or moved.'}
           onRetry={detail.reload}
         />
-        <Link to="/courses" className="lc-button lc-button-secondary">Back to all courses</Link>
+        <Link to="/courses" className="lc-button lc-button-secondary">{t('learning.catalog.backToCourses')}</Link>
       </Container>
     );
   }
@@ -551,7 +554,7 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },
-          { label: 'Courses', to: '/courses' },
+          { label: t('learning.catalog.title'), to: '/courses' },
           { label: detail.data.course.topic_title, to: `/topics/${detail.data.course.topic_slug}` },
           { label: detail.data.course.title },
         ]}
@@ -571,11 +574,11 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               {course.topic_title}
             </Link>
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-              100% Free
+              {t('learning.catalog.free')}
             </span>
             {isReviewOverdue(course.next_review_due_at) && (
               <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-950">
-                Review due
+                {t('learning.catalog.reviewDue')}
               </span>
             )}
           </div>
@@ -603,15 +606,15 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
           <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
             <div className="min-w-0">
-              <h2 className="text-xl font-bold tracking-tight text-slate-950">About this course</h2>
+              <h2 className="text-xl font-bold tracking-tight text-slate-950">{t('learning.catalog.aboutCourse')}</h2>
               <div className="mt-3">
                 <Markdown source={course.description_md} emptyMessage="The course description is being prepared." />
               </div>
 
               <section className="mt-10" aria-labelledby="course-outline">
-                <h2 id="course-outline" className="text-xl font-bold tracking-tight text-slate-950">Course outline</h2>
+                <h2 id="course-outline" className="text-xl font-bold tracking-tight text-slate-950">{t('learning.catalog.courseOutline')}</h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Locked lessons open after you enroll. Lessons marked preview can be read now.
+                  {t('learning.catalog.lockedHint')}
                 </p>
                 <div className="mt-4 space-y-4">
                   {curriculum.modules.map((module, moduleIndex) => (
@@ -649,7 +652,7 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                                   {previewLessonId === lesson.id ? 'Hide preview' : 'Preview'}
                                 </button>
                               ) : (
-                                <span className="shrink-0 text-xs font-medium text-slate-500">Enroll to open</span>
+                                <span className="shrink-0 text-xs font-medium text-slate-500">{t('learning.catalog.enrollToOpen')}</span>
                               )}
                             </li>
                           );
@@ -663,7 +666,7 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <section id="preview-panel" className="lc-card mt-6 border-teal-200 p-5 sm:p-6" aria-labelledby="preview-title">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <div className="lc-eyebrow">Free preview</div>
+                        <div className="lc-eyebrow">{t('learning.catalog.freePreview')}</div>
                         <h3 id="preview-title" className="mt-1 text-lg font-bold text-slate-950">{previewLesson.title}</h3>
                       </div>
                       <button
@@ -671,7 +674,7 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                         className="text-xs font-semibold text-slate-500 hover:text-slate-900"
                         onClick={() => setPreviewLessonId(null)}
                       >
-                        Close preview
+                        {t('learning.catalog.closePreview')}
                       </button>
                     </div>
                     {previewLesson.video_provider && previewLesson.video_id && (
@@ -690,10 +693,10 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
               <div className="lc-card p-5">
                 <div className="text-sm font-semibold text-slate-900">
-                  Enroll for free
+                  {t('learning.catalog.enrollFree')}
                 </div>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  AdControl is completely free. Create or use a free learning account to unlock every lesson, save progress, and take quizzes.
+                  {t('learning.catalog.enrollBody')}
                 </p>
                 {enrollError && (
                   <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-900" role="alert">
@@ -703,10 +706,9 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 {backOfficeOnly ? (
                   <div className="mt-4">
                     <p className="text-xs leading-5 text-slate-600">
-                      You are signed in with an operations account. Learning enrollment uses a learner,
-                      instructor, editor, or administrator account.
+                      {t('learning.catalog.opsAccount')}
                     </p>
-                    <a href="/dashboard" className="lc-button lc-button-secondary mt-3 w-full">Open operations</a>
+                    <a href="/dashboard" className="lc-button lc-button-secondary mt-3 w-full">{t('learning.catalog.openOps')}</a>
                   </div>
                 ) : (
                   <button
@@ -725,22 +727,22 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 )}
                 {!user && (
                   <Link to={`/register?next=${encodeURIComponent(`/courses/${slug}`)}`} className="lc-button lc-button-secondary mt-2 w-full">
-                    Create a free account
+                    {t('learning.catalog.createAccount')}
                   </Link>
                 )}
                 <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
-                  <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />Every lesson included</li>
-                  <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />Progress saved automatically</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />{t('learning.catalog.everyLesson')}</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />{t('learning.catalog.progressSaved')}</li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                    100% Free · No payment details
+                    {t('learning.catalog.noPayment')}
                   </li>
                 </ul>
               </div>
 
               {course.outcomes.length > 0 && (
                 <div className="lc-card p-5">
-                  <h2 className="text-sm font-bold text-slate-950">What you will learn</h2>
+                  <h2 className="text-sm font-bold text-slate-950">{t('learning.catalog.whatLearn')}</h2>
                   <ul className="mt-3 space-y-2.5">
                     {course.outcomes.map((outcome) => (
                       <li key={outcome} className="flex items-start gap-2 text-xs leading-5 text-slate-600">
@@ -755,7 +757,7 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="rounded-xl border border-slate-200 bg-white/70 p-4 text-xs leading-5 text-slate-500">
                 <div className="flex items-center gap-2 font-semibold text-slate-700">
                   <Clock3 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                  Content freshness
+                  {t('learning.catalog.freshness')}
                 </div>
                 <p className="mt-2">Last reviewed {formatDate(course.last_reviewed_at)}.</p>
                 <p className="mt-1">Version {course.version}. Every published revision is retained for review.</p>
@@ -769,8 +771,9 @@ export const CourseDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 };
 
 export const TopicsPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Topics',
+    title: t('learning.home.topics'),
     description: 'Explore marketing topics from foundations and strategy to SEO, GEO, paid search, affiliate publishing, content, and analytics.',
     path: '/topics',
   });
@@ -778,12 +781,12 @@ export const TopicsPage: React.FC = () => {
 
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Topics' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.topics') }]} />
       <div className="max-w-3xl">
-        <div className="lc-eyebrow">Browse by subject</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Topics</h1>
+        <div className="lc-eyebrow">{t('learning.catalog.browseSubject')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t('learning.home.topics')}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Start with the area where you need to make better decisions. Each topic groups courses at every level.
+          {t('learning.catalog.browseSubjectBody')}
         </p>
       </div>
 
@@ -791,9 +794,9 @@ export const TopicsPage: React.FC = () => {
         {topics.error ? (
           <ErrorState message={formatError(topics.error)} onRetry={topics.reload} />
         ) : topics.loading ? (
-          <LoadingState label="Loading topics" />
+          <LoadingState label={t('learning.catalog.loadingTopics')} />
         ) : (topics.data?.topics?.length || 0) === 0 ? (
-          <EmptyState title="No topics are published yet" />
+          <EmptyState title={t('learning.catalog.noTopics')} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {(topics.data?.topics || []).map((topic) => (
@@ -826,9 +829,10 @@ const TopicCard: React.FC<{ topic: LearningTopic }> = ({ topic }) => (
 );
 
 export const TopicPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const { t } = useI18n();
   const topic = useRemote(() => learningApi.getTopic(slug), [slug]);
   useSeo({
-    title: topic.data?.topic.title || 'Topic',
+    title: topic.data?.topic.title || t('learning.catalog.topic'),
     description: topic.data?.topic.description || 'Explore courses in this topic.',
     path: `/topics/${slug}`,
   });
@@ -837,29 +841,29 @@ export const TopicPage: React.FC<{ slug: string }> = ({ slug }) => {
   if (topic.error || !topic.data) {
     return (
       <Container>
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Topics', to: '/topics' }, { label: 'Not found' }]} />
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.topics'), to: '/topics' }, { label: 'Not found' }]} />
         <ErrorState
-          title="Topic not found"
+          title={t('learning.catalog.topicNotFound')}
           message={topic.error ? formatError(topic.error) : 'This topic may have been unpublished or moved.'}
           onRetry={topic.reload}
         />
-        <Link to="/topics" className="lc-button lc-button-secondary">Back to topics</Link>
+        <Link to="/topics" className="lc-button lc-button-secondary">{t('learning.catalog.backToTopics')}</Link>
       </Container>
     );
   }
 
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Topics', to: '/topics' }, { label: topic.data.topic.title }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.topics'), to: '/topics' }, { label: topic.data.topic.title }]} />
       <div className="max-w-3xl">
-        <div className="lc-eyebrow">Topic</div>
+        <div className="lc-eyebrow">{t('learning.catalog.topic')}</div>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{topic.data.topic.title}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">{topic.data.topic.description}</p>
       </div>
       <div className="mt-8">
         {(topic.data?.courses?.length || 0) === 0 ? (
-          <EmptyState title="No published courses in this topic yet">
-            <Link to="/courses" className="lc-link">Browse all courses</Link>
+          <EmptyState title={t('learning.catalog.noTopicCourses')}>
+            <Link to="/courses" className="lc-link">{t('learning.catalog.browseAll')}</Link>
           </EmptyState>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -874,29 +878,30 @@ export const TopicPage: React.FC<{ slug: string }> = ({ slug }) => {
 };
 
 export const PathsPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Learning paths',
+    title: t('learning.home.learningPaths'),
     description: 'Follow a sequenced set of free marketing courses, from foundations to channel craft and measurement.',
     path: '/learning-paths',
   });
   const paths = useRemote(() => learningApi.getPaths(), []);
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Learning paths' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.learningPaths') }]} />
       <div className="max-w-3xl">
-        <div className="lc-eyebrow">Guided sequences</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Learning paths</h1>
+        <div className="lc-eyebrow">{t('learning.catalog.guided')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t('learning.home.learningPaths')}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Let the curriculum do the sequencing. Each path orders courses so each one builds on the last.
+          {t('learning.catalog.guidedBody')}
         </p>
       </div>
       <div className="mt-8">
         {paths.error ? (
           <ErrorState message={formatError(paths.error)} onRetry={paths.reload} />
         ) : paths.loading ? (
-          <LoadingState label="Loading learning paths" />
+          <LoadingState label={t('learning.catalog.loadingPaths')} />
         ) : (paths.data?.learning_paths?.length || 0) === 0 ? (
-          <EmptyState title="No learning paths are published yet" />
+          <EmptyState title={t('learning.catalog.noPaths')} />
         ) : (
           <div className="space-y-6">
             {(paths.data?.learning_paths || []).map((path) => (
@@ -910,6 +915,7 @@ export const PathsPage: React.FC = () => {
 };
 
 const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
+  const { t } = useI18n();
   const courses = path.courses || [];
   const totalMinutes = courses.reduce((sum, course) => sum + course.duration_minutes, 0);
   return (
@@ -931,7 +937,7 @@ const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{path.description}</p>
           <Link to={`/learning-paths/${path.slug}`} className="lc-button lc-button-primary mt-5">
-            View path <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {t('learning.home.viewPath')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
         <ol className="space-y-3">
@@ -958,6 +964,7 @@ const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
 };
 
 export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const { t } = useI18n();
   const path = useRemote(() => learningApi.getPath(slug), [slug]);
   useSeo({
     title: path.data?.learning_path.title || 'Learning path',
@@ -965,17 +972,17 @@ export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
     path: `/learning-paths/${slug}`,
   });
 
-  if (path.loading) return <Container><LoadingState label="Loading learning path" /></Container>;
+  if (path.loading) return <Container><LoadingState label={t('learning.catalog.loadingPath')} /></Container>;
   if (path.error || !path.data) {
     return (
       <Container>
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Learning paths', to: '/learning-paths' }, { label: 'Not found' }]} />
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.learningPaths'), to: '/learning-paths' }, { label: 'Not found' }]} />
         <ErrorState
-          title="Learning path not found"
+          title={t('learning.catalog.pathNotFound')}
           message={path.error ? formatError(path.error) : 'This path may have been unpublished or moved.'}
           onRetry={path.reload}
         />
-        <Link to="/learning-paths" className="lc-button lc-button-secondary">Back to learning paths</Link>
+        <Link to="/learning-paths" className="lc-button lc-button-secondary">{t('learning.catalog.backToPaths')}</Link>
       </Container>
     );
   }
@@ -985,7 +992,7 @@ export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Learning paths', to: '/learning-paths' }, { label: learningPath.title }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.home.learningPaths'), to: '/learning-paths' }, { label: learningPath.title }]} />
       <div className="max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-900">
@@ -996,7 +1003,7 @@ export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{learningPath.title}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">{learningPath.description}</p>
         <p className="mt-4 text-sm text-slate-500">
-          Work through the courses in order. Each course is free and saves progress to your learning account.
+          {t('learning.catalog.pathBody')}
         </p>
       </div>
 
@@ -1013,24 +1020,24 @@ export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
         </ol>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="lc-card p-5">
-            <h2 className="text-sm font-bold text-slate-950">Path at a glance</h2>
+            <h2 className="text-sm font-bold text-slate-950">{t('learning.catalog.pathGlance')}</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Courses</dt>
+                <dt className="text-slate-500">{t('learning.home.courses')}</dt>
                 <dd className="font-semibold text-slate-900">{courses.length}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Estimated time</dt>
+                <dt className="text-slate-500">{t('learning.catalog.estimatedTime')}</dt>
                 <dd className="font-semibold text-slate-900">{Math.round(totalMinutes / 60)} hr</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Level</dt>
+                <dt className="text-slate-500">{t('learning.catalog.level')}</dt>
                 <dd className="font-semibold text-slate-900">{levelLabel(learningPath.level)}</dd>
               </div>
             </dl>
             {courses[0] && (
               <Link to={`/courses/${courses[0].slug}`} className="lc-button lc-button-primary mt-5 w-full">
-                Start with course 1
+                {t('learning.catalog.startCourse')}
               </Link>
             )}
           </div>
@@ -1041,35 +1048,35 @@ export const PathPage: React.FC<{ slug: string }> = ({ slug }) => {
 };
 
 export const PrivacyPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Privacy',
+    title: t('learning.legal.privacyTitle'),
     description: 'How AdControl Learning handles account, enrollment, progress, and quiz data.',
     path: '/privacy',
   });
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Privacy' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.legal.privacyTitle') }]} />
       <article className="lc-card mx-auto max-w-3xl p-6 sm:p-10">
-        <div className="lc-eyebrow">Privacy</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Your learning data stays yours.</h1>
+        <div className="lc-eyebrow">{t('learning.legal.privacyTitle')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.legal.privacySubtitle')}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">
-          AdControl Learning is part of the self-hosted AdControl platform. Learning accounts are separate from
-          the advertising dashboard, and we collect only what is needed to run the courses.
+          {t('learning.legal.privacyIntro')}
         </p>
 
         <div className="mt-8 space-y-8">
           <section aria-labelledby="privacy-collect">
-            <h2 id="privacy-collect" className="text-lg font-bold text-slate-950">What we store</h2>
+            <h2 id="privacy-collect" className="text-lg font-bold text-slate-950">{t('learning.legal.whatStore')}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-slate-600">
-              <li>Your email address, a salted password hash, your role, and account timestamps.</li>
-              <li>Courses you enroll in, completed lesson identifiers, resume position, and completion time.</li>
-              <li>Quiz attempts: the quiz identifier, score, pass result, and number correct. We do not store free-text quiz answers.</li>
+              <li>{t('learning.legal.storeEmail')}</li>
+              <li>{t('learning.legal.storeProgress')}</li>
+              <li>{t('learning.legal.storeQuiz')}</li>
               <li>An aggregate view of enrollment and completion counts for course authors. Authors do not see named learners by default.</li>
             </ul>
           </section>
 
           <section aria-labelledby="privacy-partner">
-            <h2 id="privacy-partner" className="text-lg font-bold text-slate-950">Partner applications</h2>
+            <h2 id="privacy-partner" className="text-lg font-bold text-slate-950">{t('learning.legal.partnerApps')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               If you apply through the <Link to="/become-a-publisher" className="lc-link">publisher</Link> or{' '}
               <Link to="/become-a-client" className="lc-link">client</Link> page, we store the name, email,
@@ -1081,12 +1088,12 @@ export const PrivacyPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="privacy-not-collect">
-            <h2 id="privacy-not-collect" className="text-lg font-bold text-slate-950">What we do not do</h2>
+            <h2 id="privacy-not-collect" className="text-lg font-bold text-slate-950">{t('learning.legal.whatWeDoNot')}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-slate-600">
-              <li>No third-party advertising or behavioural tracking on learning pages.</li>
-              <li>No sale of personal data.</li>
-              <li>No automatic changes to advertising campaigns or publisher sites from an exercise.</li>
-              <li>No named learner exposure in aggregate author analytics.</li>
+              <li>{t('learning.legal.noAdTracking')}</li>
+              <li>{t('learning.legal.noSale')}</li>
+              <li>{t('learning.legal.noAutomatic')}</li>
+              <li>{t('learning.legal.noNamedLearner')}</li>
             </ul>
           </section>
 
@@ -1098,7 +1105,7 @@ export const PrivacyPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="privacy-storage">
-            <h2 id="privacy-storage" className="text-lg font-bold text-slate-950">Sign-in and storage</h2>
+            <h2 id="privacy-storage" className="text-lg font-bold text-slate-950">{t('learning.legal.signInStorage')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Your session token is kept in this browser’s local storage and sent as a bearer token to the
               AdControl API. It is deleted when you sign out. Lesson pages load video only from an approved
@@ -1107,7 +1114,7 @@ export const PrivacyPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="privacy-rights">
-            <h2 id="privacy-rights" className="text-lg font-bold text-slate-950">Export and deletion</h2>
+            <h2 id="privacy-rights" className="text-lg font-bold text-slate-950">{t('learning.legal.exportDeletion')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               From <Link to="/my-learning" className="lc-link">My learning</Link>, you can download a JSON export of
               your account, enrollments, and quiz attempts. Learner accounts can also be deleted from that page;
@@ -1130,25 +1137,25 @@ export const PrivacyPage: React.FC = () => {
 };
 
 export const TermsPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Terms of Service',
+    title: t('learning.legal.termsTitle'),
     description: 'Acceptable use and service terms for the self-hosted AdControl platform and courses.',
     path: '/terms',
   });
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Terms of Service' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.legal.termsTitle') }]} />
       <article className="lc-card mx-auto max-w-3xl p-6 sm:p-10">
         <div className="lc-eyebrow">Legal</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Terms of Service</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.legal.termsTitle')}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">
-          AdControl and AdControl Learning operate on private, self-hosted infrastructure. By accessing this platform,
-          courses, or management tools, you agree to these fair-use terms.
+          {t('learning.legal.termsIntro')}
         </p>
 
         <div className="mt-8 space-y-8">
           <section aria-labelledby="terms-selfhosted">
-            <h2 id="terms-selfhosted" className="text-lg font-bold text-slate-950">Self-Hosted Infrastructure</h2>
+            <h2 id="terms-selfhosted" className="text-lg font-bold text-slate-950">{t('learning.legal.selfHosted')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               AdControl is 100% self-hosted on private servers. Your data stays strictly on this platform and is never
               monetized or sold to third-party data brokers. Services are provided on an &ldquo;as is&rdquo; basis for
@@ -1157,7 +1164,7 @@ export const TermsPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="terms-acceptable">
-            <h2 id="terms-acceptable" className="text-lg font-bold text-slate-950">Acceptable Use</h2>
+            <h2 id="terms-acceptable" className="text-lg font-bold text-slate-950">{t('learning.legal.acceptableUse')}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-slate-600">
               <li>Do not attempt to disrupt delivery endpoints or launch denial-of-service traffic.</li>
               <li>Do not forge click, impression, or event telemetry.</li>
@@ -1167,10 +1174,9 @@ export const TermsPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="terms-ai">
-            <h2 id="terms-ai" className="text-lg font-bold text-slate-950">Artificial Intelligence Policy</h2>
+            <h2 id="terms-ai" className="text-lg font-bold text-slate-950">{t('learning.legal.aiPolicy')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              AdControl does not use third-party AI providers (such as OpenRouter) for ad delivery or learner evaluations.
-              All delivery and scoring logic executes strictly deterministically on our self-hosted backend.
+              {t('learning.legal.aiPolicyBody')}
             </p>
           </section>
 
@@ -1183,9 +1189,9 @@ export const TermsPage: React.FC = () => {
           </section>
 
           <section aria-labelledby="terms-changes">
-            <h2 id="terms-changes" className="text-lg font-bold text-slate-950">Modifications</h2>
+            <h2 id="terms-changes" className="text-lg font-bold text-slate-950">{t('learning.legal.modifications')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              Terms may be updated periodically to reflect software releases and feature enhancements.
+              {t('learning.legal.modificationsBody')}
             </p>
           </section>
 
@@ -1203,25 +1209,25 @@ export const TermsPage: React.FC = () => {
 };
 
 export const AccessibilityPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
-    title: 'Accessibility',
+    title: t('learning.legal.accessibilityTitle'),
     description: 'AdControl Learning aims to meet WCAG 2.2 AA, with keyboard, screen reader, responsive, and motion support.',
     path: '/accessibility',
   });
   return (
     <Container>
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Accessibility' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: t('learning.legal.accessibilityTitle') }]} />
       <article className="lc-card mx-auto max-w-3xl p-6 sm:p-10">
-        <div className="lc-eyebrow">Accessibility</div>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Designed to be usable by everyone.</h1>
+        <div className="lc-eyebrow">{t('learning.legal.accessibilityTitle')}</div>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.legal.accessibilitySubtitle')}</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">
-          AdControl Learning targets WCAG 2.2 level AA. Accessibility is part of the authoring and review
-          workflow, not an afterthought bolted on at the end.
+          {t('learning.legal.accessibilityIntro')}
         </p>
 
         <div className="mt-8 space-y-8">
           <section aria-labelledby="a11y-keyboard">
-            <h2 id="a11y-keyboard" className="text-lg font-bold text-slate-950">Keyboard and screen readers</h2>
+            <h2 id="a11y-keyboard" className="text-lg font-bold text-slate-950">{t('learning.legal.keyboard')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Every page has a skip link, a visible focus indicator, logical heading order, landmarks, and native
               form controls with labels. Curriculum and quiz controls are operable without a mouse. Progress bars
@@ -1229,7 +1235,7 @@ export const AccessibilityPage: React.FC = () => {
             </p>
           </section>
           <section aria-labelledby="a11y-visual">
-            <h2 id="a11y-visual" className="text-lg font-bold text-slate-950">Visual design</h2>
+            <h2 id="a11y-visual" className="text-lg font-bold text-slate-950">{t('learning.legal.visual')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Text and interactive elements meet contrast targets. No status is communicated by colour alone:
               labels and icons accompany status badges. Layout reflows at phone width, and touch targets are
@@ -1237,7 +1243,7 @@ export const AccessibilityPage: React.FC = () => {
             </p>
           </section>
           <section aria-labelledby="a11y-motion">
-            <h2 id="a11y-motion" className="text-lg font-bold text-slate-950">Motion and media</h2>
+            <h2 id="a11y-motion" className="text-lg font-bold text-slate-950">{t('learning.legal.motion')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Animations are brief and respect the operating system’s reduced-motion setting. Embedded videos
               are optional lesson material from approved providers and have a descriptive accessible title; the
@@ -1245,10 +1251,9 @@ export const AccessibilityPage: React.FC = () => {
             </p>
           </section>
           <section aria-labelledby="a11y-feedback">
-            <h2 id="a11y-feedback" className="text-lg font-bold text-slate-950">Feedback</h2>
+            <h2 id="a11y-feedback" className="text-lg font-bold text-slate-950">{t('learning.legal.feedback')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              If something blocks you, contact the AdControl administrator who provided your access and describe
-              the page and task. We treat an accessibility barrier as a defect to be fixed.
+              {t('learning.legal.feedbackBody')}
             </p>
           </section>
         </div>
@@ -1258,6 +1263,7 @@ export const AccessibilityPage: React.FC = () => {
 };
 
 export const NotFoundPage: React.FC = () => {
+  const { t } = useI18n();
   useSeo({
     title: 'Page not found',
     description: 'The page you requested could not be found.',
@@ -1270,13 +1276,13 @@ export const NotFoundPage: React.FC = () => {
           <Compass className="h-7 w-7" aria-hidden="true" />
         </div>
         <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-teal-800">404</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">We could not find that page.</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{t('learning.legal.notFoundTitle')}</h1>
         <p className="mt-3 text-sm leading-7 text-slate-600">
-          The link may be old, or the course may have been unpublished. The catalog is a good place to pick up again.
+          {t('learning.legal.notFoundBody')}
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link to="/courses" className="lc-button lc-button-primary">Browse courses</Link>
-          <Link to="/" className="lc-button lc-button-secondary">Go home</Link>
+          <Link to="/courses" className="lc-button lc-button-primary">{t('learning.legal.browseCourses')}</Link>
+          <Link to="/" className="lc-button lc-button-secondary">{t('learning.legal.goHome')}</Link>
         </div>
       </div>
     </Container>

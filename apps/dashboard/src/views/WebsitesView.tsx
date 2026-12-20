@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import { AdSourceType, Publisher, Site, SiteVerification } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 import {
   Plus,
   Copy,
@@ -31,14 +32,17 @@ const SOURCE_OPTIONS: { value: AdSourceType; label: string; description: string 
   { value: 'affiliate', label: 'Affiliate', description: 'Disclosed affiliate product cards' },
 ];
 
-function verificationBadge(site: Site): { label: string; className: string } {
+function verificationBadge(
+  site: Site,
+  tStatus: (status: string) => string,
+): { label: string; className: string } {
   if (site.verification_status === 'verified') {
-    return { label: 'Domain verified', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    return { label: tStatus('verified'), className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
   }
   if (site.verification_status === 'rejected') {
-    return { label: 'Verification rejected', className: 'bg-rose-50 text-rose-700 border-rose-200' };
+    return { label: tStatus('rejected'), className: 'bg-rose-50 text-rose-700 border-rose-200' };
   }
-  return { label: 'Verification required', className: 'bg-amber-50 text-amber-700 border-amber-200' };
+  return { label: tStatus(site.verification_status || 'unverified'), className: 'bg-amber-50 text-amber-700 border-amber-200' };
 }
 
 export const WebsitesView: React.FC<WebsitesViewProps> = ({
@@ -47,6 +51,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
   canWrite = true,
   isAdmin = false,
 }) => {
+  const { t, tStatus, locale } = useI18n();
   const [sites, setSites] = useState<Site[]>([]);
   const [publishers, setPublishers] = useState<Publisher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,7 +86,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
       setSites(res);
       setPublishers(publisherList);
     } catch (err: any) {
-      onNotify('error', err.message || 'Failed to fetch websites');
+      onNotify('error', err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -291,7 +296,7 @@ export const WebsitesView: React.FC<WebsitesViewProps> = ({
         () => {
           setCopiedKey(id);
           setTimeout(() => setCopiedKey(null), 2000);
-          onNotify('info', 'Copied to clipboard');
+          onNotify('info', t('common.copied'));
         },
         () => {
           onNotify('error', 'Failed to copy to clipboard');
@@ -378,9 +383,9 @@ export default function Layout({ children }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Websites & Client Keys</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('websites.title')}</h2>
           <p className="text-sm text-slate-500">
-            Register client domains, retrieve public snippets, and enforce domain allowlists
+            {t('websites.subtitle')}
           </p>
         </div>
 
@@ -393,7 +398,7 @@ export default function Layout({ children }) {
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all self-start"
           >
             <Plus className="w-4 h-4" />
-            <span>Register Website</span>
+            <span>{t('websites.register')}</span>
           </button>
         )}
       </div>
@@ -401,14 +406,14 @@ export default function Layout({ children }) {
       {/* Sites Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading registered websites...</div>
+          <div className="p-12 text-center text-slate-500">{t('websites.loading')}</div>
         ) : sites.length === 0 ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
             <Globe className="w-10 h-10 text-slate-300" />
             <div>
-              <div className="font-semibold text-slate-700">No websites registered yet</div>
+              <div className="font-semibold text-slate-700">{t('websites.emptyTitle')}</div>
               <div className="text-xs text-slate-400 mt-1">
-                Add your first website to generate an integration snippet.
+                {t('websites.emptyBody')}
               </div>
             </div>
             {canWrite && (
@@ -416,7 +421,7 @@ export default function Layout({ children }) {
                 onClick={() => setCreateModalOpen(true)}
                 className="mt-2 text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200"
               >
-                Add Website Now
+                {t('websites.addNow')}
               </button>
             )}
           </div>
@@ -425,11 +430,11 @@ export default function Layout({ children }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Website & Primary Domain</th>
-                  <th className="px-6 py-3.5">Public Site Key</th>
-                  <th className="px-6 py-3.5">Allowed Origins</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t('websites.website')}</th>
+                  <th className="px-6 py-3.5">{t('websites.publicKey')}</th>
+                  <th className="px-6 py-3.5">{t('websites.allowedOrigins')}</th>
+                  <th className="px-6 py-3.5">{t('common.status')}</th>
+                  <th className="px-6 py-3.5 text-right">{t('websites.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -444,7 +449,7 @@ export default function Layout({ children }) {
                       <div className="flex flex-wrap items-center gap-1 mt-1.5">
                         <span
                           className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${
-                            verificationBadge(site).className
+                            verificationBadge(site, tStatus).className
                           }`}
                         >
                           {site.verification_status === 'verified' ? (
@@ -452,7 +457,7 @@ export default function Layout({ children }) {
                           ) : (
                             <ShieldAlert className="w-3 h-3" />
                           )}
-                          {verificationBadge(site).label}
+                          {verificationBadge(site, tStatus).label}
                         </span>
                         <span
                           className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${
@@ -461,7 +466,7 @@ export default function Layout({ children }) {
                               : 'bg-slate-100 text-slate-600 border-slate-200'
                           }`}
                         >
-                          Monetization: {site.monetization_status}
+                          {t('websites.monetization')}: {tStatus(site.monetization_status)}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1 mt-1">
@@ -475,11 +480,11 @@ export default function Layout({ children }) {
                         ))}
                         {isAdmin && site.publisher_id && (
                           <span className="text-[10px] text-slate-400">
-                            · {publishers.find((publisher) => publisher.id === site.publisher_id)?.name || 'Publisher'}
+                            · {publishers.find((publisher) => publisher.id === site.publisher_id)?.name || t('roles.publisher')}
                           </span>
                         )}
                         {!site.publisher_id && (
-                          <span className="text-[10px] text-slate-400">· Platform-owned</span>
+                          <span className="text-[10px] text-slate-400">· {t('websites.platformOwned')}</span>
                         )}
                       </div>
                     </td>
@@ -492,7 +497,8 @@ export default function Layout({ children }) {
                         <button
                           onClick={() => copyToClipboard(site.public_site_key, site.id)}
                           className="text-slate-400 hover:text-slate-600 p-1 rounded"
-                          title="Copy public site key"
+                          title={t('websites.copyKey')}
+                          aria-label={t('websites.copyKey')}
                         >
                           {copiedKey === site.id ? (
                             <Check className="w-4 h-4 text-emerald-600" />
@@ -501,7 +507,9 @@ export default function Layout({ children }) {
                           )}
                         </button>
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-1">Config v{site.config_version}</div>
+                      <div className="text-[10px] text-slate-400 mt-1">
+                        {t('overview.configVersion', { version: site.config_version })}
+                      </div>
                     </td>
 
                     <td className="px-6 py-4">
@@ -530,7 +538,7 @@ export default function Layout({ children }) {
                             site.status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'
                           }`}
                         />
-                        {site.status}
+                        {tStatus(site.status)}
                       </span>
                     </td>
 
@@ -539,20 +547,20 @@ export default function Layout({ children }) {
                         <button
                           onClick={() => setSnippetSite(site)}
                           className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg flex items-center gap-1 transition-colors"
-                          title="View Integration Snippet"
+                          title={t('websites.viewSnippet')}
                         >
                           <Code2 className="w-3.5 h-3.5" />
-                          <span>Snippet</span>
+                          <span>{t('websites.snippet')}</span>
                         </button>
 
                         {canWrite && site.verification_status !== 'verified' && (
                           <button
                             onClick={() => openVerification(site)}
                             className="px-2 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold rounded-lg flex items-center gap-1 border border-amber-200 transition-colors"
-                            title="Complete domain verification"
+                            title={t('websites.completeVerification')}
                           >
                             <ShieldAlert className="w-3.5 h-3.5" />
-                            <span>Verify</span>
+                            <span>{t('websites.verify')}</span>
                           </button>
                         )}
 
@@ -561,7 +569,8 @@ export default function Layout({ children }) {
                             <button
                               onClick={() => openEditModal(site)}
                               className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                              title="Edit Website"
+                              title={t('websites.edit')}
+                              aria-label={t('websites.edit')}
                             >
                               <Edit className="w-4 h-4" />
                             </button>
@@ -569,7 +578,8 @@ export default function Layout({ children }) {
                             <button
                               onClick={() => handleRotateKey(site)}
                               className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
-                              title="Rotate Public Key"
+                              title={t('websites.rotateKey')}
+                              aria-label={t('websites.rotateKey')}
                             >
                               <RefreshCw className="w-4 h-4" />
                             </button>
@@ -577,7 +587,8 @@ export default function Layout({ children }) {
                             <button
                               onClick={() => handlePauseAll(site)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                              title="Kill Switch: Pause All Ads for Site"
+                              title={t('websites.killSwitch')}
+                              aria-label={t('websites.killSwitch')}
                             >
                               <PowerOff className="w-4 h-4" />
                             </button>
@@ -585,7 +596,8 @@ export default function Layout({ children }) {
                             <button
                               onClick={() => handleDelete(site)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                              title="Delete Website"
+                              title={t('websites.delete')}
+                              aria-label={t('websites.delete')}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -605,64 +617,64 @@ export default function Layout({ children }) {
       <Modal
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        title="Register Website"
+        title={t('websites.register')}
       >
         <form onSubmit={handleCreateSubmit} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Website Name
+              {t('websites.formName')}
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Developer Tech Blog"
+              placeholder={t('websites.namePlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Primary Domain
+              {t('websites.formDomain')}
             </label>
             <input
               type="text"
               required
               value={primaryDomain}
               onChange={(e) => setPrimaryDomain(e.target.value)}
-              placeholder="e.g. blog.example.com or localhost:3000"
+              placeholder={t('websites.domainPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed Domains / Origins (comma separated)
+              {t('websites.formOrigins')}
             </label>
             <input
               type="text"
               value={allowedDomainsStr}
               onChange={(e) => setAllowedDomainsStr(e.target.value)}
-              placeholder="e.g. blog.example.com, localhost:3000, *.example.com"
+              placeholder={t('websites.originsPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Ad delivery requests will check Origin/Referer against this allowlist. Enter * for unrestricted development.
+              {t('websites.originsHint')}
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Status
+              {t('common.status')}
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as any)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="active">Active (Deliver ads)</option>
-              <option value="disabled">Disabled (Do not deliver)</option>
+              <option value="active">{t('websites.activeDelivery')}</option>
+              <option value="disabled">{t('websites.disabledDelivery')}</option>
             </select>
           </div>
 
@@ -679,20 +691,19 @@ export default function Layout({ children }) {
                 <option value="">Platform-owned (legacy)</option>
                 {publishers.map((publisher) => (
                   <option key={publisher.id} value={publisher.id}>
-                    {publisher.name} ({publisher.status})
+                    {publisher.name} ({tStatus(publisher.status)})
                   </option>
                 ))}
               </select>
               <p className="text-[11px] text-slate-400 mt-1">
-                Publisher-owned sites start unverified and cannot deliver until DNS verification and monetization
-                approval are complete.
+                {t('websites.publisherHint')}
               </p>
             </div>
           )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed ad sources
+              {t('websites.allowedSources')}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {SOURCE_OPTIONS.map((source) => (
@@ -721,19 +732,18 @@ export default function Layout({ children }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Default affiliate disclosure (optional)
+              {t('websites.defaultDisclosure')}
             </label>
             <textarea
               rows={2}
               maxLength={500}
               value={defaultDisclosure}
               onChange={(event) => setDefaultDisclosure(event.target.value)}
-              placeholder="e.g. This page contains affiliate links. We may earn a commission at no extra cost to you."
+              placeholder={t('websites.disclosurePlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              A visible affiliate disclosure is always rendered on affiliate product cards, even when left empty
-              here.
+              {t('websites.disclosureHint')}
             </p>
           </div>
 
@@ -743,14 +753,14 @@ export default function Layout({ children }) {
               onClick={() => setCreateModalOpen(false)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm shadow-blue-500/20 disabled:opacity-50"
             >
-              {submitting ? 'Registering...' : 'Register Website'}
+              {submitting ? t('common.saving') : t('websites.register')}
             </button>
           </div>
         </form>
@@ -760,12 +770,12 @@ export default function Layout({ children }) {
       <Modal
         isOpen={!!editSite}
         onClose={() => setEditSite(null)}
-        title={`Edit Website: ${editSite?.name}`}
+        title={`${t('websites.edit')}: ${editSite?.name ?? ''}`}
       >
         <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Website Name
+              {t('websites.formName')}
             </label>
             <input
               type="text"
@@ -778,7 +788,7 @@ export default function Layout({ children }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Primary Domain
+              {t('websites.formDomain')}
             </label>
             <input
               type="text"
@@ -791,7 +801,7 @@ export default function Layout({ children }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed Domains (comma separated)
+              {t('websites.formOrigins')}
             </label>
             <input
               type="text"
@@ -803,41 +813,41 @@ export default function Layout({ children }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Status
+              {t('common.status')}
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as any)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="active">Active</option>
-              <option value="disabled">Disabled</option>
+              <option value="active">{tStatus('active')}</option>
+              <option value="disabled">{tStatus('disabled')}</option>
             </select>
           </div>
 
           {isAdmin && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Monetization approval
+                {t('websites.monetizationApproval')}
               </label>
               <select
                 value={monetizationStatus}
                 onChange={(event) => setMonetizationStatus(event.target.value as typeof monetizationStatus)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="pending">Pending</option>
-                <option value="enabled">Enabled (eligible to deliver)</option>
-                <option value="disabled">Disabled</option>
+                <option value="pending">{tStatus('pending')}</option>
+                <option value="enabled">{t('websites.enabledEligible')}</option>
+                <option value="disabled">{tStatus('disabled')}</option>
               </select>
               <p className="text-[11px] text-slate-400 mt-1">
-                Delivery also requires a verified domain and an active publisher account.
+                {t('websites.deliveryRequires')}
               </p>
             </div>
           )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Allowed ad sources
+              {t('websites.allowedSources')}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {SOURCE_OPTIONS.map((source) => (
@@ -866,7 +876,7 @@ export default function Layout({ children }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Default affiliate disclosure
+              {t('websites.defaultDisclosure')}
             </label>
             <textarea
               rows={2}
@@ -889,14 +899,14 @@ export default function Layout({ children }) {
               onClick={() => setEditSite(null)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm shadow-blue-500/20 disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : 'Save Changes'}
+              {submitting ? t('common.saving') : t('common.saveChanges')}
             </button>
           </div>
         </form>
@@ -906,7 +916,7 @@ export default function Layout({ children }) {
       <Modal
         isOpen={!!snippetSite}
         onClose={() => setSnippetSite(null)}
-        title={`Integration Snippet — ${snippetSite?.name}`}
+        title={`${t('websites.snippet')} — ${snippetSite?.name ?? ''}`}
         maxWidth="max-w-2xl"
       >
         {snippetSite && (
@@ -914,7 +924,7 @@ export default function Layout({ children }) {
             <div className="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
               <Shield className="w-5 h-5 text-blue-600 shrink-0" />
               <div>
-                <strong>Single Installation Promise:</strong> Paste this snippet once into your site's shared layout. After that, manage destination URLs, schedules, and creatives centrally from this dashboard without redeploying!
+                <strong>{t('websites.integrationPromise')}:</strong> {t('websites.integrationPromiseBody')}
               </div>
             </div>
 
@@ -952,22 +962,24 @@ export default function Layout({ children }) {
                 {copiedKey === 'snippet-code' ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Copied</span>
+                    <span>{t('common.copied')}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Snippet</span>
+                    <span>{t('websites.copySnippet')}</span>
                   </>
                 )}
               </button>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 flex flex-col gap-1">
-              <div className="font-semibold text-slate-800">Public Site Key</div>
+              <div className="font-semibold text-slate-800">{t('websites.publicKey')}</div>
               <div className="flex items-center justify-between">
                 <code className="font-mono text-blue-700">{snippetSite.public_site_key}</code>
-                <span className="text-[11px] text-slate-400">Allowed on: {(snippetSite.allowed_domains || []).join(', ')}</span>
+                <span className="text-[11px] text-slate-400">
+                  {t('websites.allowedOrigins')}: {(snippetSite.allowed_domains || []).join(', ')}
+                </span>
               </div>
             </div>
           </div>
@@ -1008,11 +1020,19 @@ export default function Layout({ children }) {
                   : 'Domain ownership must be verified before delivery'}
               </div>
               <p className="mt-1">
-                Domain: <strong>{verification.domain}</strong>
-                {verification.verified_at && <> · Verified at {verification.verified_at}</>}
+                {t('websites.domain')}: <strong>{verification.domain}</strong>
+                {verification.verified_at && (
+                  <>
+                    {' '}
+                    · {tStatus('verified')}:{' '}
+                    {Number.isNaN(new Date(verification.verified_at).getTime())
+                      ? verification.verified_at
+                      : new Date(verification.verified_at).toLocaleString(locale)}
+                  </>
+                )}
               </p>
               <p className="mt-1">
-                Monetization: <strong>{verification.monetization_status}</strong>. Publisher accounts must also be
+                {t('websites.monetization')}: <strong>{tStatus(verification.monetization_status)}</strong>. Publisher accounts must also be
                 active for delivery.
               </p>
             </div>
@@ -1095,7 +1115,7 @@ export default function Layout({ children }) {
                 }}
                 className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
               >
-                Close
+                {t('common.close')}
               </button>
               {verification.verification_status !== 'verified' && canWrite && (
                 <>
@@ -1106,7 +1126,7 @@ export default function Layout({ children }) {
                       disabled={verifying}
                       className="px-4 py-2 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-200 rounded-lg disabled:opacity-50"
                     >
-                      Admin override: mark verified
+                      {t('websites.adminOverride')}
                     </button>
                   )}
                   <button
@@ -1129,14 +1149,14 @@ export default function Layout({ children }) {
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg"
                 >
-                  <Check className="w-3.5 h-3.5" /> Done
+                  <Check className="w-3.5 h-3.5" /> {t('common.done')}
                 </button>
               )}
             </div>
           </div>
         ) : (
           <div className="py-8 text-center text-sm text-slate-500">
-            Verification details are unavailable. Close this dialog and try again.
+            {t('websites.verificationUnavailable')}
           </div>
         )}
       </Modal>

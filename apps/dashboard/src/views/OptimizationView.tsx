@@ -19,6 +19,7 @@ import {
   Site,
 } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 
 interface OptimizationViewProps {
   onNotify: (type: 'success' | 'error' | 'info', msg: string) => void;
@@ -33,27 +34,27 @@ const STATUS_STYLES: Record<Experiment['status'], string> = {
   completed: 'border-blue-200 bg-blue-50 text-blue-700',
 };
 
-const OBJECTIVE_LABELS: Record<Experiment['objective'], string> = {
-  ctr: 'CTR',
-  conversion_rate: 'Conversion rate',
-  revenue: 'Revenue per 1,000 impressions',
-};
-
-function formatNumber(value?: number): string {
-  return new Intl.NumberFormat('en-US').format(value || 0);
+function formatNumber(value?: number, locale = 'en-US'): string {
+  return new Intl.NumberFormat(locale || 'en-US').format(value || 0);
 }
 
 function formatPercent(value?: number): string {
   return `${(value || 0).toFixed(2)}%`;
 }
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, locale?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale);
 }
 
 export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
+  const objectiveLabels: Record<Experiment['objective'], string> = {
+    ctr: t('optimization.ctr'),
+    conversion_rate: t('optimization.conversionRate'),
+    revenue: t('optimization.revenuePerThousand'),
+  };
   const [tab, setTab] = useState<OptimizationTab>('experiments');
   const [sites, setSites] = useState<Site[]>([]);
   const [placements, setPlacements] = useState<Placement[]>([]);
@@ -280,11 +281,10 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <FlaskConical className="h-6 w-6 text-slate-500" /> Optimization & experiments
+            <FlaskConical className="h-6 w-6 text-slate-500" /> {t('optimization.title')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">
-            Run true weighted rotation, compare campaign variants by CTR, conversion rate, or revenue,
-            auto-allocate delivery weight, and declare a winner when a variant clears your sample and lift thresholds.
+            {t('optimization.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start">
@@ -294,14 +294,14 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
           <button
             type="button"
             onClick={tab === 'experiments' ? openExperiment : () => setSegmentModal(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <Plus className="h-3.5 w-3.5" /> {tab === 'experiments' ? 'New experiment' : 'New segment'}
+            <Plus className="h-3.5 w-3.5" /> {tab === 'experiments' ? t('optimization.newExperiment') : t('optimization.newSegment')}
           </button>
         </div>
       </div>
@@ -312,14 +312,14 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
           onClick={() => setTab('experiments')}
           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${tab === 'experiments' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
         >
-          <FlaskConical className="h-3.5 w-3.5" /> Experiments
+          <FlaskConical className="h-3.5 w-3.5" /> {t('optimization.experiments')}
         </button>
         <button
           type="button"
           onClick={() => setTab('segments')}
           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${tab === 'segments' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
         >
-          <Users className="h-3.5 w-3.5" /> Audience segments
+          <Users className="h-3.5 w-3.5" /> {t('optimization.segments')}
         </button>
       </div>
 
@@ -336,10 +336,10 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-bold text-slate-900">{experiment.name}</h3>
                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${STATUS_STYLES[experiment.status] || 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-                        {experiment.status}
+                        {tStatus(experiment.status)}
                       </span>
                       <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                        {OBJECTIVE_LABELS[experiment.objective] || experiment.objective || 'Balanced'}
+                        {objectiveLabels[experiment.objective] || experiment.objective || 'Balanced'}
                       </span>
                       {winner && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
@@ -348,26 +348,26 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                       )}
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
-                      {siteName(experiment.site_id)} · {placementName(experiment.placement_id)} · min {formatNumber(experiment.min_impressions)} impressions / variant · lift ≥ {experiment.min_lift_percent}%
+                      {siteName(experiment.site_id)} · {placementName(experiment.placement_id)} · min {formatNumber(experiment.min_impressions, locale)} impressions / variant · lift ≥ {experiment.min_lift_percent}%
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      Started {formatDate(experiment.started_at)} · total {formatNumber(experiment.metrics?.total_impressions || 0)} impressions
+                      Started {formatDate(experiment.started_at, locale)} · total {formatNumber(experiment.metrics?.total_impressions || 0, locale)} impressions
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {experiment.status === 'running' ? (
-                      <button type="button" onClick={() => changeExperimentStatus(experiment, 'paused')} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50" title="Pause">
+                      <button type="button" onClick={() => changeExperimentStatus(experiment, 'paused')} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50" title={t('optimization.pause')} aria-label={t('optimization.pause')}>
                         <Pause className="h-4 w-4" />
                       </button>
                     ) : (
-                      <button type="button" onClick={() => changeExperimentStatus(experiment, 'running')} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50" title="Start">
+                      <button type="button" onClick={() => changeExperimentStatus(experiment, 'running')} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50" title={t('optimization.start')} aria-label={t('optimization.start')}>
                         <Play className="h-4 w-4" />
                       </button>
                     )}
-                    <button type="button" onClick={() => optimize(experiment)} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50" title="Run optimizer now">
-                      Optimize
+                    <button type="button" onClick={() => optimize(experiment)} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50" title={t('optimization.runOptimizer')}>
+                      {t('optimization.optimize')}
                     </button>
-                    <button type="button" onClick={() => deleteExperiment(experiment)} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50" title="Delete">
+                    <button type="button" onClick={() => deleteExperiment(experiment)} disabled={busyId === experiment.id} className="rounded-lg border border-slate-200 p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50" title={t('optimization.delete')} aria-label={t('optimization.delete')}>
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -377,15 +377,15 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                   <table className="w-full text-left text-xs">
                     <thead className="text-[10px] uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="pb-2 font-semibold">Variant</th>
-                        <th className="pb-2 font-semibold">Weight</th>
-                        <th className="pb-2 text-right font-semibold">Impressions</th>
-                        <th className="pb-2 text-right font-semibold">Clicks</th>
-                        <th className="pb-2 text-right font-semibold">CTR</th>
-                        <th className="pb-2 text-right font-semibold">Conversions</th>
-                        <th className="pb-2 text-right font-semibold">CVR</th>
-                        <th className="pb-2 text-right font-semibold">Revenue / 1k</th>
-                        <th className="pb-2 text-right font-semibold">Score</th>
+                        <th className="pb-2 font-semibold">{t('optimization.variant')}</th>
+                        <th className="pb-2 font-semibold">{t('optimization.weight')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.impressions')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.clicks')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.ctr')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.conversions')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.cvr')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.revenuePerK')}</th>
+                        <th className="pb-2 text-right font-semibold">{t('optimization.score')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -394,14 +394,14 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                           <td className="py-2">
                             <div className="font-medium text-slate-800">{variant.name || variant.campaign_name}</div>
                             <div className="text-[10px] text-slate-400">
-                              {variant.is_control ? 'Control · ' : ''}{variant.campaign_id}
+                              {variant.is_control ? `${t('optimization.control')} · ` : ''}{variant.campaign_id}
                             </div>
                           </td>
                           <td className="py-2 tabular-nums text-slate-600">{variant.weight}</td>
-                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.impressions)}</td>
-                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.clicks)}</td>
+                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.impressions, locale)}</td>
+                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.clicks, locale)}</td>
                           <td className="py-2 text-right tabular-nums text-slate-700">{formatPercent(variant.ctr)}</td>
-                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.conversions)}</td>
+                          <td className="py-2 text-right tabular-nums text-slate-600">{formatNumber(variant.conversions, locale)}</td>
                           <td className="py-2 text-right tabular-nums text-slate-700">{formatPercent(variant.conversion_rate)}</td>
                           <td className="py-2 text-right tabular-nums text-slate-600">
                             {((variant.revenue_per_mille_cents || 0) / 100).toFixed(2)}
@@ -420,13 +420,12 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
           {!loading && experiments.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
               <FlaskConical className="mx-auto h-8 w-8 text-slate-300" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-800">No experiments yet</h3>
+              <h3 className="mt-3 text-sm font-semibold text-slate-800">{t('optimization.noExperiments')}</h3>
               <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                Create an A/B test on a placement. The delivery API routes each visitor to a variant
-                by weight, and the optimizer adjusts allocation or picks a winner.
+                {t('optimization.noExperimentsBody')}
               </p>
               <button type="button" onClick={openExperiment} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-                <Plus className="h-3.5 w-3.5" /> Create experiment
+                <Plus className="h-3.5 w-3.5" /> {t('optimization.createExperiment')}
               </button>
             </div>
           )}
@@ -439,12 +438,12 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Segment</th>
-                  <th className="px-4 py-3 font-semibold">Site</th>
-                  <th className="px-4 py-3 font-semibold">Rules</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Created</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                  <th className="px-4 py-3 font-semibold">{t('optimization.segment')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('optimization.site')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('optimization.rules')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('optimization.status')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('optimization.created')}</th>
+                  <th className="px-4 py-3 text-right font-semibold">{t('optimization.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -463,25 +462,25 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                           </span>
                         ))}
                         {Object.keys(segment.rules || {}).length === 0 && (
-                          <span className="text-[11px] text-slate-400">Everyone</span>
+                          <span className="text-[11px] text-slate-400">{t('optimization.everyone')}</span>
                         )}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${segment.status === 'active' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-100 text-slate-500'}`}>
-                        {segment.status}
+                        {tStatus(segment.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{formatDate(segment.created_at)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{formatDate(segment.created_at, locale)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button type="button" onClick={() => deleteSegment(segment)} disabled={busyId === segment.id} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50" aria-label="Delete segment">
+                      <button type="button" onClick={() => deleteSegment(segment)} disabled={busyId === segment.id} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50" aria-label={t('optimization.delete')}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </td>
                   </tr>
                 ))}
                 {segments.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">No audience segments yet.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">{t('optimization.noSegments')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -489,58 +488,58 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
         </div>
       )}
 
-      <Modal isOpen={experimentModal} onClose={() => setExperimentModal(false)} title="New experiment" maxWidth="max-w-3xl">
+      <Modal isOpen={experimentModal} onClose={() => setExperimentModal(false)} title={t('optimization.newExperiment')} maxWidth="max-w-3xl">
         <form onSubmit={createExperiment} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Experiment name</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.experimentName')}</label>
               <input value={experimentName} onChange={(event) => setExperimentName(event.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Site</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.site')}</label>
               <select value={siteId} onChange={(event) => { setSiteId(event.target.value); setPlacementId(''); setVariantSelection({}); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
                 {sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Placement</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.placement')}</label>
               <select value={placementId} onChange={(event) => { setPlacementId(event.target.value); setVariantSelection({}); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value="">Select placement</option>
+                <option value="">{t('optimization.selectPlacement')}</option>
                 {sitePlacements.map((placement) => <option key={placement.id} value={placement.id}>{placement.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Objective</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.objective')}</label>
               <select value={objective} onChange={(event) => setObjective(event.target.value as Experiment['objective'])} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value="ctr">CTR</option>
-                <option value="conversion_rate">Conversion rate</option>
-                <option value="revenue">Revenue / 1,000 impressions</option>
+                <option value="ctr">{t('optimization.ctr')}</option>
+                <option value="conversion_rate">{t('optimization.conversionRate')}</option>
+                <option value="revenue">{t('optimization.revenuePerThousand')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Initial status</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.initialStatus')}</label>
               <select value={experimentStatus} onChange={(event) => setExperimentStatus(event.target.value as 'draft' | 'running')} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value="draft">Draft</option>
-                <option value="running">Running</option>
+                <option value="draft">{tStatus('draft')}</option>
+                <option value="running">{t('optimization.running')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Min impressions per variant</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.minImpressions')}</label>
               <input type="number" min={1} value={minImpressions} onChange={(event) => setMinImpressions(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Minimum lift (%)</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.minLift')}</label>
               <input type="number" min={0} value={minLift} onChange={(event) => setMinLift(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <label className="flex items-center gap-2 text-xs text-slate-600 sm:col-span-2">
               <input type="checkbox" checked={autoWinner} onChange={(event) => setAutoWinner(event.target.checked)} />
-              Automatically allocate weight and declare a winner when the threshold is met
+              {t('optimization.autoAllocate')}
             </label>
           </div>
 
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Variants</div>
-            <p className="mt-1 text-[11px] text-slate-400">Select at least two campaigns from this placement.</p>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('optimization.variants')}</div>
+            <p className="mt-1 text-[11px] text-slate-400">{t('optimization.selectTwo')}</p>
             <div className="mt-2 space-y-2">
               {placementCampaigns.map((campaign) => {
                 const selected = variantSelection[campaign.id];
@@ -557,12 +556,12 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                           }))}
                         />
                         <span className="font-medium">{campaign.name}</span>
-                        <span className="text-[10px] text-slate-400">{campaign.status}</span>
+                        <span className="text-[10px] text-slate-400">{tStatus(campaign.status)}</span>
                       </label>
                       {selected?.selected && (
                         <div className="flex items-center gap-3">
                           <label className="flex items-center gap-1 text-[11px] text-slate-500">
-                            Weight
+                            {t('optimization.weight')}
                             <input
                               type="number"
                               min={1}
@@ -583,7 +582,7 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                                 [campaign.id]: { ...current[campaign.id], control: event.target.checked },
                               }))}
                             />
-                            Control
+                            {t('optimization.control')}
                           </label>
                         </div>
                       )}
@@ -592,56 +591,56 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
                 );
               })}
               {placementCampaigns.length === 0 && (
-                <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">No campaigns on this placement yet.</p>
+                <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">{t('optimization.noCampaigns')}</p>
               )}
             </div>
           </div>
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setExperimentModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button>
+            <button type="button" onClick={() => setExperimentModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button>
             <button type="submit" disabled={busyId === 'create-experiment'} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
               {busyId === 'create-experiment' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FlaskConical className="h-3.5 w-3.5" />}
-              Create experiment
+              {t('optimization.createExperiment')}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={segmentModal} onClose={() => setSegmentModal(false)} title="New audience segment">
+      <Modal isOpen={segmentModal} onClose={() => setSegmentModal(false)} title={t('optimization.newSegment')}>
         <form onSubmit={createSegment} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Site</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.site')}</label>
             <select value={segmentSite} onChange={(event) => setSegmentSite(event.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
               {sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Name</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('common.name')}</label>
             <input value={segmentName} onChange={(event) => setSegmentName(event.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Description</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('common.description')}</label>
             <input value={segmentDescription} onChange={(event) => setSegmentDescription(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">UTM source</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.utmSource')}</label>
               <input value={segmentUtmSource} onChange={(event) => setSegmentUtmSource(event.target.value)} placeholder="newsletter" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">UTM campaign</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.utmCampaign')}</label>
               <input value={segmentUtmCampaign} onChange={(event) => setSegmentUtmCampaign(event.target.value)} placeholder="autumn" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Device</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.device')}</label>
               <select value={segmentDevice} onChange={(event) => setSegmentDevice(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value="">Any device</option>
-                <option value="desktop">Desktop</option>
-                <option value="mobile">Mobile</option>
+                <option value="">{t('optimization.anyDevice')}</option>
+                <option value="desktop">{t('optimization.desktop')}</option>
+                <option value="mobile">{t('optimization.mobile')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Referrer contains</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('optimization.referrer')}</label>
               <input value={segmentReferrer} onChange={(event) => setSegmentReferrer(event.target.value)} placeholder="google.com" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
           </div>
@@ -650,10 +649,10 @@ export const OptimizationView: React.FC<OptimizationViewProps> = ({ onNotify }) 
             the landing-page query parameters; device is inferred from the user agent.
           </p>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setSegmentModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button>
+            <button type="button" onClick={() => setSegmentModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button>
             <button type="submit" disabled={busyId === 'create-segment'} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
               {busyId === 'create-segment' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Create segment
+              {t('common.create')}
             </button>
           </div>
         </form>

@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import {
   PartnerInquiry,
   PartnerInquiryKind,
@@ -39,12 +40,13 @@ function safeWebsite(value: string): string {
   return /^https?:\/\//i.test(value) ? value : '';
 }
 
-function formatReceived(value: string): string {
+function formatReceived(value: string, locale: string): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
   const [inquiries, setInquiries] = useState<PartnerInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -112,7 +114,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Inbox className="w-6 h-6 text-slate-500" /> Partner inquiries
+            <Inbox className="w-6 h-6 text-slate-500" /> {t('inquiries.title')}
           </h2>
           <p className="text-sm text-slate-500 mt-1">
             Publisher and client applications submitted from the public site. Nothing is provisioned
@@ -124,25 +126,25 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
           disabled={loading}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 px-3 py-2 rounded-lg transition-colors self-start sm:self-auto"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('inquiries.total')}</div>
           <div className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">{counts.total}</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">New</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('inquiries.new')}</div>
           <div className="mt-1 text-2xl font-bold text-blue-700 tabular-nums">{counts.new}</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Publishers</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('inquiries.publishers')}</div>
           <div className="mt-1 text-2xl font-bold text-teal-700 tabular-nums">{counts.publishers}</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Clients</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('inquiries.clients')}</div>
           <div className="mt-1 text-2xl font-bold text-indigo-700 tabular-nums">{counts.clients}</div>
         </div>
       </div>
@@ -155,34 +157,34 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search name, email, company, or text"
-              aria-label="Search partner inquiries"
+              placeholder={t('inquiries.searchPlaceholder')}
+              aria-label={t('inquiries.searchPlaceholder')}
               className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="sr-only" htmlFor="inquiry-kind-filter">Filter by type</label>
+            <label className="sr-only" htmlFor="inquiry-kind-filter">{t('inquiries.filterType')}</label>
             <select
               id="inquiry-kind-filter"
               value={kindFilter}
               onChange={(event) => setKindFilter(event.target.value as KindFilter)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
-              <option value="all">All types</option>
-              <option value="publisher">Publishers</option>
-              <option value="client">Clients</option>
+              <option value="all">{t('inquiries.allTypes')}</option>
+              <option value="publisher">{t('inquiries.publishers')}</option>
+              <option value="client">{t('inquiries.clients')}</option>
             </select>
-            <label className="sr-only" htmlFor="inquiry-status-filter">Filter by status</label>
+            <label className="sr-only" htmlFor="inquiry-status-filter">{t('inquiries.filterStatus')}</label>
             <select
               id="inquiry-status-filter"
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
-              <option value="all">All statuses</option>
-              <option value="new">New</option>
-              <option value="reviewing">Reviewing</option>
-              <option value="closed">Closed</option>
+              <option value="all">{t('inquiries.allStatuses')}</option>
+              <option value="new">{t('inquiries.new')}</option>
+              <option value="reviewing">{tStatus('reviewing')}</option>
+              <option value="closed">{tStatus('closed')}</option>
             </select>
             {filtersActive && (
               <button
@@ -194,7 +196,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                 }}
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear
+                <X className="h-3.5 w-3.5" aria-hidden="true" /> {t('common.clear')}
               </button>
             )}
           </div>
@@ -208,7 +210,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
               onClick={load}
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Try again
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> {t('inquiries.tryAgain')}
             </button>
           </div>
         ) : (
@@ -216,12 +218,12 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Received</th>
-                  <th className="px-5 py-3 font-semibold">Type</th>
-                  <th className="px-5 py-3 font-semibold">Contact</th>
-                  <th className="px-5 py-3 font-semibold">Company / site</th>
-                  <th className="px-5 py-3 font-semibold">Message</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.received')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.type')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.contact')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.companySite')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.message')}</th>
+                  <th className="px-5 py-3 font-semibold">{t('inquiries.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -232,7 +234,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                     <React.Fragment key={inquiry.id}>
                       <tr className="align-top hover:bg-slate-50/70">
                         <td className="px-5 py-4 text-xs text-slate-600 whitespace-nowrap tabular-nums">
-                          {formatReceived(inquiry.created_at)}
+                          {formatReceived(inquiry.created_at, locale)}
                         </td>
                         <td className="px-5 py-4">
                           <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${kindStyle[inquiry.kind]}`}>
@@ -284,7 +286,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                         </td>
                         <td className="px-5 py-4">
                           <span className={`mb-2 inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${statusStyle[inquiry.status]}`}>
-                            {inquiry.status}
+                            {inquiry.status === 'new' ? t('inquiries.new') : tStatus(inquiry.status)}
                           </span>
                           <label className="sr-only" htmlFor={`status-${inquiry.id}`}>
                             Update status for {inquiry.name}
@@ -298,7 +300,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                           >
                             {STATUS_OPTIONS.map((status) => (
                               <option key={status} value={status}>
-                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                                {status === 'new' ? t('inquiries.new') : tStatus(status)}
                               </option>
                             ))}
                           </select>
@@ -316,7 +318,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                               </p>
                               <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
                                 <a href={`mailto:${inquiry.email}`} className="font-semibold text-blue-700 hover:underline">
-                                  Reply by email
+                                  {t('inquiries.replyEmail')}
                                 </a>
                                 {website && (
                                   <a
@@ -325,10 +327,10 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                                     rel="noreferrer noopener"
                                     className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline"
                                   >
-                                    Open website <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                    {t('inquiries.openWebsite')} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                                   </a>
                                 )}
-                                <span>Last updated {formatReceived(inquiry.updated_at)}</span>
+                                <span>Last updated {formatReceived(inquiry.updated_at, locale)}</span>
                               </div>
                             </div>
                           </td>
@@ -349,7 +351,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
                 {loading && inquiries.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
-                      Loading partner inquiries…
+                      {t('inquiries.loading')}
                     </td>
                   </tr>
                 )}
@@ -362,7 +364,7 @@ export const InquiriesView: React.FC<InquiriesViewProps> = ({ onNotify }) => {
           <span>
             Showing {visible.length} of {inquiries.length} loaded inquiries
           </span>
-          <span>Status changes are recorded in the audit log.</span>
+          <span>{t('inquiries.auditNote')}</span>
         </div>
       </div>
     </div>

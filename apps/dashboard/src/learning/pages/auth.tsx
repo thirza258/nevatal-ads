@@ -1,5 +1,6 @@
 import React, { FormEvent, useState } from 'react';
 import { ArrowRight, GraduationCap, LayoutDashboard, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { learningApi } from '../api';
 import { Container } from '../components';
 import { Link, safeInternalPath, useRouter } from '../router';
@@ -18,51 +19,55 @@ const AuthShell: React.FC<{
   subtitle: string;
   children: React.ReactNode;
   footer: React.ReactNode;
-}> = ({ title, subtitle, children, footer }) => (
-  <Container className="py-12 sm:py-16">
-    <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
-      <div className="hidden lg:block">
-        <div className="lc-eyebrow">AdControl Learning</div>
-        <h2 className="mt-3 text-4xl font-bold leading-tight tracking-[-0.03em] text-slate-950">
-          Learn the craft. <br />Measure it honestly.
-        </h2>
-        <p className="mt-4 max-w-md text-base leading-7 text-slate-600">
-          A free learning account keeps your progress and gives you a place to return to. All
-          courses and features are 100% free with no payment details, billing, or subscription required.
-        </p>
-        <ul className="mt-8 space-y-4 text-sm text-slate-700">
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span><strong className="font-semibold text-slate-900">Structured courses.</strong> Short lessons, practical exercises, and checks for understanding.</span>
-          </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span><strong className="font-semibold text-slate-900">Private by default.</strong> No tracking ads, no named-learner analytics, and a one-click data export.</span>
-          </li>
-          <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
-              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span><strong className="font-semibold text-slate-900">No automatic changes.</strong> Exercises never alter a live campaign or publisher site.</span>
-          </li>
-        </ul>
-      </div>
+}> = ({ title, subtitle, children, footer }) => {
+  const { t } = useI18n();
+  return (
+    <Container className="py-12 sm:py-16">
+      <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+        <div className="hidden lg:block">
+          <div className="lc-eyebrow">{t('learning.auth.brand')}</div>
+          <h2 className="mt-3 text-4xl font-bold leading-tight tracking-[-0.03em] text-slate-950">
+            {t('learning.auth.learnCraft')} <br />{t('learning.auth.measureHonestly')}
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-7 text-slate-600">
+            A free learning account keeps your progress and gives you a place to return to. All
+            courses and features are 100% free with no payment details, billing, or subscription required.
+          </p>
+          <ul className="mt-8 space-y-4 text-sm text-slate-700">
+            <li className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span><strong className="font-semibold text-slate-900">{t('learning.auth.structured')}</strong> {t('learning.auth.shortLessons')}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span><strong className="font-semibold text-slate-900">Private by default.</strong> {t('learning.auth.privacy')}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span><strong className="font-semibold text-slate-900">{t('learning.auth.noAutomatic')}</strong> {t('learning.auth.noAutomaticBody')}</span>
+            </li>
+          </ul>
+        </div>
 
-      <div className="lc-card p-6 sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{subtitle}</p>
-        <div className="mt-6">{children}</div>
-        <div className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">{footer}</div>
+        <div className="lc-card p-6 sm:p-8">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950">{title}</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">{subtitle}</p>
+          <div className="mt-6">{children}</div>
+          <div className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">{footer}</div>
+        </div>
       </div>
-    </div>
-  </Container>
-);
+    </Container>
+  );
+};
 
 export const LoginPage: React.FC = () => {
+  const { t } = useI18n();
   const { search, navigate } = useRouter();
   const { user, authReady, setUser, signOut } = useAuth();
   const [email, setEmail] = useState('');
@@ -73,7 +78,7 @@ export const LoginPage: React.FC = () => {
   const destination = nextPath(search, fallback);
 
   useSeo({
-    title: 'Sign in',
+    title: t('learning.auth.signIn'),
     description: 'Sign in to AdControl Learning to continue a course and keep your progress.',
     noindex: true,
   });
@@ -101,23 +106,23 @@ export const LoginPage: React.FC = () => {
     return (
       <Container className="py-16">
         <div className="lc-card mx-auto max-w-md p-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">You are already signed in</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.auth.alreadyIn')}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Signed in as <strong className="font-semibold text-slate-900">{user.email}</strong>.
+            {t('learning.auth.signedInAs')} <strong className="font-semibold text-slate-900">{user.email}</strong>.
           </p>
           <div className="mt-6 flex flex-col gap-2">
             {isLearningUser(user) ? (
               <Link to={destination} className="lc-button lc-button-primary">
-                Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {t('learning.auth.continueBtn')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
               <a href="/dashboard" className="lc-button lc-button-primary">
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                Open operations dashboard
+                {t('learning.auth.openOps')}
               </a>
             )}
             <button type="button" onClick={() => signOut()} className="lc-button lc-button-secondary">
-              Sign out and use another account
+              {t('learning.auth.signOutOther')}
             </button>
           </div>
         </div>
@@ -127,14 +132,14 @@ export const LoginPage: React.FC = () => {
 
   return (
     <AuthShell
-      title="Sign in"
+      title={t('learning.auth.signIn')}
       subtitle="Continue a course, track your progress, and pick up where you left off."
       footer={
         <div className="space-y-2">
           <p>
             New here?{' '}
             <Link to={`/register?next=${encodeURIComponent(destination)}`} className="lc-link">
-              Create a free account
+              {t('learning.auth.createAccount')}
             </Link>
             .
           </p>
@@ -155,7 +160,7 @@ export const LoginPage: React.FC = () => {
           </div>
         )}
         <div>
-          <label htmlFor="login-email" className="lc-label">Email address</label>
+          <label htmlFor="login-email" className="lc-label">{t('learning.auth.email')}</label>
           <input
             id="login-email"
             type="email"
@@ -168,7 +173,7 @@ export const LoginPage: React.FC = () => {
           />
         </div>
         <div>
-          <label htmlFor="login-password" className="lc-label">Password</label>
+          <label htmlFor="login-password" className="lc-label">{t('learning.auth.password')}</label>
           <input
             id="login-password"
             type="password"
@@ -180,7 +185,7 @@ export const LoginPage: React.FC = () => {
           />
         </div>
         <button type="submit" disabled={submitting} className="lc-button lc-button-primary w-full">
-          {submitting ? 'Signing in…' : 'Sign in'}
+          {submitting ? t('learning.auth.signingIn') : t('learning.auth.signIn')}
         </button>
       </form>
     </AuthShell>
@@ -188,6 +193,7 @@ export const LoginPage: React.FC = () => {
 };
 
 export const RegisterPage: React.FC = () => {
+  const { t } = useI18n();
   const { search, navigate } = useRouter();
   const { user, authReady, setUser } = useAuth();
   const [email, setEmail] = useState('');
@@ -198,7 +204,7 @@ export const RegisterPage: React.FC = () => {
   const destination = nextPath(search, '/my-learning');
 
   useSeo({
-    title: 'Create your free account',
+    title: t('learning.auth.createFree'),
     description: 'Create a free AdControl Learning account to enroll in courses and save progress.',
     noindex: true,
   });
@@ -207,11 +213,11 @@ export const RegisterPage: React.FC = () => {
     event.preventDefault();
     setError(null);
     if (password.length < 12) {
-      setError('Use a password of at least 12 characters.');
+      setError(t('learning.auth.passwordTooShort'));
       return;
     }
     if (password !== confirm) {
-      setError('The two passwords do not match.');
+      setError(t('learning.auth.passwordMismatch'));
       return;
     }
     setSubmitting(true);
@@ -230,15 +236,15 @@ export const RegisterPage: React.FC = () => {
     return (
       <Container className="py-16">
         <div className="lc-card mx-auto max-w-md p-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">You are already signed in</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950">{t('learning.auth.alreadyIn')}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Signed in as <strong className="font-semibold text-slate-900">{user.email}</strong>.
+            {t('learning.auth.signedInAs')} <strong className="font-semibold text-slate-900">{user.email}</strong>.
           </p>
           <div className="mt-6">
             {isLearningUser(user) ? (
-              <Link to={destination} className="lc-button lc-button-primary">Continue learning</Link>
+              <Link to={destination} className="lc-button lc-button-primary">{t('learning.auth.continueLearning')}</Link>
             ) : (
-              <a href="/dashboard" className="lc-button lc-button-primary">Open operations dashboard</a>
+              <a href="/dashboard" className="lc-button lc-button-primary">{t('learning.auth.openOps')}</a>
             )}
           </div>
         </div>
@@ -248,12 +254,12 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <AuthShell
-      title="Create your free account"
+      title={t('learning.auth.createFree')}
       subtitle="One account for every course. Create it here, then choose a course from the catalog."
       footer={
         <p>
           Already have an account?{' '}
-          <Link to={`/login?next=${encodeURIComponent(destination)}`} className="lc-link">Sign in</Link>
+          <Link to={`/login?next=${encodeURIComponent(destination)}`} className="lc-link">{t('learning.auth.signIn')}</Link>
           . By creating an account you agree to the{' '}
           <Link to="/privacy" className="lc-link">privacy notice</Link>.
         </p>
@@ -266,7 +272,7 @@ export const RegisterPage: React.FC = () => {
           </div>
         )}
         <div>
-          <label htmlFor="register-email" className="lc-label">Email address</label>
+          <label htmlFor="register-email" className="lc-label">{t('learning.auth.email')}</label>
           <input
             id="register-email"
             type="email"
@@ -279,7 +285,7 @@ export const RegisterPage: React.FC = () => {
           />
         </div>
         <div>
-          <label htmlFor="register-password" className="lc-label">Password</label>
+          <label htmlFor="register-password" className="lc-label">{t('learning.auth.password')}</label>
           <input
             id="register-password"
             type="password"
@@ -293,11 +299,11 @@ export const RegisterPage: React.FC = () => {
             aria-describedby="register-password-hint"
           />
           <p id="register-password-hint" className="mt-1.5 text-xs leading-5 text-slate-500">
-            At least 12 characters. A passphrase is easier to remember and harder to guess.
+            {t('learning.auth.passwordHint')}
           </p>
         </div>
         <div>
-          <label htmlFor="register-confirm" className="lc-label">Confirm password</label>
+          <label htmlFor="register-confirm" className="lc-label">{t('learning.auth.confirmPassword')}</label>
           <input
             id="register-confirm"
             type="password"
@@ -311,10 +317,10 @@ export const RegisterPage: React.FC = () => {
           />
         </div>
         <button type="submit" disabled={submitting} className="lc-button lc-button-primary w-full">
-          {submitting ? 'Creating your account…' : 'Create free account'}
+          {submitting ? t('learning.auth.creating') : t('learning.layout.createFreeAccount')}
         </button>
         <p className="text-center text-xs leading-5 text-slate-500">
-          Creating an account does not enroll you in a course automatically. Choose a course after signing in.
+          {t('learning.auth.createNotice')}
         </p>
       </form>
     </AuthShell>

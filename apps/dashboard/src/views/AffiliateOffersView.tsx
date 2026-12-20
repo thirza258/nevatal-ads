@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { AffiliateOffer, Campaign, Placement, Publisher, Site } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 import {
   AlertTriangle,
   Check,
@@ -42,10 +43,10 @@ const VALIDATION_STYLES: Record<string, string> = {
   rejected: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 
-function formatDate(value?: string): string {
+function formatDate(value: string | undefined, locale: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(locale);
 }
 
 /**
@@ -74,6 +75,7 @@ function toIsoUtc(local: string): string {
 }
 
 export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNotify, role }) => {
+  const { t, tStatus, locale } = useI18n();
   const canWrite = role === 'admin' || role === 'publisher';
   const isAdmin = role === 'admin';
 
@@ -137,7 +139,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
         setPublishers(await api.getPublishers());
       }
     } catch (err: any) {
-      onNotify('error', err.message || 'Failed to load affiliate offers');
+      onNotify('error', err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -429,7 +431,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Affiliate Offers</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('affiliate.title')}</h2>
           <p className="text-sm text-slate-500 mt-1">
             Manually entered Shopee or affiliate links served through a first-party, signed redirect. AdControl
             observes clicks and outbound redirects; it does not claim externally confirmed conversions or
@@ -442,29 +444,29 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             disabled={isAdmin && publishers.length === 0}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all self-start"
           >
-            <Plus className="w-4 h-4" /> New Affiliate Offer
+            <Plus className="w-4 h-4" /> {t('affiliate.newOffer')}
           </button>
         )}
       </div>
 
       {!canWrite && (
         <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-          Read-only analyst view. Offer destinations are visible to authorized analysts but cannot be changed.
+          {t('affiliate.analystReadOnly')}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Offers visible</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t('affiliate.offersVisible')}</div>
           <div className="mt-1 text-2xl font-bold text-slate-900">{stats.total}</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active offers</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t('affiliate.activeOffers')}</div>
           <div className="mt-1 text-2xl font-bold text-emerald-700">{stats.active}</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Not structurally validated
+            {t('affiliate.notValidated')}
           </div>
           <div className="mt-1 text-2xl font-bold text-amber-700">{stats.unverified}</div>
         </div>
@@ -478,7 +480,8 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search offers, merchants, URLs..."
+              placeholder={t('common.search')}
+              aria-label={t('common.search')}
               className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -486,24 +489,24 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Filter by offer status"
+            aria-label={t('affiliate.offerStatus')}
           >
-            <option value="all">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-            <option value="paused">Paused</option>
-            <option value="expired">Expired</option>
-            <option value="rejected">Rejected</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('affiliate.allStatuses')}</option>
+            <option value="draft">{tStatus('draft')}</option>
+            <option value="active">{tStatus('active')}</option>
+            <option value="paused">{tStatus('paused')}</option>
+            <option value="expired">{tStatus('expired')}</option>
+            <option value="rejected">{tStatus('rejected')}</option>
+            <option value="archived">{tStatus('archived')}</option>
           </select>
           {isAdmin && (
             <select
               value={publisherFilter}
               onChange={(event) => setPublisherFilter(event.target.value)}
               className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-label="Filter by publisher"
+              aria-label={t('affiliate.publisher')}
             >
-              <option value="all">All publishers</option>
+              <option value="all">{t('affiliate.allPublishers')}</option>
               {publishers.map((publisher) => (
                 <option key={publisher.id} value={publisher.id}>
                   {publisher.name}
@@ -518,15 +521,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
         {loading ? (
           <div className="p-12 flex items-center justify-center gap-2 text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading affiliate offers...
+            <Loader2 className="w-4 h-4 animate-spin" /> {t('affiliate.loading')}
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-2">
             <Ticket className="w-10 h-10 text-slate-300" />
-            <div className="font-semibold text-slate-700">No affiliate offers found</div>
+            <div className="font-semibold text-slate-700">{t('affiliate.emptyTitle')}</div>
             <div className="text-xs text-slate-400">
-              Add a manually entered affiliate offer, validate its HTTPS structure, and place it as a product
-              card.
+              {t('affiliate.emptyBody')}
             </div>
           </div>
         ) : (
@@ -534,11 +536,11 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Product</th>
-                  <th className="px-6 py-3.5">Affiliate destination</th>
-                  <th className="px-6 py-3.5">Publisher</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t('affiliate.product')}</th>
+                  <th className="px-6 py-3.5">{t('affiliate.destination')}</th>
+                  <th className="px-6 py-3.5">{t('affiliate.publisher')}</th>
+                  <th className="px-6 py-3.5">{t('common.status')}</th>
+                  <th className="px-6 py-3.5 text-right">{t('affiliate.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -590,7 +592,8 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                         <button
                           onClick={() => copyUrl(offer)}
                           className="shrink-0 text-slate-400 hover:text-slate-600 p-1 rounded"
-                          title="Copy exact affiliate URL"
+                          title={t('affiliate.copyUrl')}
+                          aria-label={t('affiliate.copyUrl')}
                         >
                           {copiedId === offer.id ? (
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -605,11 +608,11 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                             VALIDATION_STYLES[offer.validation_status] || VALIDATION_STYLES.unverified
                           }`}
                         >
-                          {offer.validation_status}
+                          {tStatus(offer.validation_status)}
                         </span>
                         {offer.last_link_validation_at && (
                           <span className="text-[10px] text-slate-400">
-                            {formatDate(offer.last_link_validation_at)}
+                            {formatDate(offer.last_link_validation_at, locale)}
                           </span>
                         )}
                       </div>
@@ -634,11 +637,11 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                             STATUS_STYLES[offer.status] || STATUS_STYLES.draft
                           }`}
                         >
-                          {offer.status}
+                          {tStatus(offer.status)}
                         </span>
                         {offer.status === 'active' && offer.validation_status !== 'valid' && (
                           <span className="text-[10px] text-amber-600 flex items-center gap-0.5">
-                            <AlertTriangle className="w-3 h-3" /> Structural check pending
+                            <AlertTriangle className="w-3 h-3" /> {t('affiliate.validating')}
                           </span>
                         )}
                       </div>
@@ -651,9 +654,9 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                             <button
                               onClick={() => handleValidate(offer)}
                               className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200"
-                              title="Validate HTTPS structure (does not fetch the destination)"
+                              title={t('affiliate.validateHttps')}
                             >
-                              Validate
+                              {t('affiliate.validate')}
                             </button>
                             <button
                               onClick={() => handleTogglePublish(offer)}
@@ -666,11 +669,11 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                             >
                               {offer.status === 'active' ? (
                                 <>
-                                  <Pause className="w-3 h-3" /> Pause
+                                  <Pause className="w-3 h-3" /> {t('affiliate.pause')}
                                 </>
                               ) : (
                                 <>
-                                  <Play className="w-3 h-3" /> Activate
+                                  <Play className="w-3 h-3" /> {t('affiliate.activate')}
                                 </>
                               )}
                             </button>
@@ -678,13 +681,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                               onClick={() => openPlace(offer)}
                               className="px-2 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 flex items-center gap-1"
                             >
-                              <ExternalLink className="w-3 h-3" /> Place
+                              <ExternalLink className="w-3 h-3" /> {t('affiliate.place')}
                             </button>
                             {offer.status !== 'archived' && offer.status !== 'rejected' && offer.status !== 'expired' && (
                               <button
                                 onClick={() => openEdit(offer)}
                                 className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
-                                title="Edit offer"
+                                title={t('affiliate.edit')}
+                                aria-label={t('affiliate.edit')}
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -692,7 +696,8 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                             <button
                               onClick={() => handleDelete(offer)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
-                              title="Delete offer"
+                              title={t('affiliate.delete')}
+                              aria-label={t('affiliate.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -709,7 +714,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
       </div>
 
       <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 leading-relaxed">
-        <strong className="text-slate-700">Reporting boundary:</strong> clicks and outbound redirects are
+        <strong className="text-slate-700">{t('affiliate.reportingBoundary')}:</strong> clicks and outbound redirects are
         AdControl-observed events. Purchases and commissions appear only when a configured conversion source
         reports them and they are approved or reconciled; they are never inferred from redirects. Affiliate URLs
         are stored and redirected exactly as entered; AdControl does not add or reorder query parameters.
@@ -722,14 +727,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
           setCreateOpen(false);
           setEditOffer(null);
         }}
-        title={editOffer ? `Edit Affiliate Offer: ${editOffer.offer_name}` : 'New Affiliate Offer'}
+        title={editOffer ? `${t('affiliate.edit')}: ${editOffer.offer_name}` : t('affiliate.newOffer')}
         maxWidth="max-w-2xl"
       >
         <form onSubmit={editOffer ? handleEdit : handleCreate} className="flex flex-col gap-4">
           {isAdmin && !editOffer && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Owning publisher
+                {t('affiliate.owningPublisher')}
               </label>
               <select
                 required
@@ -737,49 +742,49 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                 onChange={(event) => setPublisherId(event.target.value)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">Select a publisher…</option>
+                <option value="">{t('affiliate.selectPublisher')}</option>
                 {publishers.map((publisher) => (
                   <option key={publisher.id} value={publisher.id}>
-                    {publisher.name} ({publisher.status})
+                    {publisher.name} ({tStatus(publisher.status)})
                   </option>
                 ))}
               </select>
               <p className="text-[11px] text-slate-400 mt-1">
-                Offers can only be placed on sites owned by this publisher.
+                {t('affiliate.publisherHint')}
               </p>
             </div>
           )}
           {editOffer && (
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600">
-              Publisher: <strong>{publishersById.get(editOffer.publisher_id)?.name || editOffer.publisher_id}</strong>.
-              An offer cannot be moved between publishers.
+              {t('affiliate.publisher')}: <strong>{publishersById.get(editOffer.publisher_id)?.name || editOffer.publisher_id}</strong>.{' '}
+              {t('affiliate.publisherHint')}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Provider
+                {t('affiliate.provider')}
               </label>
               <select
                 value={provider}
                 onChange={(event) => setProvider(event.target.value as Provider)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="shopee_affiliate">Shopee affiliate</option>
-                <option value="manual_affiliate">Manual affiliate</option>
+                <option value="shopee_affiliate">{t('affiliate.shopee')}</option>
+                <option value="manual_affiliate">{t('affiliate.manual')}</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Internal offer name
+                {t('affiliate.internalName')}
               </label>
               <input
                 required
                 maxLength={200}
                 value={offerName}
                 onChange={(event) => setOfferName(event.target.value)}
-                placeholder="e.g. Wireless Earbuds — Shopee ID"
+                placeholder={t('affiliate.namePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -787,7 +792,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Affiliate URL (stored and redirected exactly)
+              {t('affiliate.affiliateUrl')}
             </label>
             <input
               required
@@ -801,14 +806,13 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              HTTPS only. Do not trim or rewrite the URL: query parameters and their order are preserved. The
-              destination is not fetched by AdControl.
+              {t('affiliate.urlHint')}
             </p>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Canonical product URL (optional)
+              {t('affiliate.canonicalUrl')}
             </label>
             <input
               type="text"
@@ -824,26 +828,26 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Product title
+                {t('affiliate.productTitle')}
               </label>
               <input
                 required
                 maxLength={300}
                 value={productTitle}
                 onChange={(event) => setProductTitle(event.target.value)}
-                placeholder="Visible card headline"
+                placeholder={t('affiliate.headlinePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Merchant name
+                {t('affiliate.merchant')}
               </label>
               <input
                 maxLength={120}
                 value={merchantName}
                 onChange={(event) => setMerchantName(event.target.value)}
-                placeholder="e.g. Official Store"
+                placeholder={t('affiliate.merchantPlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -851,7 +855,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Product image URL (required for product cards)
+              {t('affiliate.imageUrl')}
             </label>
             <input
               required
@@ -865,14 +869,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Product description
+              {t('affiliate.productDescription')}
             </label>
             <textarea
               rows={2}
               maxLength={2000}
               value={productDescription}
               onChange={(event) => setProductDescription(event.target.value)}
-              placeholder="Short product copy shown on the card"
+              placeholder={t('affiliate.descriptionPlaceholder')}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -880,19 +884,19 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="col-span-2">
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Price text
+                {t('affiliate.priceText')}
               </label>
               <input
                 maxLength={50}
                 value={priceText}
                 onChange={(event) => setPriceText(event.target.value)}
-                placeholder="e.g. Rp 149.000"
+                placeholder={t('affiliate.pricePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Currency
+                {t('affiliate.currency')}
               </label>
               <input
                 maxLength={3}
@@ -904,23 +908,23 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Offer status
+                {t('affiliate.offerStatus')}
               </label>
               <select
                 value={offerStatus}
                 onChange={(event) => setOfferStatus(event.target.value as OfferStatus)}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="draft">Draft</option>
-                <option value="active">Active</option>
-                <option value="paused">Paused</option>
+                <option value="draft">{tStatus('draft')}</option>
+                <option value="active">{tStatus('active')}</option>
+                <option value="paused">{tStatus('paused')}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Availability checked at (optional)
+              {t('affiliate.availability')}
             </label>
             <input
               type="datetime-local"
@@ -932,7 +936,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Affiliate disclosure (optional)
+              {t('affiliate.disclosure')}
             </label>
             <textarea
               rows={2}
@@ -943,7 +947,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Disclosure is always rendered outside the affiliate link and remains visible on every product card.
+              {t('affiliate.disclosureHint')}
             </p>
           </div>
 
@@ -956,7 +960,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               }}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -964,7 +968,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {submitting ? 'Saving...' : editOffer ? 'Save Offer' : 'Create Offer'}
+              {submitting ? t('common.saving') : editOffer ? t('common.saveChanges') : t('common.create')}
             </button>
           </div>
         </form>
@@ -974,7 +978,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
       <Modal
         isOpen={!!placeOffer}
         onClose={() => setPlaceOffer(null)}
-        title={`Place Offer: ${placeOffer?.offer_name || ''}`}
+        title={`${t('affiliate.place')}: ${placeOffer?.offer_name || ''}`}
         maxWidth="max-w-xl"
       >
         <form onSubmit={handlePlace} className="flex flex-col gap-4">
@@ -986,7 +990,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Placement
+              {t('affiliate.placement')}
             </label>
             <select
               required
@@ -994,7 +998,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               onChange={(event) => setPlacePlacementId(event.target.value)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {placePlacements.length === 0 && <option value="">No affiliate-enabled placements</option>}
+              {placePlacements.length === 0 && <option value="">{t('affiliate.noPlacements')}</option>}
               {placePlacements.map((placement) => {
                 const site = sitesById.get(placement.site_id);
                 return (
@@ -1006,8 +1010,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             </select>
             {placePlacements.length === 0 && (
               <p className="text-[11px] text-rose-600 mt-1">
-                Create a placement on one of this publisher&apos;s affiliate-enabled sites first. The site and
-                placement must both allow the affiliate source.
+                {t('affiliate.noPlacementsHint')}
               </p>
             )}
             {selectedPlacement && selectedPlacementSite && (
@@ -1016,15 +1019,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                   Site: <strong>{selectedPlacementSite.name}</strong> ({selectedPlacementSite.primary_domain})
                 </span>
                 <span className="flex flex-wrap gap-2">
-                  <span>Verification: {selectedPlacementSite.verification_status}</span>
-                  <span>Monetization: {selectedPlacementSite.monetization_status}</span>
-                  <span>Placement format: {selectedPlacement.format.replace('_', ' ')}</span>
+                  <span>Verification: {tStatus(selectedPlacementSite.verification_status)}</span>
+                  <span>{t('websites.monetization')}: {tStatus(selectedPlacementSite.monetization_status)}</span>
+                  <span>{t('placements.format')}: {selectedPlacement.format.replace('_', ' ')}</span>
                 </span>
                 {(selectedPlacementSite.verification_status !== 'verified' ||
                   selectedPlacementSite.monetization_status !== 'enabled') && (
                   <span className="text-amber-700 flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" /> The campaign can be drafted now but cannot be published
-                    until this site is verified and monetization-enabled.
+                    <AlertTriangle className="w-3 h-3" /> {t('affiliate.siteHint')}
                   </span>
                 )}
               </div>
@@ -1033,7 +1035,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Campaign name
+              {t('affiliate.campaignName')}
             </label>
             <input
               maxLength={120}
@@ -1046,7 +1048,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Initial campaign status
+                {t('affiliate.initialStatus')}
               </label>
               <select
                 value={placeCampaignStatus}
@@ -1055,14 +1057,14 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
                 }
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="draft">Draft (recommended)</option>
-                <option value="active">Active (publish when eligible)</option>
-                <option value="scheduled">Scheduled</option>
+                <option value="draft">{t('affiliate.draftRecommended')}</option>
+                <option value="active">{t('affiliate.activePublish')}</option>
+                <option value="scheduled">{tStatus('scheduled')}</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Priority
+                {t('affiliate.priority')}
               </label>
               <input
                 type="number"
@@ -1078,7 +1080,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Schedule start (UTC)
+                {t('affiliate.scheduleStart')}
               </label>
               <input
                 type="datetime-local"
@@ -1089,7 +1091,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Schedule end (UTC)
+                {t('affiliate.scheduleEnd')}
               </label>
               <input
                 type="datetime-local"
@@ -1102,7 +1104,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Weight
+              {t('affiliate.weight')}
             </label>
             <input
               type="number"
@@ -1120,7 +1122,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               onClick={() => setPlaceOffer(null)}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -1128,7 +1130,7 @@ export const AffiliateOffersView: React.FC<AffiliateOffersViewProps> = ({ onNoti
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50"
             >
               {placing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              {placing ? 'Creating...' : 'Create Product Card'}
+              {placing ? t('common.saving') : t('common.create')}
             </button>
           </div>
         </form>

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { User } from '../types';
 import { api } from '../api';
 import { LogOut, Activity, GraduationCap, LayoutDashboard, Globe, BookOpen } from 'lucide-react';
+import { useI18n } from '../i18n';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavbarProps {
   user: User | null;
@@ -11,6 +13,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onOpenSandbox }) => {
   const [healthy, setHealthy] = useState<boolean | null>(null);
+  const { t, tRole } = useI18n();
 
   useEffect(() => {
     const check = async () => {
@@ -35,12 +38,12 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onOpenSandbox })
           </div>
           <div>
             <h1 className="font-bold text-slate-900 text-lg leading-tight flex items-center gap-2">
-              AdControl
+              {t('shell.brand')}
               <span className="text-[10px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200">
-                v2.0 Monetization
+                {t('shell.version')}
               </span>
             </h1>
-            <p className="text-xs text-slate-500">Centralized Link & Placement Management</p>
+            <p className="text-xs text-slate-500">{t('shell.tagline')}</p>
           </div>
         </div>
 
@@ -65,44 +68,46 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onOpenSandbox })
       </div>
 
       <div className="flex items-center gap-3">
+        <LanguageSwitcher variant="dashboard" />
+
         <a
           href="/docs"
           className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:flex"
-          title="Read the AdControl documentation"
+          title={t('shell.readDocs')}
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Docs</span>
+          <span>{t('shell.docs')}</span>
         </a>
 
         <a
           href="/"
           className="hidden items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 sm:flex"
-          title="Open AdControl Learning"
+          title={t('shell.openLearning')}
         >
           <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Learning</span>
+          <span>{t('shell.learning')}</span>
         </a>
 
         <button
           onClick={onOpenSandbox}
           className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition-colors"
-          title="Open Live Host Website Simulator & Integration Sandbox"
+          title={t('shell.openSandbox')}
         >
           <Globe className="w-3.5 h-3.5" />
-          <span>Interactive Sandbox</span>
+          <span>{t('shell.interactiveSandbox')}</span>
         </button>
 
         {user && (
           <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
             <div className="text-right hidden md:block">
               <div className="text-xs font-medium text-slate-900">{user.email}</div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider">{user.role}</div>
+              <div className="text-[10px] text-slate-400 uppercase tracking-wider">{tRole(user.role)}</div>
             </div>
             <button
               onClick={onLogout}
               className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-              title="Sign Out"
-              aria-label="Sign Out"
+              title={t('shell.signOut')}
+              aria-label={t('shell.signOut')}
             >
               <LogOut className="w-4 h-4" />
             </button>

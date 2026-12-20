@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { Site, Campaign, AnalyticsSummary, TimeseriesPoint, AuditLogItem } from '../types';
 import { NavTab } from '../components/Sidebar';
 import {
@@ -31,6 +32,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onOpenCreatePlacement,
   role,
 }) => {
+  const { t, tStatus, locale } = useI18n();
   const canWrite = role === 'admin' || role === 'publisher';
   const isAdmin = role === 'admin';
   const [summary, setSummary] = useState<AnalyticsSummary>({
@@ -93,9 +95,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Header with Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Platform Overview</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('overview.title')}</h2>
           <p className="text-sm text-slate-500">
-            Real-time delivery telemetry and multi-site advertising performance
+            {t('overview.subtitle')}
           </p>
         </div>
 
@@ -106,26 +108,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg shadow-sm transition-all"
             >
               <Plus className="w-4 h-4 text-slate-500" />
-              <span>Add Website</span>
+              <span>{t('overview.addWebsite')}</span>
             </button>
             <button
               onClick={onOpenCreatePlacement}
               className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs rounded-lg shadow-sm transition-all"
             >
               <Plus className="w-4 h-4 text-slate-500" />
-              <span>New Placement</span>
+              <span>{t('overview.newPlacement')}</span>
             </button>
             <button
               onClick={onOpenCreateAd}
               className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all"
             >
               <Plus className="w-4 h-4" />
-              <span>Create Ad</span>
+              <span>{t('overview.createAd')}</span>
             </button>
           </div>
         ) : (
           <span className="text-xs font-medium text-slate-500 bg-slate-100 border border-slate-200 px-3 py-2 rounded-lg">
-            Analyst access · read-only reporting
+            {t('overview.analystAccess')}
           </span>
         )}
       </div>
@@ -135,11 +137,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Active Campaigns
+              {t('overview.activeCampaigns')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">{activeCampaignsCount}</div>
             <div className="text-xs text-slate-400 mt-0.5">
-              out of {campaigns.length} total campaigns
+              {t('overview.outOfTotal', { total: campaigns.length })}
             </div>
           </div>
           <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
@@ -150,12 +152,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Impressions
+              {t('overview.totalImpressions')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">
-              {summary.impressions.toLocaleString()}
+              {summary.impressions.toLocaleString(locale)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Deduplicated visibility events</div>
+            <div className="text-xs text-slate-400 mt-0.5">{t('overview.impressionsHint')}</div>
           </div>
           <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
             <Eye className="w-6 h-6" />
@@ -165,12 +167,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Clicks
+              {t('overview.totalClicks')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">
-              {summary.clicks.toLocaleString()}
+              {summary.clicks.toLocaleString(locale)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Validated ad destination redirects</div>
+            <div className="text-xs text-slate-400 mt-0.5">{t('overview.clicksHint')}</div>
           </div>
           <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
             <MousePointerClick className="w-6 h-6" />
@@ -180,12 +182,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Outbound Redirects
+              {t('overview.outboundRedirects')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">
-              {(summary.outbound_redirects || 0).toLocaleString()}
+              {(summary.outbound_redirects || 0).toLocaleString(locale)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Off-site visits via first-party /r/</div>
+            <div className="text-xs text-slate-400 mt-0.5">{t('overview.outboundHint')}</div>
           </div>
           <div className="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center text-sky-600">
             <ExternalLink className="w-6 h-6" />
@@ -195,12 +197,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Affiliate Clicks
+              {t('overview.affiliateClicks')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">
-              {(summary.affiliate_clicks || 0).toLocaleString()}
+              {(summary.affiliate_clicks || 0).toLocaleString(locale)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Observed redirects; commissions are reconciled separately</div>
+            <div className="text-xs text-slate-400 mt-0.5">{t('overview.affiliateHint')}</div>
           </div>
           <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center text-teal-600">
             <Ticket className="w-6 h-6" />
@@ -210,12 +212,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Average CTR
+              {t('overview.averageCtr')}
             </div>
             <div className="text-2xl font-bold text-slate-900 mt-1">
               {summary.ctr.toFixed(2)}%
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Click-Through Rate estimate</div>
+            <div className="text-xs text-slate-400 mt-0.5">{t('overview.ctrHint')}</div>
           </div>
           <div className="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
             <Percent className="w-6 h-6" />
@@ -228,22 +230,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-blue-600" />
-            <h3 className="font-semibold text-slate-900">7-Day Delivery & Engagement Activity</h3>
+            <h3 className="font-semibold text-slate-900">{t('overview.sevenDayActivity')}</h3>
           </div>
           <button
             onClick={() => onNavigate('analytics')}
             className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1"
           >
-            <span>Detailed Analytics</span>
+            <span>{t('overview.detailedAnalytics')}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {timeseries.length === 0 ? (
           <div className="h-44 flex flex-col items-center justify-center text-slate-400 text-sm">
-            <span>No delivery event activity recorded yet.</span>
+            <span>{t('overview.noActivity')}</span>
             <span className="text-xs text-slate-400 mt-1">
-              Install the snippet or run the Interactive Sandbox to generate live impressions!
+              {t('overview.noActivityHint')}
             </span>
           </div>
         ) : (
@@ -260,13 +262,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       <div
                         style={{ height: `${impHeight}%` }}
                         className="w-1/2 max-w-[20px] bg-blue-500 rounded-t group-hover:bg-blue-600 transition-all relative"
-                        title={`${pt.date}: ${pt.impressions} Impressions`}
+                        title={`${pt.date}: ${pt.impressions} ${t('overview.impressions')}`}
                       />
                       {/* Clicks bar */}
                       <div
                         style={{ height: `${clkHeight}%` }}
                         className="w-1/2 max-w-[20px] bg-emerald-500 rounded-t group-hover:bg-emerald-600 transition-all relative"
-                        title={`${pt.date}: ${pt.clicks} Clicks`}
+                        title={`${pt.date}: ${pt.clicks} ${t('overview.clicks')}`}
                       />
                     </div>
                     <span className="text-[10px] text-slate-400 font-medium truncate w-full text-center">
@@ -278,10 +280,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
             <div className="flex items-center justify-center gap-6 text-xs text-slate-500">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-blue-500 rounded"></span> Impressions
+                <span className="w-3 h-3 bg-blue-500 rounded"></span> {t('overview.impressions')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-emerald-500 rounded"></span> Clicks
+                <span className="w-3 h-3 bg-emerald-500 rounded"></span> {t('overview.clicks')}
               </span>
             </div>
           </div>
@@ -299,13 +301,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-slate-600" />
-              <h3 className="font-semibold text-slate-900">Registered Websites</h3>
+              <h3 className="font-semibold text-slate-900">{t('overview.registeredWebsites')}</h3>
             </div>
             <button
               onClick={() => onNavigate('websites')}
               className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1"
             >
-              <span>Manage All</span>
+              <span>{t('overview.manageAll')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -313,7 +315,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="divide-y divide-slate-100">
             {sites.length === 0 ? (
               <div className="p-8 text-center text-slate-400 text-sm">
-                No websites registered yet. Click "Add Website" to get your first public site key.
+                {t('overview.noWebsites')}
               </div>
             ) : (
               sites.slice(0, 5).map((s) => (
@@ -328,7 +330,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             : 'bg-slate-100 text-slate-500'
                         }`}
                       >
-                        {s.status}
+                        {tStatus(s.status)}
                       </span>
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">{s.primary_domain}</div>
@@ -338,7 +340,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <code className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded font-mono">
                       {s.public_site_key}
                     </code>
-                    <div className="text-[10px] text-slate-400 mt-1">Config v{s.config_version}</div>
+                    <div className="text-[10px] text-slate-400 mt-1">
+                      {t('overview.configVersion', { version: s.config_version })}
+                    </div>
                   </div>
                 </div>
               ))
@@ -351,19 +355,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-slate-600" />
-              <h3 className="font-semibold text-slate-900">Recent Admin Audit</h3>
+              <h3 className="font-semibold text-slate-900">{t('overview.recentAudit')}</h3>
             </div>
             <button
               onClick={() => onNavigate('audit')}
               className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
             >
-              View Full
+              {t('overview.viewFull')}
             </button>
           </div>
 
           <div className="divide-y divide-slate-100 flex-1">
             {auditLogs.length === 0 ? (
-              <div className="p-6 text-center text-slate-400 text-xs">No admin actions recorded yet.</div>
+              <div className="p-6 text-center text-slate-400 text-xs">{t('overview.noAudit')}</div>
             ) : (
               auditLogs.map((log) => (
                 <div key={log.id} className="p-3 px-6 text-xs flex flex-col gap-1">

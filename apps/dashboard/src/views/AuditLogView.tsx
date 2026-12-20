@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { AuditLogItem } from '../types';
 import { ChevronDown, ChevronLeft, ChevronRight, History, RefreshCw, Shield } from 'lucide-react';
 
@@ -42,6 +43,7 @@ function formatDetails(details: unknown): string {
 }
 
 export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
+  const { t, locale } = useI18n();
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -68,10 +70,10 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <History className="w-6 h-6 text-slate-500" /> Audit log
+            <History className="w-6 h-6 text-slate-500" /> {t('audit.title')}
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Sensitive changes and authentication events. Records are append-only and retained with the database.
+            {t('audit.subtitle')}
           </p>
         </div>
         <button
@@ -79,7 +81,7 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
           disabled={loading}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 px-3 py-2 rounded-lg transition-colors self-start sm:self-auto"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
         </button>
       </div>
 
@@ -88,11 +90,11 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-5 py-3 font-semibold">Time (local)</th>
-                <th className="px-5 py-3 font-semibold">Actor</th>
-                <th className="px-5 py-3 font-semibold">Action</th>
-                <th className="px-5 py-3 font-semibold">Entity</th>
-                <th className="px-5 py-3 font-semibold text-right">Details</th>
+                <th className="px-5 py-3 font-semibold">{t('audit.timeLocal')}</th>
+                <th className="px-5 py-3 font-semibold">{t('audit.actor')}</th>
+                <th className="px-5 py-3 font-semibold">{t('audit.action')}</th>
+                <th className="px-5 py-3 font-semibold">{t('audit.entity')}</th>
+                <th className="px-5 py-3 font-semibold text-right">{t('audit.details')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -102,7 +104,7 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
                   <React.Fragment key={log.id}>
                     <tr className="hover:bg-slate-50/70">
                       <td className="px-5 py-3 text-slate-600 whitespace-nowrap tabular-nums">
-                        {new Date(log.created_at).toLocaleString()}
+                        {new Date(log.created_at).toLocaleString(locale)}
                       </td>
                       <td className="px-5 py-3 text-slate-800 font-medium">{log.actor}</td>
                       <td className="px-5 py-3">
@@ -123,7 +125,7 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
                           className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
                           aria-expanded={isOpen}
                         >
-                          {isOpen ? 'Hide' : 'View'}
+                          {isOpen ? 'Hide' : t('common.view')}
                           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
                       </td>
@@ -143,14 +145,14 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
               {logs.length === 0 && !loading && (
                 <tr>
                   <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
-                    No audit events yet.
+                    {t('audit.noEvents')}
                   </td>
                 </tr>
               )}
               {loading && logs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500">
-                    Loading audit events…
+                    {t('audit.loading')}
                   </td>
                 </tr>
               )}
@@ -168,14 +170,14 @@ export const AuditLogView: React.FC<AuditLogViewProps> = ({ onNotify }) => {
               disabled={offset === 0 || loading}
               className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 px-3 py-1.5 rounded-lg transition-colors"
             >
-              <ChevronLeft className="w-3.5 h-3.5" /> Previous
+              <ChevronLeft className="w-3.5 h-3.5" /> {t('common.previous')}
             </button>
             <button
               onClick={() => setOffset((value) => value + PAGE_SIZE)}
               disabled={logs.length < PAGE_SIZE || loading}
               className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 px-3 py-1.5 rounded-lg transition-colors"
             >
-              Next <ChevronRight className="w-3.5 h-3.5" />
+              {t('common.next')} <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

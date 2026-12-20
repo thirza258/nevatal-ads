@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { translate } from '../i18n';
 
 interface Props {
   children: ReactNode;
@@ -41,10 +42,10 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-base font-semibold text-rose-900">
-                {this.props.fallbackTitle || 'Something went wrong rendering this section'}
+                {this.props.fallbackTitle || translate('common.error')}
               </h3>
               <p className="mt-1 text-sm text-rose-700">
-                {this.state.error?.message || 'An unexpected error occurred while displaying this content.'}
+                {this.state.error?.message || translate('common.error')}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button
@@ -53,14 +54,14 @@ export class ErrorBoundary extends Component<Props, State> {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors shadow-sm"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Try again
+                  {translate('common.tryAgain')}
                 </button>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-white text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors"
                 >
-                  Reload page
+                  {translate('common.refresh')}
                 </button>
               </div>
             </div>

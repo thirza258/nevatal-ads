@@ -3,6 +3,7 @@ import { api } from '../api';
 import { AdSourceType, AffiliateOffer, AudienceSegment, Site, Placement, Campaign, AdFormat } from '../types';
 import { Modal } from '../components/Modal';
 import { LiveAdPreview } from '../components/LiveAdPreview';
+import { useI18n } from '../i18n';
 import {
   Plus,
   Play,
@@ -23,11 +24,17 @@ interface CampaignsViewProps {
   role: string;
 }
 
+function formatShortDate(value: string, locale: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value.slice(0, 10) : date.toLocaleDateString(locale);
+}
+
 export const CampaignsView: React.FC<CampaignsViewProps> = ({
   onNotify,
   openCreateModalDirectly = false,
   role,
 }) => {
+  const { t, tStatus, locale } = useI18n();
   const canWrite = role === 'admin' || role === 'publisher';
   const isAdmin = role === 'admin';
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -97,7 +104,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
         setFormSiteId(sRes[0].id);
       }
     } catch (err: any) {
-      onNotify('error', err.message || 'Failed to load campaigns');
+      onNotify('error', err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -379,9 +386,9 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Ads & Campaigns</h2>
+          <h2 className="text-2xl font-bold text-slate-900">{t('campaigns.title')}</h2>
           <p className="text-sm text-slate-500">
-            Centrally schedule advertisements, update creative assets, and redirect URLs without redeploying sites
+            {t('campaigns.subtitle')}
           </p>
         </div>
 
@@ -395,12 +402,12 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm shadow-blue-500/20 transition-all self-start disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
-            <span>Create New Ad</span>
+            <span>{t('campaigns.create')}</span>
           </button>
         ) : (
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-2 rounded-lg border border-slate-200 self-start">
             <Lock className="w-3.5 h-3.5" />
-            Analyst access is read-only
+            {t('campaigns.analystReadOnly')}
           </div>
         )}
       </div>
@@ -413,7 +420,8 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search ads or URLs..."
+              placeholder={t('common.search')}
+              aria-label={t('common.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -424,9 +432,10 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           <select
             value={siteFilter}
             onChange={(e) => setSiteFilter(e.target.value)}
+            aria-label={t('campaigns.targetWebsite')}
             className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Websites</option>
+            <option value="all">{t('campaigns.allWebsites')}</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -438,9 +447,10 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           <select
             value={placementFilter}
             onChange={(e) => setPlacementFilter(e.target.value)}
+            aria-label={t('campaigns.targetPlacement')}
             className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Placements</option>
+            <option value="all">{t('campaigns.allPlacements')}</option>
             {placements
               .filter((p) => siteFilter === 'all' || p.site_id === siteFilter)
               .map((p) => (
@@ -454,15 +464,16 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label={t('common.status')}
             className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Statuses</option>
-            <option value="active">Active (Delivering)</option>
-            <option value="paused">Paused</option>
-            <option value="draft">Draft</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="expired">Expired</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t('campaigns.allStatuses')}</option>
+            <option value="active">{tStatus('active')}</option>
+            <option value="paused">{tStatus('paused')}</option>
+            <option value="draft">{tStatus('draft')}</option>
+            <option value="scheduled">{tStatus('scheduled')}</option>
+            <option value="expired">{tStatus('expired')}</option>
+            <option value="archived">{tStatus('archived')}</option>
           </select>
         </div>
 
@@ -474,16 +485,16 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
       {/* Campaigns Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500">Loading advertising campaigns...</div>
+          <div className="p-12 text-center text-slate-500">{t('campaigns.loading')}</div>
         ) : filteredCampaigns.length === 0 ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
             <Megaphone className="w-10 h-10 text-slate-300" />
             <div>
-              <div className="font-semibold text-slate-700">No campaigns found</div>
+              <div className="font-semibold text-slate-700">{t('campaigns.emptyTitle')}</div>
               <div className="text-xs text-slate-400 mt-1">
                 {placements.length === 0
                   ? 'First create a placement before publishing an ad.'
-                  : 'Create an ad to start delivering creatives to your websites.'}
+                  : t('campaigns.emptyBody')}
               </div>
             </div>
             {canWrite && placements.length > 0 && (
@@ -494,7 +505,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 }}
                 className="mt-2 text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200"
               >
-                Create Ad Now
+                {t('campaigns.createNow')}
               </button>
             )}
           </div>
@@ -503,12 +514,12 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-6 py-3.5">Ad Name & Creative</th>
-                  <th className="px-6 py-3.5">Website / Placement</th>
-                  <th className="px-6 py-3.5">Destination URL</th>
-                  <th className="px-6 py-3.5">Schedule</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-6 py-3.5">{t('campaigns.ad')}</th>
+                  <th className="px-6 py-3.5">{t('campaigns.targeting')}</th>
+                  <th className="px-6 py-3.5">{t('campaigns.destination')}</th>
+                  <th className="px-6 py-3.5">{t('campaigns.schedule')}</th>
+                  <th className="px-6 py-3.5">{t('common.status')}</th>
+                  <th className="px-6 py-3.5 text-right">{t('campaigns.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -564,7 +575,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                             <span>{offers.find((o) => o.id === c.affiliate_offer_id)?.product_title || 'Affiliate offer'}</span>
                           </div>
                           <div className="text-[10px] text-slate-400 mt-0.5">
-                            Served via first-party redirect · exact URL stored
+                            {t('campaigns.servedVia')}
                           </div>
                         </div>
                       ) : (
@@ -586,12 +597,12 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
                           <span>
-                            {c.starts_at ? c.starts_at.slice(0, 10) : 'Now'} →{' '}
-                            {c.ends_at ? c.ends_at.slice(0, 10) : 'Open'}
+                            {c.starts_at ? formatShortDate(c.starts_at, locale) : 'Now'} →{' '}
+                            {c.ends_at ? formatShortDate(c.ends_at, locale) : 'Open'}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-slate-400">Always active</span>
+                        <span className="text-slate-400">{t('campaigns.alwaysActive')}</span>
                       )}
                     </td>
 
@@ -614,7 +625,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                               : 'bg-slate-400'
                           }`}
                         />
-                        {c.status}
+                        {tStatus(c.status)}
                       </span>
                     </td>
 
@@ -629,17 +640,17 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                                 ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
                                 : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
                             }`}
-                            title={c.status === 'active' ? 'Pause Campaign' : 'Publish Campaign Live'}
+                            title={c.status === 'active' ? t('campaigns.pause') : t('campaigns.publish')}
                           >
                             {c.status === 'active' ? (
                               <>
                                 <Pause className="w-3.5 h-3.5" />
-                                <span>Pause</span>
+                                <span>{t('campaigns.pause')}</span>
                               </>
                             ) : (
                               <>
                                 <Play className="w-3.5 h-3.5" />
-                                <span>Publish</span>
+                                <span>{t('campaigns.publish')}</span>
                               </>
                             )}
                           </button>
@@ -647,7 +658,8 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                           <button
                             onClick={() => openEdit(c)}
                             className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                            title="Edit Campaign & Creative"
+                            title={t('campaigns.edit')}
+                            aria-label={t('campaigns.edit')}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -655,7 +667,8 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                           <button
                             onClick={() => handleDelete(c)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                            title="Delete Campaign"
+                            title={t('campaigns.delete')}
+                            aria-label={t('campaigns.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -663,7 +676,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
                           <Lock className="w-3 h-3" />
-                          Read-only
+                          {t('common.readOnly')}
                         </span>
                       )}
                     </td>
@@ -682,7 +695,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           setCreateModalOpen(false);
           setEditCampaign(null);
         }}
-        title={editCampaign ? `Edit Ad: ${editCampaign.name}` : 'Create New Ad Campaign'}
+        title={editCampaign ? `${t('campaigns.edit')}: ${editCampaign.name}` : t('campaigns.create')}
         maxWidth="max-w-4xl"
       >
         <form
@@ -693,7 +706,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           <div className="flex flex-col gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Target Website
+                {t('campaigns.targetWebsite')}
               </label>
               <select
                 value={formSiteId}
@@ -711,7 +724,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Target Placement Slot
+                {t('campaigns.targetPlacement')}
               </label>
               <select
                 value={formPlacementId}
@@ -733,7 +746,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Ad Source
+                {t('campaigns.source')}
               </label>
               <select
                 value={sourceType}
@@ -752,7 +765,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               </select>
               {!isAdmin && (
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Direct advertiser campaigns are provisioned by an AdControl administrator.
+                  {t('campaigns.directNotice')}
                 </p>
               )}
             </div>
@@ -760,7 +773,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             {sourceType === 'direct' && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Advertiser CPM (cents per 1,000 impressions)
+                  {t('campaigns.cpm')}
                 </label>
                 <input
                   type="number"
@@ -771,7 +784,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
-                  The publisher revenue share is calculated from direct impressions × this CPM × the plan share.
+                  {t('campaigns.revenueShare')}
                 </p>
               </div>
             )}
@@ -779,7 +792,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Daily budget (cents)
+                  {t('campaigns.dailyBudget')}
                 </label>
                 <input
                   type="number"
@@ -789,18 +802,18 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   onChange={(e) => setDailyBudgetCents(Number(e.target.value))}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">0 disables the daily budget. Spend is estimated from same-day impressions × CPM.</p>
+                <p className="text-[10px] text-slate-400 mt-1">{t('campaigns.budgetHint')}</p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Audience segment
+                  {t('campaigns.segment')}
                 </label>
                 <select
                   value={audienceSegmentId}
                   onChange={(e) => setAudienceSegmentId(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Everyone</option>
+                  <option value="">{t('campaigns.everyone')}</option>
                   {(segments || []).filter((segment) => segment && segment.site_id === formSiteId && segment.status === 'active').map((segment) => (
                     <option key={segment.id} value={segment.id}>{segment.name}</option>
                   ))}
@@ -808,7 +821,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Impression frequency cap
+                  {t('campaigns.frequencyCap')}
                 </label>
                 <input
                   type="number"
@@ -818,11 +831,11 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   onChange={(e) => setFrequencyCap(Number(e.target.value) || 0)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">0 disables the cap. Enforced by the browser SDK per campaign.</p>
+                <p className="text-[10px] text-slate-400 mt-1">{t('campaigns.frequencyHint')}</p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Frequency window (hours)
+                  {t('campaigns.frequencyWindow')}
                 </label>
                 <input
                   type="number"
@@ -839,7 +852,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             {sourceType === 'affiliate' && (
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 flex flex-col gap-2">
                 <label className="block text-xs font-semibold text-emerald-800 uppercase tracking-wider">
-                  Affiliate Offer
+                  {t('campaigns.affiliateOffer')}
                 </label>
                 {eligibleOffers.length === 0 ? (
                   <p className="text-xs text-amber-700">
@@ -856,10 +869,10 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                     }}
                     className="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
-                    <option value="">Select an offer...</option>
+                    <option value="">{t('campaigns.selectOffer')}</option>
                     {eligibleOffers.map((offer) => (
                       <option key={offer.id} value={offer.id}>
-                        {offer.offer_name} — {offer.provider} ({offer.validation_status})
+                        {offer.offer_name} — {offer.provider} ({tStatus(offer.validation_status)})
                       </option>
                     ))}
                   </select>
@@ -868,19 +881,19 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 {selectedOffer && (
                   <div className="text-[11px] text-emerald-900/80 space-y-1">
                     <div>
-                      Merchant: <span className="font-semibold">{selectedOffer.merchant_name || 'Not specified'}</span>
+                      {t('campaigns.merchant')}: <span className="font-semibold">{selectedOffer.merchant_name || 'Not specified'}</span>
                       {selectedOffer.publisher_id !== formSite?.publisher_id && (
                         <span className="text-rose-700 font-semibold"> · Different publisher</span>
                       )}
                     </div>
                     <div className="font-mono break-all text-emerald-800/80">{selectedOffer.affiliate_url}</div>
                     <div>
-                      Validation: <span className="font-semibold">{selectedOffer.validation_status}</span> · URL preserved
+                      {t('campaigns.validation')}: <span className="font-semibold">{tStatus(selectedOffer.validation_status)}</span> · URL preserved
                       exactly; tracking parameters are never injected or reordered.
                     </div>
                     {!selectedOffer.product_image_url && (
                       <div className="text-rose-700 font-semibold">
-                        This offer has no product image. Add one to the offer before publishing a product card.
+                        {t('campaigns.noProductImage')}
                       </div>
                     )}
                   </div>
@@ -890,21 +903,21 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Internal Campaign Name
+                {t('campaigns.internalName')}
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Q4 Black Friday Banner"
+                placeholder={t('campaigns.namePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Destination URL (Where visitors land on click)
+                {t('campaigns.destinationUrl')}
               </label>
               {sourceType === 'affiliate' ? (
                 <>
@@ -912,12 +925,11 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                     type="text"
                     readOnly
                     value={selectedOffer?.affiliate_url || ''}
-                    placeholder="Select an affiliate offer above"
+                    placeholder={t('campaigns.selectOffer')}
                     className="w-full px-3 py-2 bg-emerald-50/40 border border-emerald-200 rounded-lg text-sm text-slate-700 font-mono cursor-not-allowed"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">
-                    Destination comes from the offer and is served through a signed first-party redirect. It is stored
-                    and served exactly as entered.
+                    {t('campaigns.destinationHint')}
                   </p>
                 </>
               ) : (
@@ -949,13 +961,13 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  CTA Button Label
+                  {t('campaigns.cta')}
                 </label>
                 <input
                   type="text"
                   value={ctaLabel}
                   onChange={(e) => setCtaLabel(e.target.value)}
-                  placeholder="e.g. Claim Offer"
+                  placeholder={t('campaigns.ctaPlaceholder')}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -977,27 +989,27 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Body Copy / Description
+                {t('campaigns.body')}
               </label>
               <textarea
                 rows={2}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder="Brief copy promoting your product or service..."
+                placeholder={t('campaigns.bodyPlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Disclosure Text Override
+                {t('campaigns.disclosureOverride')}
               </label>
               <textarea
                 rows={2}
                 value={disclosureOverride}
                 onChange={(e) => setDisclosureOverride(e.target.value)}
                 maxLength={500}
-                placeholder="Leave blank to inherit the website's disclosure copy"
+                placeholder={t('campaigns.disclosurePlaceholder')}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <p className="text-[10px] text-slate-400 mt-1">
@@ -1009,7 +1021,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Schedule Start (UTC)
+                  {t('campaigns.start')}
                 </label>
                 <input
                   type="datetime-local"
@@ -1021,7 +1033,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Schedule End (UTC)
+                  {t('campaigns.end')}
                 </label>
                 <input
                   type="datetime-local"
@@ -1037,7 +1049,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           <div className="flex flex-col justify-between gap-4">
             <div>
               <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                Real-Time Ad Rendering
+                {t('campaigns.preview')}
               </div>
               <LiveAdPreview
                 format={format}
@@ -1068,7 +1080,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 }}
                 className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
@@ -1076,10 +1088,10 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm shadow-blue-500/20 disabled:opacity-50"
               >
                 {submitting
-                  ? 'Saving...'
+                  ? t('common.saving')
                   : editCampaign
-                  ? 'Save Ad Changes'
-                  : 'Publish / Schedule Ad'}
+                  ? t('common.saveChanges')
+                  : t('campaigns.create')}
               </button>
             </div>
           </div>

@@ -30,6 +30,7 @@ import {
   Site,
 } from '../types';
 import { Modal } from '../components/Modal';
+import { useI18n } from '../i18n';
 
 interface SeoViewProps {
   role: string;
@@ -75,14 +76,14 @@ const ENGINE_LABELS: Record<string, string> = {
   grok: 'Grok',
 };
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, locale?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale);
 }
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value || 0);
+function formatNumber(value: number, locale = 'en-US'): string {
+  return new Intl.NumberFormat(locale || 'en-US').format(value || 0);
 }
 
 function positionDelta(keyword: SeoKeyword): React.ReactNode {
@@ -103,6 +104,7 @@ function scoreTone(score: number): string {
 }
 
 export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
+  const { t, tStatus, locale } = useI18n();
   const [sites, setSites] = useState<Site[]>([]);
   const [projects, setProjects] = useState<SeoProject[]>([]);
   const [selectedId, setSelectedId] = useState('');
@@ -510,11 +512,10 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Search className="h-6 w-6 text-slate-500" /> SEO & GEO intelligence
+            <Search className="h-6 w-6 text-slate-500" /> {t('seo.title')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">
-            Track keyword positions, analyze competitor keywords, monitor backlinks, run technical
-            audits and content optimization, and record AI-search visibility across generative engines.
+            {t('seo.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start">
@@ -524,21 +525,21 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
           <button
             type="button"
             onClick={() => setProjectModal(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            <Plus className="h-3.5 w-3.5" /> New SEO project
+            <Plus className="h-3.5 w-3.5" /> {t('seo.newProject')}
           </button>
         </div>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)]">
         <div className="rounded-xl border border-slate-200 bg-white p-3 h-fit">
-          <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Projects</div>
+          <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('seo.projects')}</div>
           <div className="mt-2 space-y-1">
             {projects.map((project) => (
               <div
@@ -555,14 +556,14 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                   type="button"
                   onClick={() => deleteProject(project)}
                   className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
-                  aria-label="Delete project"
+                  aria-label={t('seo.deleteProject')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             ))}
             {projects.length === 0 && (
-              <p className="px-2 py-3 text-xs text-slate-500">No SEO projects yet.</p>
+              <p className="px-2 py-3 text-xs text-slate-500">{t('seo.noProjects')}</p>
             )}
           </div>
         </div>
@@ -572,26 +573,26 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
             <>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tracked keywords</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('seo.trackedKeywords')}</div>
                   <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{summary.tracked_keywords}</div>
                   <div className="text-xs text-slate-500">{summary.top10_keywords} in top 10</div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Average position</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('seo.averagePosition')}</div>
                   <div className="mt-1 text-2xl font-bold tabular-nums text-blue-700">
                     {summary.average_position > 0 ? summary.average_position.toFixed(1) : '—'}
                   </div>
                   <div className="text-xs text-slate-500">{summary.improved_keywords} improved · {summary.declined_keywords} declined</div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Technical score</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('seo.technicalScore')}</div>
                   <div className={`mt-1 text-2xl font-bold tabular-nums ${scoreTone(summary.latest_audit_score)}`}>
                     {summary.latest_audit_score || '—'}
                   </div>
-                  <div className="text-xs text-slate-500">{summary.latest_audit_at ? formatDate(summary.latest_audit_at) : 'No audit yet'}</div>
+                  <div className="text-xs text-slate-500">{summary.latest_audit_at ? formatDate(summary.latest_audit_at, locale) : 'No audit yet'}</div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">AI visibility</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('seo.aiVisibility')}</div>
                   <div className="mt-1 text-2xl font-bold tabular-nums text-violet-700">
                     {summary.geo_visibility_percent.toFixed(0)}%
                   </div>
@@ -618,15 +619,15 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                 <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-4">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-800">Keyword positions</h3>
+                      <h3 className="text-sm font-bold text-slate-800">{t('seo.keywordPositions')}</h3>
                       <p className="text-[11px] text-slate-500">Record SERP ranks manually or import them from your provider.</p>
                     </div>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setResearchModal(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        <Search className="h-3.5 w-3.5" /> Research
+                        <Search className="h-3.5 w-3.5" /> {t('seo.research')}
                       </button>
                       <button type="button" onClick={() => setKeywordModal(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-                        <Plus className="h-3.5 w-3.5" /> Add keyword
+                        <Plus className="h-3.5 w-3.5" /> {t('seo.addKeyword')}
                       </button>
                     </div>
                   </div>
@@ -634,14 +635,14 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                     <table className="w-full text-left text-sm">
                       <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                         <tr>
-                          <th className="px-4 py-3 font-semibold">Keyword</th>
-                          <th className="px-4 py-3 font-semibold">Position</th>
-                          <th className="px-4 py-3 font-semibold">Intent</th>
-                          <th className="px-4 py-3 font-semibold">Priority</th>
-                          <th className="px-4 py-3 font-semibold">Volume</th>
-                          <th className="px-4 py-3 font-semibold">Difficulty</th>
-                          <th className="px-4 py-3 font-semibold">Checked</th>
-                          <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.keyword')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.position')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.intent')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.priority')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.volume')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.difficulty')}</th>
+                          <th className="px-4 py-3 font-semibold">{t('seo.checked')}</th>
+                          <th className="px-4 py-3 text-right font-semibold">{t('common.actions')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -651,7 +652,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                               <div className="flex items-center gap-1.5 font-medium text-slate-900">
                                 {keyword.keyword}
                                 {keyword.target_url && (
-                                  <a href={keyword.target_url} target="_blank" rel="noreferrer noopener" className="text-slate-400 hover:text-blue-600" aria-label="Open target URL">
+                                  <a href={keyword.target_url} target="_blank" rel="noreferrer noopener" className="text-slate-400 hover:text-blue-600" aria-label={t('seo.targetUrl')}>
                                     <ExternalLink className="h-3 w-3" />
                                   </a>
                                 )}
@@ -667,15 +668,15 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                             </td>
                             <td className="px-4 py-3 text-xs capitalize text-slate-600">{keyword.intent}</td>
                             <td className="px-4 py-3 text-xs text-slate-600">P{keyword.priority}</td>
-                            <td className="px-4 py-3 text-xs tabular-nums text-slate-600">{formatNumber(keyword.search_volume)}</td>
+                            <td className="px-4 py-3 text-xs tabular-nums text-slate-600">{formatNumber(keyword.search_volume, locale)}</td>
                             <td className="px-4 py-3 text-xs tabular-nums text-slate-600">{keyword.difficulty}</td>
-                            <td className="px-4 py-3 text-xs text-slate-500">{formatDate(keyword.last_checked_at)}</td>
+                            <td className="px-4 py-3 text-xs text-slate-500">{formatDate(keyword.last_checked_at, locale)}</td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex gap-1">
                                 <button type="button" onClick={() => openRank(keyword)} className="rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
-                                  Rank
+                                  {t('seo.rank')}
                                 </button>
-                                <button type="button" onClick={() => api.deleteSeoKeyword(keyword.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-md border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete keyword">
+                                <button type="button" onClick={() => api.deleteSeoKeyword(keyword.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-md border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={t('common.delete')}>
                                   <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
@@ -683,7 +684,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                           </tr>
                         ))}
                         {keywords.length === 0 && (
-                          <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-500">No keywords yet.</td></tr>
+                          <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-500">{t('seo.noKeywords')}</td></tr>
                         )}
                       </tbody>
                     </table>
@@ -695,7 +696,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                 <div className="space-y-4">
                   <div className="flex justify-end">
                     <button type="button" onClick={() => setCompetitorModal(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-                      <Plus className="h-3.5 w-3.5" /> Add competitor
+                      <Plus className="h-3.5 w-3.5" /> {t('seo.addCompetitor')}
                     </button>
                   </div>
                   {competitors.map((competitor) => (
@@ -709,9 +710,9 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                         </div>
                         <div className="flex gap-2">
                           <button type="button" onClick={() => { setCompetitorKeywordFor(competitor); setCompetitorKeyword(''); setCompetitorKeywordPosition('0'); }} className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
-                            Add keyword
+                            {t('seo.addKeyword')}
                           </button>
-                          <button type="button" onClick={() => api.deleteSeoCompetitor(competitor.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete competitor">
+                          <button type="button" onClick={() => api.deleteSeoCompetitor(competitor.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={t('common.delete')}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -720,10 +721,10 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                         <table className="w-full text-left text-xs">
                           <thead className="text-[10px] uppercase tracking-wider text-slate-500">
                             <tr>
-                              <th className="pb-2 font-semibold">Competitor keyword</th>
-                              <th className="pb-2 font-semibold">Position</th>
-                              <th className="pb-2 font-semibold">Our position</th>
-                              <th className="pb-2 text-right font-semibold">Actions</th>
+                              <th className="pb-2 font-semibold">{t('seo.competitorKeyword')}</th>
+                              <th className="pb-2 font-semibold">{t('seo.position')}</th>
+                              <th className="pb-2 font-semibold">{t('seo.ourPosition')}</th>
+                              <th className="pb-2 text-right font-semibold">{t('common.actions')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
@@ -735,7 +736,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                                   <td className="py-2 tabular-nums text-slate-600">{keyword.position || '—'}</td>
                                   <td className="py-2 tabular-nums text-slate-600">{ours?.current_position || 'Not tracked'}</td>
                                   <td className="py-2 text-right">
-                                    <button type="button" onClick={() => api.deleteSeoCompetitorKeyword(competitor.id, keyword.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded p-1 text-slate-300 hover:text-rose-600" aria-label="Delete competitor keyword">
+                                    <button type="button" onClick={() => api.deleteSeoCompetitorKeyword(competitor.id, keyword.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded p-1 text-slate-300 hover:text-rose-600" aria-label={t('common.delete')}>
                                       <Trash2 className="h-3 w-3" />
                                     </button>
                                   </td>
@@ -752,7 +753,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                   ))}
                   {competitors.length === 0 && (
                     <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                      Add a competitor to compare keyword coverage.
+                      {t('seo.noCompetitor')}
                     </div>
                   )}
                 </div>
@@ -762,23 +763,23 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-800">Backlink monitor</h3>
+                      <h3 className="text-sm font-bold text-slate-800">{t('seo.backlinks')}</h3>
                       <p className="text-[11px] text-slate-500">Track active and lost links. {summary.active_backlinks} active · {summary.lost_backlinks} lost.</p>
                     </div>
                     <button type="button" onClick={() => setBacklinkModal(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-                      <Plus className="h-3.5 w-3.5" /> Add backlink
+                      <Plus className="h-3.5 w-3.5" /> {t('seo.addBacklink')}
                     </button>
                   </div>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="text-[10px] uppercase tracking-wider text-slate-500">
                         <tr>
-                          <th className="pb-2 font-semibold">Source</th>
-                          <th className="pb-2 font-semibold">Anchor</th>
-                          <th className="pb-2 font-semibold">Status</th>
+                          <th className="pb-2 font-semibold">{t('seo.source')}</th>
+                          <th className="pb-2 font-semibold">{t('seo.anchor')}</th>
+                          <th className="pb-2 font-semibold">{t('common.status')}</th>
                           <th className="pb-2 font-semibold">Type</th>
-                          <th className="pb-2 font-semibold">First seen</th>
-                          <th className="pb-2 text-right font-semibold">Actions</th>
+                          <th className="pb-2 font-semibold">{t('seo.firstSeen')}</th>
+                          <th className="pb-2 text-right font-semibold">{t('common.actions')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -799,17 +800,17 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                                     ? 'border-rose-200 bg-rose-50 text-rose-700'
                                     : 'border-amber-200 bg-amber-50 text-amber-700'
                               }`}>
-                                {backlink.status}
+                                {tStatus(backlink.status)}
                               </span>
                             </td>
-                            <td className="py-3 text-slate-600">{backlink.nofollow ? 'nofollow' : 'follow'}</td>
-                            <td className="py-3 text-slate-500">{formatDate(backlink.first_seen_at)}</td>
+                            <td className="py-3 text-slate-600">{backlink.nofollow ? t('seo.nofollow') : 'follow'}</td>
+                            <td className="py-3 text-slate-500">{formatDate(backlink.first_seen_at, locale)}</td>
                             <td className="py-3 text-right">
                               <div className="inline-flex gap-1">
                                 <button type="button" onClick={() => toggleBacklink(backlink)} className="rounded border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">
                                   Mark {backlink.status === 'active' ? 'lost' : 'active'}
                                 </button>
-                                <button type="button" onClick={() => api.deleteSeoBacklink(backlink.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded p-1 text-slate-300 hover:text-rose-600" aria-label="Delete backlink">
+                                <button type="button" onClick={() => api.deleteSeoBacklink(backlink.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded p-1 text-slate-300 hover:text-rose-600" aria-label={t('common.delete')}>
                                   <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
@@ -817,7 +818,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                           </tr>
                         ))}
                         {backlinks.length === 0 && (
-                          <tr><td colSpan={6} className="py-8 text-center text-slate-500">No backlinks recorded.</td></tr>
+                          <tr><td colSpan={6} className="py-8 text-center text-slate-500">{t('seo.noBacklinks')}</td></tr>
                         )}
                       </tbody>
                     </table>
@@ -828,10 +829,9 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
               {tab === 'audits' && (
                 <div className="space-y-4">
                   <div className="rounded-xl border border-slate-200 bg-white p-4">
-                    <h3 className="text-sm font-bold text-slate-800">Run a technical audit</h3>
+                    <h3 className="text-sm font-bold text-slate-800">{t('seo.runAudit')}</h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      Fetches a page from this verified site and checks title, meta description, headings,
-                      canonicals, structured data, images, robots.txt, and sitemap.xml.
+                      {t('seo.auditHint')}
                     </p>
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                       <input
@@ -851,12 +851,12 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                       <button key={audit.id} type="button" onClick={() => openAudit(audit)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left hover:bg-slate-50">
                         <div className="min-w-0">
                           <div className="truncate text-sm font-medium text-slate-800">{audit.target_url}</div>
-                          <div className="text-[11px] text-slate-400">{formatDate(audit.checked_at)} · {audit.status}</div>
+                          <div className="text-[11px] text-slate-400">{formatDate(audit.checked_at, locale)} · {tStatus(audit.status)}</div>
                         </div>
                         <div className={`text-xl font-bold tabular-nums ${scoreTone(audit.score)}`}>{audit.score}</div>
                       </button>
                     ))}
-                    {audits.length === 0 && <p className="text-sm text-slate-500">No audits yet.</p>}
+                    {audits.length === 0 && <p className="text-sm text-slate-500">{t('seo.noAudits')}</p>}
                   </div>
                 </div>
               )}
@@ -865,7 +865,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                 <div className="space-y-4">
                   <div className="flex justify-end">
                     <button type="button" onClick={() => setGeoModal(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700">
-                      <Plus className="h-3.5 w-3.5" /> Add AI query
+                      <Plus className="h-3.5 w-3.5" /> {t('seo.addAiQuery')}
                     </button>
                   </div>
                   {geoQueries.map((query) => (
@@ -881,14 +881,14 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                             ))}
                           </div>
                           <div className="mt-1 text-[11px] text-slate-500">
-                            {query.checks || 0} checks · {query.mention_rate_percent?.toFixed(0) || 0}% mention rate · last {formatDate(query.last_checked_at)}
+                            {query.checks || 0} checks · {query.mention_rate_percent?.toFixed(0) || 0}% mention rate · last {formatDate(query.last_checked_at, locale)}
                           </div>
                         </div>
                         <div className="flex gap-2">
                           <button type="button" onClick={() => { setMentionFor(query); setMentionEngine(query.engines[0] || 'chatgpt'); setMentionPresent(true); setMentionPosition('1'); setMentionSnippet(''); }} className="rounded-lg border border-violet-200 bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100">
-                            Record check
+                            {t('seo.recordCheck')}
                           </button>
-                          <button type="button" onClick={() => api.deleteGeoQuery(query.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete GEO query">
+                          <button type="button" onClick={() => api.deleteGeoQuery(query.id).then(() => { if (selected) loadProject(selected.id); })} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={t('common.delete')}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -898,11 +898,11 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                           <table className="w-full text-left text-xs">
                             <thead className="text-[10px] uppercase tracking-wider text-slate-500">
                               <tr>
-                                <th className="pb-2 font-semibold">Engine</th>
-                                <th className="pb-2 font-semibold">Mentioned</th>
-                                <th className="pb-2 font-semibold">Position</th>
-                                <th className="pb-2 font-semibold">Snippet</th>
-                                <th className="pb-2 font-semibold">Checked</th>
+                                <th className="pb-2 font-semibold">{t('seo.engine')}</th>
+                                <th className="pb-2 font-semibold">{t('seo.mentioned')}</th>
+                                <th className="pb-2 font-semibold">{t('seo.position')}</th>
+                                <th className="pb-2 font-semibold">{t('seo.snippet')}</th>
+                                <th className="pb-2 font-semibold">{t('seo.checked')}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -921,7 +921,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                                   </td>
                                   <td className="py-2 tabular-nums text-slate-600">{mention.position || '—'}</td>
                                   <td className="max-w-[22rem] truncate py-2 text-slate-500">{mention.snippet || '—'}</td>
-                                  <td className="py-2 text-slate-500">{formatDate(mention.checked_at)}</td>
+                                  <td className="py-2 text-slate-500">{formatDate(mention.checked_at, locale)}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -932,7 +932,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                   ))}
                   {geoQueries.length === 0 && (
                     <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                      Add a question your buyers ask AI assistants, then record whether your site appears.
+                      {t('seo.aiHint')}
                     </div>
                   )}
                 </div>
@@ -941,15 +941,15 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
               {tab === 'content' && (
                 <div className="space-y-4">
                   <form onSubmit={runOptimize} className="rounded-xl border border-slate-200 bg-white p-4">
-                    <h3 className="text-sm font-bold text-slate-800">Content optimization</h3>
+                    <h3 className="text-sm font-bold text-slate-800">{t('seo.contentOptimization')}</h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      Analyze a page against one target keyword. The page must belong to this site.
+                      {t('seo.optimizationHint')}
                     </p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       <input
                         value={optimizeKeyword}
                         onChange={(event) => setOptimizeKeyword(event.target.value)}
-                        placeholder="Target keyword"
+                        placeholder={t('seo.targetKeyword')}
                         className="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                       />
                       <input
@@ -970,7 +970,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                     <div className="rounded-xl border border-slate-200 bg-white p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Optimization score</div>
+                          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t('seo.optimizationScore')}</div>
                           <div className={`text-3xl font-bold ${scoreTone(Number(optimizeResult.score) || 0)}`}>
                             {optimizeResult.score}
                           </div>
@@ -1005,17 +1005,17 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
           ) : (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
               <Search className="mx-auto h-8 w-8 text-slate-300" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-800">No SEO project selected</h3>
-              <p className="mt-1 text-sm text-slate-500">Create a project for a verified site to start tracking keywords.</p>
+              <h3 className="mt-3 text-sm font-semibold text-slate-800">{t('seo.noProject')}</h3>
+              <p className="mt-1 text-sm text-slate-500">{t('seo.noProjectHint')}</p>
             </div>
           )}
         </div>
       </div>
 
-      <Modal isOpen={projectModal} onClose={() => setProjectModal(false)} title="New SEO project">
+      <Modal isOpen={projectModal} onClose={() => setProjectModal(false)} title={t('seo.newProject')}>
         <form onSubmit={createProject} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Site</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.site')}</label>
             <select
               value={projectSite}
               onChange={(event) => {
@@ -1026,67 +1026,67 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
               required
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
-              <option value="">Select a site</option>
+              <option value="">{t('seo.selectSite')}</option>
               {sites.map((site) => <option key={site.id} value={site.id}>{site.name} ({site.primary_domain})</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Project name</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.projectName')}</label>
             <input value={projectName} onChange={(event) => setProjectName(event.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Domain</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.domain')}</label>
               <input value={projectDomain} onChange={(event) => setProjectDomain(event.target.value)} placeholder="example.com" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Country</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.country')}</label>
               <input value={projectCountry} onChange={(event) => setProjectCountry(event.target.value)} maxLength={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm uppercase focus:border-blue-500 focus:outline-none" />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setProjectModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={() => setProjectModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t('common.cancel')}</button>
             <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Create project
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} {t('common.create')}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={keywordModal} onClose={() => setKeywordModal(false)} title="Add keyword">
+      <Modal isOpen={keywordModal} onClose={() => setKeywordModal(false)} title={t('seo.addKeyword')}>
         <form onSubmit={addKeyword} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Keyword</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.keyword')}</label>
             <input value={keywordText} onChange={(event) => setKeywordText(event.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Target URL</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.targetUrl')}</label>
             <input value={keywordUrl} onChange={(event) => setKeywordUrl(event.target.value)} placeholder={`https://${selected?.domain || 'example.com'}/`} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Intent</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.intent')}</label>
               <select value={keywordIntent} onChange={(event) => setKeywordIntent(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value="informational">Informational</option>
-                <option value="commercial">Commercial</option>
-                <option value="transactional">Transactional</option>
-                <option value="navigational">Navigational</option>
+                <option value="informational">{t('seo.informational')}</option>
+                <option value="commercial">{t('seo.commercial')}</option>
+                <option value="transactional">{t('seo.transactional')}</option>
+                <option value="navigational">{t('seo.navigational')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Priority</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.priority')}</label>
               <select value={keywordPriority} onChange={(event) => setKeywordPriority(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                <option value={1}>P1 — Core</option>
-                <option value={2}>P2 — Growth</option>
-                <option value={3}>P3 — Long tail</option>
+                <option value={1}>{t('seo.core')}</option>
+                <option value={2}>{t('seo.growth')}</option>
+                <option value={3}>{t('seo.longTail')}</option>
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setKeywordModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Add keyword</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setKeywordModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.addKeyword')}</button></div>
         </form>
       </Modal>
 
-      <Modal isOpen={researchModal} onClose={() => setResearchModal(false)} title="Keyword research" maxWidth="max-w-2xl">
+      <Modal isOpen={researchModal} onClose={() => setResearchModal(false)} title={t('seo.keywordResearch')} maxWidth="max-w-2xl">
         <div className="space-y-3">
           <p className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
             Generate local seed-based ideas. Volumes and difficulty are not fetched from a third-party
@@ -1094,7 +1094,7 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
           </p>
           <div className="flex gap-2">
             <input value={researchSeed} onChange={(event) => setResearchSeed(event.target.value)} placeholder="e.g. affiliate marketing" className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
-            <button type="button" onClick={runResearch} disabled={busy || researchSeed.trim().length < 2} className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Generate</button>
+            <button type="button" onClick={runResearch} disabled={busy || researchSeed.trim().length < 2} className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.generate')}</button>
           </div>
           {researchResults.length > 0 && (
             <>
@@ -1115,54 +1115,54 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
       <Modal isOpen={!!rankKeyword} onClose={() => setRankKeyword(null)} title={`Record SERP rank · ${rankKeyword?.keyword || ''}`}>
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Position (0 = not ranking)</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.rankingPosition')}</label>
             <input type="number" min={0} max={1000} value={rankPosition} onChange={(event) => setRankPosition(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Ranking URL</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.rankingUrl')}</label>
             <input value={rankUrl} onChange={(event) => setRankUrl(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Note</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.note')}</label>
             <input value={rankNote} onChange={(event) => setRankNote(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           </div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setRankKeyword(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="button" onClick={saveRank} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Save rank</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setRankKeyword(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="button" onClick={saveRank} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.saveRank')}</button></div>
         </div>
       </Modal>
 
-      <Modal isOpen={competitorModal} onClose={() => setCompetitorModal(false)} title="Add competitor">
+      <Modal isOpen={competitorModal} onClose={() => setCompetitorModal(false)} title={t('seo.addCompetitor')}>
         <form onSubmit={addCompetitor} className="space-y-3">
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Domain</label><input value={competitorDomain} onChange={(event) => setCompetitorDomain(event.target.value)} placeholder="competitor.com" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Name</label><input value={competitorName} onChange={(event) => setCompetitorName(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setCompetitorModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Add competitor</button></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.domain')}</label><input value={competitorDomain} onChange={(event) => setCompetitorDomain(event.target.value)} placeholder="competitor.com" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('common.name')}</label><input value={competitorName} onChange={(event) => setCompetitorName(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setCompetitorModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.addCompetitor')}</button></div>
         </form>
       </Modal>
 
-      <Modal isOpen={!!competitorKeywordFor} onClose={() => setCompetitorKeywordFor(null)} title={`Add competitor keyword · ${competitorKeywordFor?.domain || ''}`}>
+      <Modal isOpen={!!competitorKeywordFor} onClose={() => setCompetitorKeywordFor(null)} title={`${t('seo.addKeyword')} · ${competitorKeywordFor?.domain || ''}`}>
         <div className="space-y-3">
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Keyword</label><input value={competitorKeyword} onChange={(event) => setCompetitorKeyword(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Their position</label><input type="number" min={0} value={competitorKeywordPosition} onChange={(event) => setCompetitorKeywordPosition(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setCompetitorKeywordFor(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="button" onClick={addCompetitorKeyword} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Add keyword</button></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.keyword')}</label><input value={competitorKeyword} onChange={(event) => setCompetitorKeyword(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.theirPosition')}</label><input type="number" min={0} value={competitorKeywordPosition} onChange={(event) => setCompetitorKeywordPosition(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setCompetitorKeywordFor(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="button" onClick={addCompetitorKeyword} disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.addKeyword')}</button></div>
         </div>
       </Modal>
 
-      <Modal isOpen={backlinkModal} onClose={() => setBacklinkModal(false)} title="Add backlink">
+      <Modal isOpen={backlinkModal} onClose={() => setBacklinkModal(false)} title={t('seo.addBacklink')}>
         <form onSubmit={addBacklink} className="space-y-3">
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Source URL</label><input value={backlinkSource} onChange={(event) => setBacklinkSource(event.target.value)} placeholder="https://blog.example.com/post" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Target URL</label><input value={backlinkTarget} onChange={(event) => setBacklinkTarget(event.target.value)} placeholder={`https://${selected?.domain || 'example.com'}/`} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Anchor text</label><input value={backlinkAnchor} onChange={(event) => setBacklinkAnchor(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-          <label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={backlinkNofollow} onChange={(event) => setBacklinkNofollow(event.target.checked)} /> Nofollow</label>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setBacklinkModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Add backlink</button></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.sourceUrl')}</label><input value={backlinkSource} onChange={(event) => setBacklinkSource(event.target.value)} placeholder="https://blog.example.com/post" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.targetUrl')}</label><input value={backlinkTarget} onChange={(event) => setBacklinkTarget(event.target.value)} placeholder={`https://${selected?.domain || 'example.com'}/`} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.anchorText')}</label><input value={backlinkAnchor} onChange={(event) => setBacklinkAnchor(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={backlinkNofollow} onChange={(event) => setBacklinkNofollow(event.target.checked)} /> {t('seo.nofollow')}</label>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setBacklinkModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.addBacklink')}</button></div>
         </form>
       </Modal>
 
-      <Modal isOpen={!!auditDetail} onClose={() => setAuditDetail(null)} title="Technical audit" maxWidth="max-w-3xl">
+      <Modal isOpen={!!auditDetail} onClose={() => setAuditDetail(null)} title={t('seo.technicalAudit')} maxWidth="max-w-3xl">
         {auditDetail && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-semibold text-slate-800">{auditDetail.target_url}</div>
-                <div className="text-[11px] text-slate-500">{formatDate(auditDetail.checked_at)}</div>
+                <div className="text-[11px] text-slate-500">{formatDate(auditDetail.checked_at, locale)}</div>
               </div>
               <div className={`text-3xl font-bold ${scoreTone(auditDetail.score)}`}>{auditDetail.score}</div>
             </div>
@@ -1191,17 +1191,17 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
                   <div className="mt-1 text-[10px] text-slate-400">{issue.category} · {issue.code}</div>
                 </div>
               ))}
-              {(auditDetail.issues || []).length === 0 && <p className="text-sm text-slate-500">No issues found.</p>}
+              {(auditDetail.issues || []).length === 0 && <p className="text-sm text-slate-500">{t('seo.noIssues')}</p>}
             </div>
           </div>
         )}
       </Modal>
 
-      <Modal isOpen={geoModal} onClose={() => setGeoModal(false)} title="Add AI visibility query">
+      <Modal isOpen={geoModal} onClose={() => setGeoModal(false)} title={t('seo.aiVisibilityQuery')}>
         <form onSubmit={addGeoQuery} className="space-y-3">
-          <div><label className="mb-1 block text-xs font-semibold text-slate-700">Question buyers ask AI</label><textarea value={geoQueryText} onChange={(event) => setGeoQueryText(event.target.value)} rows={3} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+          <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.question')}</label><textarea value={geoQueryText} onChange={(event) => setGeoQueryText(event.target.value)} rows={3} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Engines</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.engines')}</label>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(ENGINE_LABELS).map(([engine, label]) => (
                 <label key={engine} className="flex items-center gap-2 text-xs text-slate-600">
@@ -1217,26 +1217,26 @@ export const SeoView: React.FC<SeoViewProps> = ({ onNotify }) => {
               ))}
             </div>
           </div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setGeoModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="submit" disabled={busy || !geoQueryText.trim() || geoEngines.length === 0} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Add query</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => setGeoModal(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="submit" disabled={busy || !geoQueryText.trim() || geoEngines.length === 0} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.addQuery')}</button></div>
         </form>
       </Modal>
 
-      <Modal isOpen={!!mentionFor} onClose={() => setMentionFor(null)} title="Record AI visibility check">
+      <Modal isOpen={!!mentionFor} onClose={() => setMentionFor(null)} title={t('seo.recordCheck')}>
         {mentionFor && (
           <div className="space-y-3">
             <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{mentionFor.query_text}</div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Engine</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.engine')}</label>
               <select value={mentionEngine} onChange={(event) => setMentionEngine(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
                 {mentionFor.engines.map((engine) => <option key={engine} value={engine}>{ENGINE_LABELS[engine] || engine}</option>)}
               </select>
             </div>
             <label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={mentionPresent} onChange={(event) => setMentionPresent(event.target.checked)} /> Our site is mentioned</label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div><label className="mb-1 block text-xs font-semibold text-slate-700">Position</label><input type="number" min={0} max={100} value={mentionPosition} onChange={(event) => setMentionPosition(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
-              <div><label className="mb-1 block text-xs font-semibold text-slate-700">Snippet</label><input value={mentionSnippet} onChange={(event) => setMentionSnippet(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+              <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.position')}</label><input type="number" min={0} max={100} value={mentionPosition} onChange={(event) => setMentionPosition(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
+              <div><label className="mb-1 block text-xs font-semibold text-slate-700">{t('seo.snippet')}</label><input value={mentionSnippet} onChange={(event) => setMentionSnippet(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" /></div>
             </div>
-            <div className="flex justify-end gap-2"><button type="button" onClick={() => setMentionFor(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button><button type="button" onClick={recordMention} disabled={busy} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">Save check</button></div>
+            <div className="flex justify-end gap-2"><button type="button" onClick={() => setMentionFor(null)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">{t('common.cancel')}</button><button type="button" onClick={recordMention} disabled={busy} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{t('seo.saveCheck')}</button></div>
           </div>
         )}
       </Modal>
