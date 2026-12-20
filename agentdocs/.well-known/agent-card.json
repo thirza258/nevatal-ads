@@ -1,12 +1,12 @@
 {
   "name": "AdControl Learning Agent",
-  "description": "Free practical courses on digital marketing, SEO, GEO, SEM, affiliate marketing, analytics and conversion optimization.",
+  "description": "100% free digital marketing courses, writing & author studio, interactive marketing practice game, and self-hosted ad delivery, SEO/GEO, conversion tracking, and automation.",
   "url": "https://marketing.nevatal.id",
   "provider": {
     "name": "Nevatal",
     "url": "https://marketing.nevatal.id"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocolVersion": "0.3.0",
   "preferredTransport": "JSONRPC",
   "supportedInterfaces": [
@@ -30,17 +30,32 @@
     {
       "id": "find-course",
       "name": "Find Course",
-      "description": "Find public marketing courses by topic or keyword."
+      "description": "Find free public marketing courses by topic or keyword across SEO, GEO, SEM, affiliate publishing, and analytics."
     },
     {
       "id": "browse-topics",
       "name": "Browse Topics",
-      "description": "Browse marketing topics and learning paths."
+      "description": "Browse marketing topics and sequenced learning paths."
+    },
+    {
+      "id": "writing-studio",
+      "name": "Writing & Author Studio",
+      "description": "Inspect structured course authoring, Markdown lesson editing, revision snapshots, and review workflows at /author."
+    },
+    {
+      "id": "practice-game",
+      "name": "Interactive Practice Game & Quizzes",
+      "description": "Play the 5-round Marketing & Measurement Challenge on the homepage (#practice-game) and take server-graded course quizzes."
+    },
+    {
+      "id": "ad-operations",
+      "name": "Ad Delivery, SEO & Automation",
+      "description": "Centralized ad serving SDK, DNS verification, /r/ affiliate links, conversion tracking, CRM, SEO/GEO audits, and workflows at /dashboard."
     },
     {
       "id": "become-publisher",
       "name": "Become a Publisher",
-      "description": "Read the publisher onboarding information."
+      "description": "Read the publisher onboarding information and application flow."
     }
   ],
   "authentication": {

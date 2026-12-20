@@ -5,15 +5,21 @@ import {
   CheckCircle2,
   Clock3,
   Compass,
+  Gamepad2,
+  Globe2,
   GraduationCap,
   Layers3,
+  LayoutDashboard,
   LockKeyhole,
+  NotebookPen,
   PlayCircle,
+  RotateCcw,
   Search,
   Sparkles,
   Target,
+  XCircle,
 } from 'lucide-react';
-import { useI18n } from '../../i18n';
+import { localizePath, useI18n } from '../../i18n';
 import { learningApi } from '../api';
 import {
   Breadcrumbs,
@@ -40,7 +46,8 @@ const isReviewOverdue = (value?: string): boolean => {
 };
 
 export const HomePage: React.FC = () => {
-  const { t } = useI18n();
+  const { t, locales, setLocale } = useI18n();
+  const { navigate } = useRouter();
   useSeo({
     title: t('learning.home.seoTitle'),
     description: t('learning.home.seoDescription'),
@@ -209,96 +216,21 @@ export const HomePage: React.FC = () => {
                     <h3 className="mt-4 font-bold text-slate-950 group-hover:text-teal-900">{topic.title}</h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{topic.description}</p>
                     <span className="mt-4 text-xs font-semibold text-teal-800">
-                      {topic.course_count ?? 0} {(topic.course_count ?? 0) === 1 ? 'course' : 'courses'}
+                      {(topic.course_count ?? 0) === 1
+                        ? t('learning.home.courseCountOne', { count: topic.course_count ?? 0 })
+                        : t('learning.home.courseCountMany', { count: topic.course_count ?? 0 })}
                     </span>
                   </Link>
                 ))}
               </div>
             </section>
 
-            <section className="mt-16 rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/70 via-emerald-50/30 to-slate-50 p-8 sm:p-10" aria-labelledby="free-platform-heading">
-              <div className="max-w-3xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                  {t('learning.home.alwaysFree')}
-                </span>
-                <h2 id="free-platform-heading" className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                  {t('learning.home.zeroBilling')}
-                </h2>
-                <p className="mt-3 text-base leading-7 text-slate-600">
-                  {t('learning.home.zeroBillingBody')}
-                </p>
-              </div>
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-                    <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.noSubs')}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    {t('learning.home.noSubsBody')}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-                    <BookOpen className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.openCurriculum')}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    {t('learning.home.openCurriculumBody')}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-                    <Target className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.unrestricted')}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    {t('learning.home.unrestrictedBody')}
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section className="mt-16" aria-labelledby="how-learning-works">
-              <SectionHeading eyebrow="How it works" title="A simple, honest way to learn" />
-              <h2 id="how-learning-works" className="sr-only">{t('learning.home.howLearning')}</h2>
-              <div className="grid gap-5 md:grid-cols-3">
-                {[
-                  {
-                    icon: BookOpen,
-                    title: '1. Choose a course or path',
-                    body: 'Browse by topic or follow a sequenced path. Every course lists its level and time commitment up front.',
-                  },
-                  {
-                    icon: Target,
-                    title: '2. Learn and practise',
-                    body: 'Read or watch short lessons, try the practical exercise, and check your understanding with a quiz.',
-                  },
-                  {
-                    icon: CheckCircle2,
-                    title: '3. Keep your progress',
-                    body: 'Your lesson progress is saved to your free account. Resume exactly where you left off.',
-                  },
-                ].map((step) => {
-                  const Icon = step.icon;
-                  return (
-                    <div key={step.title} className="lc-card p-6">
-                      <Icon className="h-6 w-6 text-teal-800" aria-hidden="true" />
-                      <h3 className="mt-4 font-bold text-slate-950">{step.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
             {paths.length > 0 && (
               <section className="mt-16" aria-labelledby="learning-paths">
                 <SectionHeading
-                  eyebrow="Guided"
+                  eyebrow={t('learning.home.guidedEyebrow')}
                   title={t('learning.home.learningPaths')}
-                  description="A path sequences courses into a coherent curriculum, so you always know what comes next."
+                  description={t('learning.home.learningPathsDesc')}
                   action={
                     <Link to="/learning-paths" className="lc-button lc-button-secondary">
                       {t('learning.home.allPaths')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -315,8 +247,376 @@ export const HomePage: React.FC = () => {
             )}
           </>
         )}
+
+        <section id="platform-features" className="mt-16" aria-labelledby="platform-features-heading" itemScope itemType="https://schema.org/WebApplication">
+          <meta itemProp="name" content="AdControl & AdControl Learning" />
+          <meta itemProp="applicationCategory" content="EducationalApplication, BusinessApplication" />
+          <meta itemProp="isAccessibleForFree" content="true" />
+          <SectionHeading
+            eyebrow={t('learning.home.featuresEyebrow')}
+            title={t('learning.home.featuresTitle')}
+            description={t('learning.home.featuresBody')}
+          />
+          <h2 id="platform-features-heading" className="sr-only">{t('learning.home.featuresTitle')}</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="lc-card flex flex-col p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-950" itemProp="featureList">{t('learning.home.featCoursesTitle')}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{t('learning.home.featCoursesBody')}</p>
+              <Link to="/courses" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-800 hover:text-teal-950">
+                {t('learning.home.featCoursesCta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </article>
+
+            <article className="lc-card flex flex-col p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+                <NotebookPen className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-950" itemProp="featureList">{t('learning.home.featStudioTitle')}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{t('learning.home.featStudioBody')}</p>
+              <Link to="/author" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-800 hover:text-teal-950">
+                {t('learning.home.featStudioCta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </article>
+
+            <article className="lc-card flex flex-col p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+                <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-950" itemProp="featureList">{t('learning.home.featGameTitle')}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{t('learning.home.featGameBody')}</p>
+              <a href="#practice-game" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-800 hover:text-teal-950">
+                {t('learning.home.featGameCta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </article>
+
+            <article className="lc-card flex flex-col p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+                <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-950" itemProp="featureList">{t('learning.home.featOpsTitle')}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{t('learning.home.featOpsBody')}</p>
+              <a href="/dashboard" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-800 hover:text-teal-950">
+                {t('learning.home.featOpsCta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <section id="practice-game" className="mt-16" aria-labelledby="practice-game-heading">
+          <SectionHeading
+            eyebrow={t('learning.home.gameEyebrow')}
+            title={t('learning.home.gameTitle')}
+            description={t('learning.home.gameBody')}
+          />
+          <h2 id="practice-game-heading" className="sr-only">{t('learning.home.gameTitle')}</h2>
+          <PracticeGame />
+        </section>
+
+        <section className="mt-16 rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/70 via-emerald-50/30 to-slate-50 p-8 sm:p-10" aria-labelledby="free-platform-heading">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+              {t('learning.home.alwaysFree')}
+            </span>
+            <h2 id="free-platform-heading" className="mt-3 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+              {t('learning.home.zeroBilling')}
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600">
+              {t('learning.home.zeroBillingBody')}
+            </p>
+          </div>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.noSubs')}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                {t('learning.home.noSubsBody')}
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.openCurriculum')}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                {t('learning.home.openCurriculumBody')}
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/80 bg-white/90 p-5 shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
+                <Target className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-3 font-bold text-slate-950">{t('learning.home.unrestricted')}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                {t('learning.home.unrestrictedBody')}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16" aria-labelledby="how-learning-works">
+          <SectionHeading eyebrow={t('learning.home.howItWorksEyebrow')} title={t('learning.home.howItWorksTitle')} />
+          <h2 id="how-learning-works" className="sr-only">{t('learning.home.howLearning')}</h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {[
+              {
+                icon: BookOpen,
+                title: t('learning.home.step1Title'),
+                body: t('learning.home.step1Body'),
+              },
+              {
+                icon: Target,
+                title: t('learning.home.step2Title'),
+                body: t('learning.home.step2Body'),
+              },
+              {
+                icon: CheckCircle2,
+                title: t('learning.home.step3Title'),
+                body: t('learning.home.step3Body'),
+              },
+            ].map((step) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.title} className="lc-card p-6">
+                  <Icon className="h-6 w-6 text-teal-800" aria-hidden="true" />
+                  <h3 className="mt-4 font-bold text-slate-950">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{step.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="agent-directory" className="mt-16" aria-labelledby="agent-directory-heading">
+          <SectionHeading
+            eyebrow={t('learning.home.agentEyebrow')}
+            title={t('learning.home.agentTitle')}
+            description={t('learning.home.agentBody')}
+          />
+          <h2 id="agent-directory-heading" className="sr-only">{t('learning.home.agentTitle')}</h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            <div className="lc-card p-6">
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                {t('learning.home.agentRoutesHeading')}
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm">
+                <li><Link to="/courses" className="lc-link">{t('learning.layout.allCourses')}</Link></li>
+                <li><Link to="/topics" className="lc-link">{t('learning.layout.topics')}</Link></li>
+                <li><Link to="/learning-paths" className="lc-link">{t('learning.layout.paths')}</Link></li>
+                <li><Link to="/author" className="lc-link">{t('learning.layout.authorStudio')}</Link></li>
+                <li><Link to="/become-a-publisher" className="lc-link">{t('learning.layout.becomePublisher')}</Link></li>
+                <li><Link to="/become-a-client" className="lc-link">{t('learning.layout.becomeClient')}</Link></li>
+                <li><Link to="/docs" className="lc-link">{t('learning.layout.documentation')}</Link></li>
+                <li><a href="/dashboard" className="lc-link">{t('learning.layout.operationsDashboardLink')}</a></li>
+              </ul>
+            </div>
+
+            <div className="lc-card p-6">
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                {t('learning.home.agentEndpointsHeading')}
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm font-mono">
+                <li><a href="/api/v3/catalog/courses" className="lc-link">/api/v3/catalog/courses</a></li>
+                <li><a href="/api/v3/catalog/topics" className="lc-link">/api/v3/catalog/topics</a></li>
+                <li><a href="/api/v3/catalog/learning-paths" className="lc-link">/api/v3/catalog/learning-paths</a></li>
+                <li><a href="/sitemap.xml" className="lc-link">/sitemap.xml</a></li>
+                <li><a href="/robots.txt" className="lc-link">/robots.txt</a></li>
+                <li><a href="/llms.txt" className="lc-link">/llms.txt</a></li>
+                <li><a href="/.well-known/agent-card.json" className="lc-link">/.well-known/agent-card.json</a></li>
+                <li><a href="/.well-known/ai-catalog.json" className="lc-link">/.well-known/ai-catalog.json</a></li>
+              </ul>
+            </div>
+
+            <div className="lc-card p-6">
+              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                {t('learning.home.agentLanguagesHeading')}
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm">
+                {locales.map((item) => {
+                  const href = localizePath('/', item.locale);
+                  return (
+                    <li key={item.locale} className="flex items-center justify-between gap-2">
+                      <a
+                        href={href}
+                        hrefLang={item.locale}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setLocale(item.locale);
+                          navigate(href, { locale: item.locale });
+                        }}
+                        className="lc-link inline-flex items-center gap-1.5"
+                      >
+                        <Globe2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                        {item.nativeName}
+                      </a>
+                      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{href}</code>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
       </Container>
     </>
+  );
+};
+
+const PracticeGame: React.FC = () => {
+  const { t } = useI18n();
+  const [round, setRound] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const questions = [
+    {
+      prompt: t('learning.home.gameQ1'),
+      options: [t('learning.home.gameQ1A'), t('learning.home.gameQ1B'), t('learning.home.gameQ1C')],
+      answer: 1,
+      explanation: t('learning.home.gameQ1Exp'),
+    },
+    {
+      prompt: t('learning.home.gameQ2'),
+      options: [t('learning.home.gameQ2A'), t('learning.home.gameQ2B'), t('learning.home.gameQ2C')],
+      answer: 0,
+      explanation: t('learning.home.gameQ2Exp'),
+    },
+    {
+      prompt: t('learning.home.gameQ3'),
+      options: [t('learning.home.gameQ3A'), t('learning.home.gameQ3B'), t('learning.home.gameQ3C')],
+      answer: 1,
+      explanation: t('learning.home.gameQ3Exp'),
+    },
+    {
+      prompt: t('learning.home.gameQ4'),
+      options: [t('learning.home.gameQ4A'), t('learning.home.gameQ4B'), t('learning.home.gameQ4C')],
+      answer: 0,
+      explanation: t('learning.home.gameQ4Exp'),
+    },
+    {
+      prompt: t('learning.home.gameQ5'),
+      options: [t('learning.home.gameQ5A'), t('learning.home.gameQ5B'), t('learning.home.gameQ5C')],
+      answer: 1,
+      explanation: t('learning.home.gameQ5Exp'),
+    },
+  ];
+
+  const current = questions[round];
+  const total = questions.length;
+
+  const choose = (index: number) => {
+    if (selected !== null) return;
+    setSelected(index);
+    if (index === current.answer) {
+      setScore((prev) => prev + 1);
+    }
+  };
+
+  const next = () => {
+    if (round + 1 >= total) {
+      setFinished(true);
+    } else {
+      setRound((prev) => prev + 1);
+      setSelected(null);
+    }
+  };
+
+  const reset = () => {
+    setRound(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+  };
+
+  return (
+    <div className="lc-card overflow-hidden" itemScope itemType="https://schema.org/Quiz">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-teal-900 to-teal-950 px-6 py-4 text-white">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Gamepad2 className="h-4 w-4 text-teal-300" aria-hidden="true" />
+          <span>{finished ? t('learning.home.gameTitle') : t('learning.home.gameRound', { current: round + 1, total })}</span>
+        </div>
+        <div className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tabular-nums">
+          {t('learning.home.gameScore', { score, total })}
+        </div>
+      </div>
+
+      <div className="p-6 sm:p-8">
+        {finished ? (
+          <div className="flex flex-col items-start gap-4">
+            <h3 className="text-xl font-bold text-slate-950">
+              {t('learning.home.gameCompleteTitle', { score, total })}
+            </h3>
+            <p className="max-w-2xl text-sm leading-6 text-slate-600">
+              {t('learning.home.gameCompleteBody')}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={reset} className="lc-button lc-button-primary">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                {t('learning.home.gamePlayAgain')}
+              </button>
+              <Link to="/courses" className="lc-button lc-button-secondary">
+                {t('learning.home.browseCourses')}
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h3 className="text-lg font-bold leading-snug text-slate-950 sm:text-xl" itemProp="name">
+              {current.prompt}
+            </h3>
+            <div className="mt-5 grid gap-3">
+              {current.options.map((option, index) => {
+                const isSelected = selected === index;
+                const isCorrect = index === current.answer;
+                const revealed = selected !== null;
+                let style = 'border-slate-200 bg-white text-slate-800 hover:border-teal-300 hover:bg-teal-50/40';
+                if (revealed && isCorrect) {
+                  style = 'border-emerald-300 bg-emerald-50 text-emerald-950';
+                } else if (revealed && isSelected && !isCorrect) {
+                  style = 'border-rose-300 bg-rose-50 text-rose-950';
+                }
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    disabled={revealed}
+                    onClick={() => choose(index)}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${style}`}
+                  >
+                    <span>{option}</span>
+                    {revealed && isCorrect && (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                    )}
+                    {revealed && isSelected && !isCorrect && (
+                      <XCircle className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selected !== null && (
+              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className={`text-sm font-bold ${selected === current.answer ? 'text-emerald-800' : 'text-rose-800'}`}>
+                  {selected === current.answer ? t('learning.home.gameCorrect') : t('learning.home.gameIncorrect')}
+                </div>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{current.explanation}</p>
+                <button type="button" onClick={next} className="lc-button lc-button-primary mt-4">
+                  {round + 1 >= total ? t('learning.home.gameFinish') : t('learning.home.gameNext')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -328,7 +628,7 @@ const PathSummary: React.FC<{ path: LearningPath }> = ({ path }) => {
     <article className="lc-card flex flex-col p-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-900">
-          {levelLabel(path.level)} path
+          {t('learning.home.pathLevelSuffix', { level: levelLabel(path.level) })}
         </span>
         <DurationBadge minutes={totalMinutes} />
       </div>

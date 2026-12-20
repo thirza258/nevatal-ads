@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { AuthProvider } from './state';
 import { LearningLayout } from './layout';
 import { RouterProvider, useRouter } from './router';
@@ -50,7 +50,7 @@ const LearningRoutes: React.FC = () => {
   const { path } = useRouter();
   const normalized = path !== '/' ? path.replace(/\/+$/, '') : '/';
 
-  const page = useMemo(() => {
+  const renderPage = () => {
     const segments = normalized.split('/').filter(Boolean);
 
     if (segments.length === 0) return <HomePage />;
@@ -108,9 +108,9 @@ const LearningRoutes: React.FC = () => {
     }
 
     return <NotFoundPage />;
-  }, [normalized]);
+  };
 
-  return <LearningLayout>{page}</LearningLayout>;
+  return <LearningLayout>{renderPage()}</LearningLayout>;
 };
 
 export const LearningApp: React.FC = () => (

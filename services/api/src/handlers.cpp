@@ -5548,32 +5548,51 @@ void ApiServer::register_routes(httplib::Server& svr, const std::string& sdk_pat
         std::set<std::string> public_topic_ids;
         for (const auto& topic : topics) public_topic_ids.insert(topic.id);
 
+        const std::vector<std::string> locales = {"en", "ru", "zh-CN", "ja", "id", "es"};
+        auto localize_path = [](const std::string& path, const std::string& locale) -> std::string {
+            if (locale == "en") return path;
+            if (path == "/") return "/" + locale;
+            return "/" + locale + path;
+        };
+
         std::ostringstream xml;
         xml << R"(<?xml version="1.0" encoding="UTF-8"?>)" << "\n";
-        xml << R"(<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">)" << "\n";
-        auto add_url = [&](const std::string& path, const std::string& lastmod,
-                           const std::string& priority) {
-            xml << "  <url><loc>" << xml_escape(base + path) << "</loc>";
-            if (!lastmod.empty()) xml << "<lastmod>" << xml_escape(lastmod) << "</lastmod>";
-            xml << "<priority>" << priority << "</priority></url>\n";
+        xml << R"(<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">)" << "\n";
+        auto add_url_group = [&](const std::string& path, const std::string& lastmod,
+                                 const std::string& priority) {
+            for (const auto& locale : locales) {
+                const std::string loc_path = localize_path(path, locale);
+                xml << "  <url>\n"
+                    << "    <loc>" << xml_escape(base + loc_path) << "</loc>\n";
+                if (!lastmod.empty()) xml << "    <lastmod>" << xml_escape(lastmod) << "</lastmod>\n";
+                xml << "    <priority>" << priority << "</priority>\n";
+                xml << R"(    <xhtml:link rel="alternate" hreflang="x-default" href=")" << xml_escape(base + path) << R"("/>)" << "\n";
+                for (const auto& alt : locales) {
+                    xml << R"(    <xhtml:link rel="alternate" hreflang=")" << alt << R"(" href=")"
+                        << xml_escape(base + localize_path(path, alt)) << R"("/>)" << "\n";
+                }
+                xml << "  </url>\n";
+            }
         };
-        add_url("/", "", "1.0");
-        add_url("/courses", "", "0.8");
-        add_url("/topics", "", "0.7");
-        add_url("/learning-paths", "", "0.7");
-        add_url("/become-a-publisher", "", "0.6");
-        add_url("/become-a-client", "", "0.6");
-        add_url("/privacy", "", "0.5");
-        add_url("/terms", "", "0.5");
+        add_url_group("/", "", "1.0");
+        add_url_group("/courses", "", "0.8");
+        add_url_group("/topics", "", "0.7");
+        add_url_group("/learning-paths", "", "0.7");
+        add_url_group("/docs", "", "0.7");
+        add_url_group("/become-a-publisher", "", "0.6");
+        add_url_group("/become-a-client", "", "0.6");
+        add_url_group("/privacy", "", "0.5");
+        add_url_group("/terms", "", "0.5");
+        add_url_group("/accessibility", "", "0.5");
         for (const auto& topic : topics) {
-            add_url("/topics/" + topic.slug, topic.updated_at, "0.6");
+            add_url_group("/topics/" + topic.slug, topic.updated_at, "0.6");
         }
         for (const auto& course : courses) {
             if (public_topic_ids.count(course.topic_id) == 0) continue;
-            add_url("/courses/" + course.slug, course.updated_at, "0.8");
+            add_url_group("/courses/" + course.slug, course.updated_at, "0.8");
         }
         for (const auto& path : paths) {
-            add_url("/learning-paths/" + path.slug, path.updated_at, "0.7");
+            add_url_group("/learning-paths/" + path.slug, path.updated_at, "0.7");
         }
         xml << "</urlset>\n";
 
@@ -5590,8 +5609,14 @@ void ApiServer::register_routes(httplib::Server& svr, const std::string& sdk_pat
              << "Allow: /courses\n"
              << "Allow: /topics\n"
              << "Allow: /learning-paths\n"
+             << "Allow: /docs\n"
              << "Allow: /become-a-publisher\n"
              << "Allow: /become-a-client\n"
+             << "Allow: /id\n"
+             << "Allow: /ru\n"
+             << "Allow: /zh-CN\n"
+             << "Allow: /ja\n"
+             << "Allow: /es\n"
              // Private app shells are not content, but keeping them out of
              // search results avoids indexing sign-in and authoring screens.
              // Access control is still enforced server-side.

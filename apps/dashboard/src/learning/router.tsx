@@ -9,9 +9,11 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { extractLocaleFromPath, getCurrentLocale, localizePath, SupportedLocale, useI18n } from '../i18n';
 
 interface LocationState {
   path: string;
+  rawPath: string;
   search: string;
   hash: string;
 }
@@ -19,6 +21,7 @@ interface LocationState {
 interface NavigateOptions {
   replace?: boolean;
   scroll?: boolean;
+  locale?: SupportedLocale;
 }
 
 interface RouterValue extends LocationState {
@@ -28,8 +31,11 @@ interface RouterValue extends LocationState {
 const RouterContext = createContext<RouterValue | null>(null);
 
 function currentLocation(): LocationState {
+  const rawPath = window.location.pathname || '/';
+  const { basePath } = extractLocaleFromPath(rawPath);
   return {
-    path: window.location.pathname || '/',
+    path: basePath,
+    rawPath,
     search: window.location.search,
     hash: window.location.hash,
   };
@@ -70,7 +76,10 @@ export const RouterProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const navigate = useCallback((to: string, options: NavigateOptions = {}) => {
     const target = parseTarget(to);
     if (!target) return;
-    const next = `${target.pathname}${target.search}${target.hash}`;
+    const raw = `${target.pathname}${target.search}${target.hash}`;
+    const hasPrefix = extractLocaleFromPath(target.pathname).locale !== null;
+    const targetLocale = options.locale ?? (hasPrefix ? undefined : getCurrentLocale());
+    const next = targetLocale ? localizePath(raw, targetLocale) : raw;
     if (options.replace) window.history.replaceState(null, '', next);
     else window.history.pushState(null, '', next);
     setLocation(currentLocation());
@@ -94,7 +103,13 @@ type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 export const Link: React.FC<LinkProps> = ({ to, children, onClick, ...rest }) => {
   const { navigate } = useRouter();
+  const { locale } = useI18n();
   const external = /^https?:\/\//i.test(to);
+  const resolvedHref = useMemo(() => {
+    if (external || to.startsWith('#')) return to;
+    const hasPrefix = extractLocaleFromPath(to.split(/[?#]/)[0] || '/').locale !== null;
+    return hasPrefix ? to : localizePath(to, locale);
+  }, [external, locale, to]);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
@@ -102,11 +117,11 @@ export const Link: React.FC<LinkProps> = ({ to, children, onClick, ...rest }) =>
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (rest.target && rest.target !== '_self') return;
     event.preventDefault();
-    navigate(to);
+    navigate(resolvedHref, { locale });
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a href={resolvedHref} onClick={handleClick} {...rest}>
       {children}
     </a>
   );

@@ -1,10 +1,29 @@
-# AdControl Learning
+# AdControl & AdControl Learning
 
-> Free practical courses on digital marketing, SEO, GEO, SEM, affiliate marketing, analytics and conversion optimization.
+> 100% free digital marketing learning platform, structured writing & author studio, interactive marketing practice game, and self-hosted centralized ad delivery platform.
+
+## Core Features
+- **Structured Courses & Learning Paths** (`/courses`, `/topics`, `/learning-paths`, `/my-learning`): Free self-paced courses covering SEO, GEO (Generative Engine Optimization), SEM, affiliate publishing, analytics, and conversion optimization with free lesson previews, bookmarks, and progress saving.
+- **Writing & Author Studio** (`/author`, `/author/courses/new`): Built-in editorial studio for instructors and editors with course/module/lesson CRUD, Markdown editor and live preview, YouTube/Vimeo embeds, resource attachments, revision snapshots, readiness checks, and review/approval/publication workflows.
+- **Interactive Quizzes & Marketing Practice Game** (`/#practice-game`, `/courses`): Server-graded lesson quizzes with explanations plus an instant-play 5-round Marketing & Measurement Challenge game on the homepage testing viewability, affiliate link integrity, GEO, editorial publishing, and fail-open SDK design.
+- **Centralized Ad Delivery, SEO & Automation** (`/dashboard`, `/docs`): Multi-site ad delivery SDK with 50%/1s viewability-verified impressions, DNS TXT verification, first-party `/r/` affiliate redirects with mandatory disclosures, conversion webhooks & attribution, CRM lead pipeline, SEO/GEO site audits, and automation workflows.
+- **Partner Onboarding** (`/become-a-publisher`, `/become-a-client`): Public intake forms for publishers and advertising clients.
+
+## Indexable Languages (hreflang)
+- English (`en`): https://marketing.nevatal.id/
+- Indonesian (`id`): https://marketing.nevatal.id/id
+- Russian (`ru`): https://marketing.nevatal.id/ru
+- Chinese Simplified (`zh-CN`): https://marketing.nevatal.id/zh-CN
+- Japanese (`ja`): https://marketing.nevatal.id/ja
+- Spanish (`es`): https://marketing.nevatal.id/es
 
 ## Endpoints
 - Homepage: https://marketing.nevatal.id/
-- API: https://marketing.nevatal.id/api/v3/catalog/courses
+- Courses Catalog API: https://marketing.nevatal.id/api/v3/catalog/courses
+- Topics Catalog API: https://marketing.nevatal.id/api/v3/catalog/topics
+- Learning Paths API: https://marketing.nevatal.id/api/v3/catalog/learning-paths
+- Sitemap (with hreflang alternates): https://marketing.nevatal.id/sitemap.xml
+- Robots: https://marketing.nevatal.id/robots.txt
 - API Catalog: https://marketing.nevatal.id/.well-known/api-catalog
 - Agent Card: https://marketing.nevatal.id/.well-known/agent-card.json
 - AI Catalog: https://marketing.nevatal.id/.well-known/ai-catalog.json

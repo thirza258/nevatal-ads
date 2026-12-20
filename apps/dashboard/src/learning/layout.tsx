@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Link, useRouter } from './router';
 import { canAuthor, useAuth } from './state';
-import { useI18n } from '../i18n';
+import { localizePath, SupportedLocale, useI18n } from '../i18n';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 const SkipLink: React.FC = () => {
@@ -44,7 +44,7 @@ const NavLink: React.FC<NavLinkProps> = ({ to, children, active, onClick }) => (
     to={to}
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+    className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
       active ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
     }`}
   >
@@ -63,10 +63,18 @@ const navItems = [
 
 export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t } = useI18n();
-  const { path, navigate } = useRouter();
+  const { path, search, hash, navigate } = useRouter();
   const { user, authReady, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  const handleLocaleChange = (next: SupportedLocale) => {
+    const cleanSearch = new URLSearchParams(search);
+    cleanSearch.delete('lang');
+    const qs = cleanSearch.toString();
+    const target = localizePath(`${path}${qs ? `?${qs}` : ''}${hash}`, next);
+    navigate(target, { scroll: false, locale: next });
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -176,12 +184,12 @@ export const LearningLayout: React.FC<{ children: ReactNode }> = ({ children }) 
           </nav>
 
           <div className="hidden items-center gap-2 2xl:flex">
-            <LanguageSwitcher variant="learning" />
+            <LanguageSwitcher variant="learning" onLocaleChange={handleLocaleChange} />
             {signedInActions}
           </div>
 
           <div className="flex items-center gap-2 2xl:hidden">
-            <LanguageSwitcher variant="learning" />
+            <LanguageSwitcher variant="learning" onLocaleChange={handleLocaleChange} />
             <button
               type="button"
               className="lc-button lc-button-secondary px-3"

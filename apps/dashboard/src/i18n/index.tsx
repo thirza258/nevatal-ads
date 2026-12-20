@@ -53,9 +53,45 @@ const FLAT_CATALOGS: Record<SupportedLocale, Record<string, string>> = {
   es: flattenCatalog(RAW_CATALOGS.es),
 };
 
-export const SUPPORTED_LOCALES: LocaleMeta[] = (
-  ['en', 'ru', 'zh-CN', 'ja', 'id', 'es'] as SupportedLocale[]
-).map((code) => RAW_CATALOGS[code]._meta);
+export const SUPPORTED_LOCALE_CODES: SupportedLocale[] = ['en', 'ru', 'zh-CN', 'ja', 'id', 'es'];
+
+export const OG_LOCALE_MAP: Record<SupportedLocale, string> = {
+  en: 'en_US',
+  ru: 'ru_RU',
+  'zh-CN': 'zh_CN',
+  ja: 'ja_JP',
+  id: 'id_ID',
+  es: 'es_ES',
+};
+
+export const SUPPORTED_LOCALES: LocaleMeta[] = SUPPORTED_LOCALE_CODES.map(
+  (code) => RAW_CATALOGS[code]._meta,
+);
+
+export function extractLocaleFromPath(pathname: string): {
+  locale: SupportedLocale | null;
+  basePath: string;
+} {
+  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const match = normalizedPath.match(/^\/(en|ru|zh-cn|zh|ja|id|es)(\/.*)?$/i);
+  if (!match) {
+    return { locale: null, basePath: normalizedPath || '/' };
+  }
+  const locale = normalizeLocale(match[1]);
+  const rest = match[2] || '/';
+  return { locale, basePath: rest.startsWith('/') ? rest : `/${rest}` };
+}
+
+export function localizePath(path: string, locale: SupportedLocale): string {
+  const [withoutHash, hashPart] = path.split('#');
+  const [rawPathname, searchPart] = (withoutHash || '/').split('?');
+  const { basePath } = extractLocaleFromPath(rawPathname || '/');
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const localizedPathname = `${prefix}${basePath === '/' && prefix ? '' : basePath}` || '/';
+  const search = searchPart ? `?${searchPart}` : '';
+  const hash = hashPart !== undefined ? `#${hashPart}` : '';
+  return `${localizedPathname}${search}${hash}`;
+}
 
 export function normalizeLocale(input: string | null | undefined): SupportedLocale | null {
   if (!input) return null;
@@ -77,6 +113,19 @@ export function normalizeLocale(input: string | null | undefined): SupportedLoca
 }
 
 function detectInitialLocale(): SupportedLocale {
+  if (typeof window !== 'undefined') {
+    const pathLocale = extractLocaleFromPath(window.location.pathname).locale;
+    if (pathLocale) return pathLocale;
+
+    try {
+      const langParam = new URLSearchParams(window.location.search).get('lang');
+      const queryLocale = normalizeLocale(langParam);
+      if (queryLocale) return queryLocale;
+    } catch (_) {
+      // Ignore malformed search strings.
+    }
+  }
+
   try {
     const stored = normalizeLocale(window.localStorage.getItem(STORAGE_KEY));
     if (stored) return stored;
@@ -185,6 +234,25 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [locale, setLocaleState] = useState<SupportedLocale>(() => detectInitialLocale());
   currentLocale = locale;
+
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const pathLocale = extractLocaleFromPath(window.location.pathname).locale;
+      if (pathLocale && pathLocale !== currentLocale) {
+        currentLocale = pathLocale;
+        setLocaleState(pathLocale);
+        return;
+      }
+      const langParam = new URLSearchParams(window.location.search).get('lang');
+      const queryLocale = normalizeLocale(langParam);
+      if (queryLocale && queryLocale !== currentLocale) {
+        currentLocale = queryLocale;
+        setLocaleState(queryLocale);
+      }
+    };
+    window.addEventListener('popstate', syncFromLocation);
+    return () => window.removeEventListener('popstate', syncFromLocation);
+  }, []);
 
   useEffect(() => {
     currentLocale = locale;
